@@ -101,7 +101,7 @@ details.rwd{margin:0;padding:0;border:0;border-bottom:1px solid var(--line)}deta
 
 /* full width: the side gap grows a little with the screen */
 :root{--pg:clamp(22px,3vw,64px)}
-.un{font-size:16px;font-weight:400;letter-spacing:0}.st1{margin-top:20px}a.rw{color:inherit;text-decoration:none;transition:opacity .15s}a.rw:hover{opacity:.72}a.rw>svg{width:18px;color:var(--ink2)}.ls a.rw:last-child{border:0}
+.un{font-size:16px;font-weight:400;letter-spacing:0}.st1{margin-top:20px}a.rw{color:inherit;text-decoration:none;transition:opacity .15s}a.rw:hover{opacity:.72}a.rw>svg{width:18px;color:var(--ink2)}.ls a.rw:last-child{border:0}#fgd a.rw:last-child{border:0}
 </style>
 </head>
 <body>
@@ -186,12 +186,18 @@ function card(g,s){
   return `<a class="card go" href="${G.f}${s.in&&s.todo&&!s.left?(g==='sl'?'#admin':'#manage'):''}"><div class="mm"><span>${E(s.in&&s.sub||SUBT[g])}</span><span class="sp"></span>${s.in&&s.name?`<span>Signed in as ${E(s.name)}</span>`:''}</div><h2>${G.n}</h2>${s.in?`<p class="mu" style="margin-top:6px">${E(s.when)}</p>${s.stats&&s.stats.length?`<div class="stat">${s.stats.map(x=>`<div><b class="num ${x[3]||''}">${E(x[0])}${x[1]?`<span class="mu un">${E(x[1])}</span>`:''}</b><span class="sm mu">${E(x[2])}</span></div>`).join('')}</div>`:''}<p class="st1">${s.left?`<span class="pill a">${cnt(s.left,'pick')} to make</span>`:s.todo?`<span class="pill a">${cnt(s.todo,'thing')} to check</span>`:`<span class="ok">${FG.ic('check')}Nothing to do</span>`}</p>`
    :wait?'<div class="sk" style="height:22px;width:60%;margin-top:14px"></div><div class="sk" style="height:52px;margin-top:22px"></div>':`<p class="mu" style="margin-top:6px">${g==='sl'?'Pick winners and scores each round':'Pick scores and share the pot'}</p><div style="margin-top:24px"><span class="btn q">Open ${G.n}</span></div>`}</a>`;
 }
+const a1=g=>`<a class="btn" href="${FG.GA[g].f}">Make your picks</a>`;
+/* anyone who plays both games chooses which one to open; the one closing first is on top */
+function askGame(){
+  const s={darts:FG.get('darts'),sl:FG.get('sl')},l=['darts','sl'].filter(g=>s[g].in).sort((a,b)=>!s[a].left-!s[b].left||(s[a].at||9e15)-(s[b].at||9e15));
+  FG.dlg('Which game?',l.map(g=>`<a class="rw" href="${FG.GA[g].f}#picks"><span class="x"><b>${FG.GA[g].n}</b><small>${s[g].left?cnt(s[g].left,'pick')+' to make'+(s[g].by?', close'+(s[g].left===1?'s ':' ')+(/^\w+day/.test(s[g].by)?'on ':'')+E(s[g].by):''):'Nothing left to pick'}</small></span>${FG.ic('right')}</a>`).join(''));
+}
 function home(){
   if(FG.one())return location.replace(FG.GA[FG.one()].f);
   const s={darts:FG.get('darts'),sl:FG.get('sl')},m=document.getElementById('app'),back=FG.keep(m),A=FG.acc(),on=['darts','sl'].filter(g=>s[g].in),nm=on.map(g=>s[g].name).find(n=>n&&n!=='Admin'),pr=on.filter(g=>s[g].left).sort((a,b)=>(s[a].at||9e15)-(s[b].at||9e15));
   let l,btn='';
   if(!on.length){if(RD.darts&&RD.sl||s.darts.in===false&&s.sl.in===false){l='Sign in with your name and PIN.';btn='<a class="btn" href="players.html#in">Sign in</a>'}else l=''}
-  else if(pr.length){const w=pr.map(g=>cnt(s[g].left,(g==='darts'?'darts':'Super League')+' pick'));l=`You have ${w.join(' and ')} to make.${s[pr[0]].by?` ${pr.length>1?(pr[0]==='darts'?'Darts':'Super League')+' picks':'They'} close ${/^\w+day/.test(s[pr[0]].by)?'on ':''}${E(s[pr[0]].by)}.`:''}`;btn=`<a class="btn" href="${FG.GA[pr[0]].f}">Make your picks</a>`}
+  else if(pr.length){const w=pr.map(g=>cnt(s[g].left,(g==='darts'?'darts':'Super League')+' pick'));l=`You have ${w.join(' and ')} to make.${s[pr[0]].by?` ${pr.length>1?(pr[0]==='darts'?'Darts':'Super League')+' picks':'They'} close ${/^\w+day/.test(s[pr[0]].by)?'on ':''}${E(s[pr[0]].by)}.`:''}`;btn=on.length>1?'<button class="btn" aria-haspopup="dialog" onclick="askGame()">Make your picks</button>':a1(pr[0])}
   else l=on.some(g=>s[g].todo)?(nm?'Your picks are in. ':'')+'There are a few things to check as an admin.':!nm?'Nothing to do for now.':'Your picks are in. Nothing else to do for now.';
   const res=(g,t)=>s[g].in&&(s[g].res||[]).length?`<h2 style="margin:44px 0 16px">${t}</h2><div class="card ls">${s[g].res.map(r=>`<a class="rw" href="${FG.GA[g].f}#${E(r[4])}"><span class="x"><b>${E(r[0])}</b><small>${E(r[1])}</small></span>${r[2]?`<span class="val ${r[3]||''}">${E(r[2])}</span>`:''}${FG.ic('right')}</a>`).join('')}</div>`:'';
   m.innerHTML=(window.REVIEWBAR||'')+FG.nav({g:'',tabs:[],items:[],redraw:home,...(on.length&&A?{name:A.n||nm||'Admin',role:A.a?'Main admin':'Player',go:()=>location.assign('players.html#out'),end:[[''],['out','out','Sign out']]}:{})})+`<main>${FG.H(nm?'Hello, '+E(nm)+'.':'Call the Score',l,btn)}<div class="g2">${card('darts',s.darts)}${card('sl',s.sl)}</div>${res('darts','Latest darts results')}${res('sl','Latest Super League results')}</main>`;back();
