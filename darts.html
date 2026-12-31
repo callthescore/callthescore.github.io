@@ -222,7 +222,7 @@ body.wallmode{background:#0f0f11;overflow:hidden}
 /* ---------- Shared by the home page and both games ---------- */
 const FG=(()=>{
 const IC={chev:'<path d="m6 9 6 6 6-6"/>',search:'<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',check:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',picks:'<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r=".6"/>',results:'<path d="M5 5h14v14H5zM8.500 12l2.500 2.500 4.500-5"/>',table:'<path d="M5 19v-6M12 19V5M19 19v-9"/>',bracket:'<path d="M4 6h5v5h6M4 18h5v-7M15 11h5"/>',season:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.500 20h7"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',tv:'<path d="M4 5h16v11H4zM9 20h6"/>',book:'<path d="M5 5h6a1 1 0 0 1 1 1v13a2 2 0 0 0-2-1H5zM19 5h-6a1 1 0 0 0-1 1v13a2 2 0 0 1 2-1h5z"/>',moon:'<path d="M19 14.500A7.500 7.500 0 0 1 9.500 5 7.500 7.500 0 1 0 19 14.500z"/>',key:'<circle cx="8" cy="15" r="3.500"/><path d="m10.500 12.500 8-8M16 7l2.500 2.500"/>',out:'<path d="M14 5H6v14h8M11 12h9M17 9l3 3-3 3"/>',plus:'<path d="M12 6v12M6 12h12"/>',minus:'<path d="M6 12h12"/>',right:'<path d="m10 6 6 6-6 6"/>',home:'<path d="m4 11 8-7 8 7v8H4z"/>'};
-Object.assign(IC,{chart:'<path d="M4 17l5-6 4 3 7-8"/><path d="M4 20h16"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',dice:'<rect x="4.500" y="4.500" width="15" height="15" rx="3.500"/><circle cx="9" cy="9" r=".6"/><circle cx="15" cy="15" r=".6"/><circle cx="12" cy="12" r=".6"/>',lock:'<rect x="5.500" y="10.500" width="13" height="9" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/>',star:'<path d="m12 4 2.400 5 5.600.7-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z"/>'});
+Object.assign(IC,{people:'<circle cx="9" cy="8.500" r="3.200"/><path d="M3.500 19c0-3.300 2.400-5.500 5.500-5.500s5.500 2.200 5.500 5.500"/><path d="M15.500 5.600a3.200 3.200 0 0 1 0 5.800M17 13.900c2.100.7 3.500 2.600 3.500 5.100"/>',chart:'<path d="M4 17l5-6 4 3 7-8"/><path d="M4 20h16"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',dice:'<rect x="4.500" y="4.500" width="15" height="15" rx="3.500"/><circle cx="9" cy="9" r=".6"/><circle cx="15" cy="15" r=".6"/><circle cx="12" cy="12" r=".6"/>',lock:'<rect x="5.500" y="10.500" width="13" height="9" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/>',star:'<path d="m12 4 2.400 5 5.600.7-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z"/>'});
 const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`,$=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
@@ -236,10 +236,10 @@ const tint=()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.
 /* navigation. o={g,tabs:[[key,label]],cur,name,role,items:[[key,icon,label]]} ; tabs and items call o.go(key) */
 let O={};
 function nav(o){O=o;cur=o.g||'';const g=GA[o.g],mi=(k,i,l)=>k?`<button data-fg="item" data-k="${k}">${ic(i)}${esc(l)}</button>`:'<hr>';
- return `<nav class="nav" aria-label="Main"><div><div class="mwrap"><button class="nb brand" data-fg="menu" data-m="g" aria-expanded="${open==='g'}" aria-haspopup="true">${LOGO}${g?g.n:'Call the Score'} ${ic('chev','c')}</button><div class="menu l" id="mg" ${open==='g'?'':'hidden'}><a href="${HOME}" ${g?'':'aria-current="page"'}>${ic('home')}Home</a>${Object.entries(GA).map(([k,x])=>`<a href="${x.f}" ${k===o.g?'aria-current="page"':''}>${ic(x.i)}${x.n}</a>`).join('')}</div></div>
+ return `<nav class="nav" aria-label="Main"><div><div class="mwrap"><button class="nb brand" data-fg="menu" data-m="g" aria-expanded="${open==='g'}" aria-haspopup="true">${LOGO}${g?g.n:'Call the Score'} ${ic('chev','c')}</button><div class="menu l" id="mg" ${open==='g'?'':'hidden'}>${one()?'':`<a href="${HOME}" ${g||o.page?'':'aria-current="page"'}>${ic('home')}Home</a>`}${Object.entries(GA).filter(([k])=>has(k)).map(([k,x])=>`<a href="${x.f}" ${k===o.g?'aria-current="page"':''}>${ic(x.i)}${x.n}</a>`).join('')}</div></div>
  <div class="gtabs">${(o.tabs||[]).map(t=>`<button class="nb ${o.cur===t[0]?'on':''}" ${o.cur===t[0]?'aria-current="page"':''} data-fg="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><span class="sp"></span>
  <button class="nb" data-fg="search" aria-label="Search">${ic('search')}</button>
- <div class="mwrap"><button class="nb" data-fg="menu" data-m="u" aria-label="${o.name?'Your account':'Menu'}" aria-expanded="${open==='u'}" aria-haspopup="true">${o.name?`<span class="av">${esc(o.name[0].toUpperCase())}</span>`:ic('gear')}</button><div class="menu r" id="mu" ${open==='u'?'':'hidden'}>${o.name?`<div class="h"><b>${esc(o.name)}</b><div class="sm mu">${esc(o.role||'')}</div></div><hr>`:''}${(o.items||[]).map(x=>mi(...x)).join('')}<button data-fg="theme">${ic(dark()?'sun':'moon')}Use ${dark()?'light':'dark'} colours</button>${(o.end||[]).map(x=>mi(...x)).join('')}</div></div></div></nav>`}
+ <div class="mwrap"><button class="nb" data-fg="menu" data-m="u" aria-label="${o.name?'Your account':'Menu'}" aria-expanded="${open==='u'}" aria-haspopup="true">${o.name?`<span class="av">${esc(o.name[0].toUpperCase())}</span>`:ic('gear')}</button><div class="menu r" id="mu" ${open==='u'?'':'hidden'}>${o.name?`<div class="h"><b>${esc(o.name)}</b><div class="sm mu">${esc(o.role||'')}</div></div><hr>`:''}${(o.items||[]).map(x=>mi(...x)).join('')}${o.name&&(acc()||{}).a?`<a href="players.html" ${o.page==='people'?'aria-current="page"':''}>${ic('people')}Players</a>`:''}<button data-fg="theme">${ic(dark()?'sun':'moon')}Use ${dark()?'light':'dark'} colours</button>${(o.end||[]).map(x=>mi(...x)).join('')}</div></div></div></nav>`}
 const bot=o=>`<nav class="bot" aria-label="${GA[o.g].n} sections">${o.tabs.map(t=>`<button class="${o.cur===t[0]?'on':''}" ${o.cur===t[0]?'aria-current="page"':''} data-fg="tab" data-v="${t[0]}">${ic(t[2]||t[0])}${t[1]}</button>`).join('')}</nav>`;
 function menu(m){open=m;['g','u'].forEach(k=>{const e=$('m'+k);if(!e)return;e.hidden=k!==m;e.previousElementSibling.setAttribute('aria-expanded',k===m)})}
 /* keep the keyboard focus where it was when part of the page is redrawn */
@@ -255,12 +255,25 @@ const shut=()=>{const d=$('fgd');if(d&&d.open)d.close()};
 let tT;function toast(t){const e=$('toast');if(!e)return;e.textContent=t;try{e.popover='manual';if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch(x){}requestAnimationFrame(()=>e.classList.add('s'));clearTimeout(tT);tT=setTimeout(()=>{e.classList.remove('s');setTimeout(()=>{try{if(!e.classList.contains('s'))e.hidePopover()}catch(x){}},260)},2600)}
 /* each game leaves a short summary on this device, for the home page and search */
 let sT;function sum(g,f){clearTimeout(sT);sT=setTimeout(()=>{let o;try{o=f()}catch(e){console.warn(e);return}const s=JSON.stringify(o);if(ls('fg-'+g)!==s)ls('fg-'+g,s);if(parent!==window)try{parent.postMessage({fg:g},'*')}catch(e){}},250)}
+/* one sign-in for the whole site. fg-acc remembers which games this person can open; the database is what enforces it */
+const acc=()=>{try{return JSON.parse(ls('fg-acc'))}catch(e){return null}},one=()=>{const a=acc();return a&&!a.a&&a.d+a.s===1?(a.d?'darts':'sl'):''},has=g=>{const a=acc();return !a||!!(a.a||(g==='darts'?a.d:a.s))};
+async function access(u,g){let a;if(u.email==='admin@dartspot.example.com')a={n:'Admin',a:1,d:1,s:1};else{const [d,s]=await Promise.all([g('roster/'+u.uid),g('sl_roster/'+u.uid)]);a={n:(d||s||{}).name||'',a:0,d:d?1:0,s:s?1:0}}
+ ls('fg-acc',JSON.stringify(a));if(!a.d)ls('fg-darts',null);if(!a.s)ls('fg-sl',null);return a}
+/* everyone who can sign in: the joined list, plus any sign-in that isn't on it yet */
+function people(p,s){p=p||{};s=s||{};const l=(p.people||[]).filter(x=>x.e).map(x=>({n:x.n,e:x.e})),k=p.people||[];
+ Object.keys(p.logins||{}).forEach(n=>{if(!k.some(x=>x.d===n))l.push({n,e:p.logins[n]})});(s.list||[]).forEach(x=>{if(!k.some(y=>y.s===x.id))l.push({n:x.n,e:x.e})});
+ return [...l.sort((a,b)=>a.n.localeCompare(b.n)),{n:'Admin',e:'admin@dartspot.example.com'}]}
+const login=(h,t,l,m,x='')=>{const last=ls('cts-last')||ls('darts-lastname');return `<main class="login"><form id="fgl"><h1>${h}</h1><p class="lead">${t}</p><label for="lgN">Your name</label><select id="lgN">${l.map(p=>`<option value="${esc(p.e)}" ${p.n===last?'selected':''}>${esc(p.n)}</option>`).join('')}</select><label for="lgP">PIN</label><input id="lgP" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"><button class="btn fw" style="margin-top:26px">Sign in</button><p class="neg" id="lgM" role="alert" style="margin-top:16px;min-height:1.5em">${esc(m||'')}</p>${x}</form></main>`};
+async function signIn(f){const n=$('lgN'),p=$('lgP').value,m=$('lgM');if(!p){m.textContent='Enter your PIN';return null}m.textContent='Signing in…';
+ try{const u=await f(n.value,p);ls('cts-last',n.selectedOptions[0].textContent);return u}catch(e){const c=e&&e.code||'';m.textContent=/network/.test(c)?'No connection. Try again.':/too-many/.test(c)?'Too many tries. Wait a few minutes.':/credential|password|user/.test(c)?'Wrong name or PIN':'Could not sign in. Try again.';return null}}
+/* access was changed while the page was open: start again, once */
+function kicked(e){if(!/permission/.test(e&&e.code||'')||parent!==window)return false;try{const k='fg-kick',t=+sessionStorage.getItem(k)||0;if(Date.now()-t<30000)return false;sessionStorage.setItem(k,Date.now())}catch(x){return false}location.reload();return true}
 const get=g=>{try{return JSON.parse(ls('fg-'+g))||{}}catch(e){return {}}};
 /* search */
 const nk=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function search(){dlg('Search','<input id="gs" type="search" aria-label="Search matches, players and names" placeholder="Matches, players or names" autocomplete="off"><div id="gr" style="margin-top:12px" role="status"></div>');find('');$('gs').focus()}
 function find(q){const w=nk(q).split(/\s+/).filter(Boolean),out=[],off=[];
- Object.keys(GA).forEach(g=>{const s=get(g);if(!s.in){off.push(GA[g].n);return}(s.idx||[]).forEach((r,i)=>{const t=nk(r[0]+' '+r[1]+' '+(r[3]||''));if(w.every(x=>t.includes(x)))out.push([nk(r[0]).startsWith(w[0]||'')?0:1,g,r,i])})});
+ Object.keys(GA).filter(has).forEach(g=>{const s=get(g);if(!s.in){off.push(GA[g].n);return}(s.idx||[]).forEach((r,i)=>{const t=nk(r[0]+' '+r[1]+' '+(r[3]||''));if(w.every(x=>t.includes(x)))out.push([nk(r[0]).startsWith(w[0]||'')?0:1,g,r,i])})});
  out.sort((a,b)=>a[0]-b[0]);const by=['darts','sl'].map(g=>out.filter(o=>o[1]===g)),n=w.length?6:3;
  $('gr').innerHTML=by.map((l,i)=>l.length?`<h3 style="margin:18px 0 2px">${Object.values(GA)[i].n}</h3>`+l.slice(0,n).map(([,g,r])=>`<a class="rw" style="color:inherit;text-decoration:none" href="${GA[g].f}#${esc(r[2])}" data-fg="hit"><span class="x"><b>${esc(r[0])}</b><small>${esc(r[1])}</small></span>${ic('right')}</a>`).join('')+(l.length>n&&w.length?`<p class="sm mu" style="padding-top:10px">${l.length-n} more. Type a bit more to narrow it down.</p>`:''):'').join('')+(w.length&&!out.length?'<p class="mu" style="padding:14px 0">Nothing found. Try a surname or a club.</p>':'')+(off.length?`<p class="sm mu" style="padding-top:16px">Sign in to ${off.join(' and ')} to search ${off.length>1?'them':'it'} too.</p>`:'')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fg]');if(open&&!e.target.closest('.menu')&&!(b&&b.dataset.fg==='menu'))menu('');if(!b)return;const d=b.dataset;
@@ -275,7 +288,7 @@ document.addEventListener('keydown',e=>{
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint)}catch(e){}tint();
 const seg=(o,v,a)=>`<div class="seg">${o.map(x=>`<button class="${v===x[0]?'on':''}" aria-pressed="${v===x[0]}" ${a(x[0])}>${x[1]}</button>`).join('')}</div>`;
 const H=(h,l,r='')=>`<div class="hd"><div><h1 tabindex="-1">${h}</h1>${l?`<p class="lead">${l}</p>`:''}</div>${r}</div>`;
-return {ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
+return {acc,one,has,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
 })();
 const SUM=location.hash==='#sum'&&parent!==window;
 // Read only while the home page is looking
@@ -1836,23 +1849,12 @@ function cloudStatus(){
   else if(cloud.state==='login')t='Not signed in. <button class="small" onclick="showLogin()">Sign in</button>';
   else t='Online sync problem: '+esc(cloud.err||'unknown')+' <button class="small" onclick="cloudToggle(true)">Retry</button>';
   if(el)el.innerHTML=t;
-  const lb=document.getElementById('loginsBox');
-  if(lb){
-    if(me.admin&&cloud.state==='ok'){
-      const people=S.names.map(n=>[n,'player']);
-      lb.innerHTML='<b>Player logins</b> <span class="msg" style="margin:0">– each person signs in with their name + a 6-digit PIN you set</span>'+people.map(([n,k])=>{const has=!!cloud.pub.logins[n];return `<div class="row" style="margin:4px 0;align-items:center"><span style="min-width:120px">${esc(n)} <small class="msg" style="margin:0">${k}</small></span><span>${has?'✅ login set':'—'}</span><button class="small ${has?'ghost':''}" onclick="adminMakeLogin('${jsq(esc(n))}')">${has?'Reset PIN':'Create login'}</button>${me.super&&has?` <label style="display:inline-flex;gap:4px;margin:0;align-items:center"><input type="checkbox" ${cloud.pub.admins&&cloud.pub.admins[n]?'checked':''} onchange="adminSetAdmin('${jsq(esc(n))}',this.checked)"> admin</label>`:''}</div>`}).join('');
-    }else lb.innerHTML='';
-  }
 }
 function cloudPayload(){const {ui,...rest}=S;return JSON.stringify(rest)}
 function cloudFail(e){cloud.state='error';cloud.err=(e&&e.code||e&&e.message||String(e)).toString().slice(0,120);cloudStatus()}
 async function loadPublic(){
   try{const s=await cloud.sdk.fs.getDoc(cloud.sdk.fs.doc(cloud.db,'pot','public'));
-    if(s.exists()){const d=s.data();cloud.pub={names:d.names||[],logins:d.logins||{},uids:d.uids||{},vers:d.vers||{},admins:d.admins||{}}}}catch(e){}
-}
-async function publishPublic(){
-  const p=cloud.pub;p.names=Object.keys(p.logins).sort();
-  try{await cloud.sdk.fs.setDoc(cloud.sdk.fs.doc(cloud.db,'pot','public'),{names:p.names,logins:p.logins,uids:p.uids,vers:p.vers,admins:p.admins||{},updated:new Date().toISOString()})}catch(e){cloudFail(e)}
+    const t=await cloud.sdk.fs.getDoc(cloud.sdk.fs.doc(cloud.db,'sl','public')).catch(()=>null);if(t&&t.exists())cloud.slp=t.data();if(s.exists()){const d=s.data();cloud.pub={people:d.people,names:d.names||[],logins:d.logins||{},uids:d.uids||{},vers:d.vers||{},admins:d.admins||{}}}}catch(e){}
 }
 async function cloudInit(){
   cloud.state='connecting';cloudStatus();
@@ -1884,33 +1886,24 @@ function showLogin(msg){
 }
 function hideLogin(){const o=document.getElementById('loginOv');if(o)o.style.display='none'}
 function workOffline(){hideLogin();cloudToggle(false)}
-async function doLogin(){
-  const name=document.getElementById('lgName').value,pin=document.getElementById('lgPin').value,msg=document.getElementById('lgMsg');
-  if(!pin){msg.textContent='Enter your PIN';return}
-  msg.textContent='Signing in…';
-  const email=name==='Admin'?ADMIN_EMAIL:(cloud.pub.logins[name]||emailOf(name));
-  try{
-    const cred=await cloud.sdk.auth.signInWithEmailAndPassword(cloud.au,email,pin);
-    try{LS.setItem('darts-lastname',name)}catch(e){}
-    await cloudStart(cred.user);
-  }catch(e){msg.textContent=(e&&/network/i.test(e.code||''))?'No connection – try again':'Wrong name or PIN'}
-}
 async function doSetupAdmin(){
-  const pin=document.getElementById('lgPin').value,msg=document.getElementById('lgMsg');
+  const pin=document.getElementById('lgP').value,msg=document.getElementById('lgM');
   if(!/^\d{6,}$/.test(pin)){msg.textContent='Choose a PIN of at least 6 digits first';return}
   try{const cred=await cloud.sdk.auth.createUserWithEmailAndPassword(cloud.au,ADMIN_EMAIL,pin);await cloudStart(cred.user)}
   catch(e){msg.textContent=(e&&e.code==='auth/email-already-in-use')?'Admin login already exists – sign in as Admin instead':'Could not create: '+(e.code||e.message)}
 }
 async function cloudSignOut(){
   try{cloud.unsubs.forEach(u=>u());cloud.unsubs=[];await cloud.sdk.auth.signOut(cloud.au)}catch(e){}
-  location.reload();
+  ['fg-acc','fg-darts','fg-sl'].forEach(k=>FG.ls(k,null));location.reload();
 }
 async function cloudStart(usr){
   const fs=cloud.sdk.fs;
   me={in:true,admin:usr.email===ADMIN_EMAIL,super:usr.email===ADMIN_EMAIL,name:'',slug:''};
+  const ac=await FG.access(usr,async p=>{const s=await fs.getDoc(fs.doc(cloud.db,...p.split('/')));return s.exists()?s.data():null});
+  if(!ac.d){me.in=false;cloud.state='login';if(SUM)return FG.sum('darts',()=>({in:false,no:1}));if(ac.s)return location.replace(FG.GA.sl.f);await cloud.sdk.auth.signOut(cloud.au);FG.ls('fg-acc',null);await loadPublic();return showLogin('You don’t have a game yet. Ask the admin.')}
+  if(!SUM&&!cloud.watch)cloud.watch=cloud.sdk.auth.onAuthStateChanged(cloud.au,u=>{if(cloud.on&&(u?u.uid:'')!==usr.uid)location.reload()});
   if(!me.super){
     const r=await fs.getDoc(fs.doc(cloud.db,'roster',usr.uid));
-    if(!r.exists()){await cloud.sdk.auth.signOut(cloud.au);me.in=false;cloud.state='login';showLogin('Your login is not set up yet – ask Paul.');return}
     me.name=r.data().name;me.slug=r.data().slug;
     try{const ad=await fs.getDoc(fs.doc(cloud.db,'admins',usr.uid));if(ad.exists())me.admin=true}catch(e){}
   }
@@ -1932,7 +1925,7 @@ async function cloudStart(usr){
   cloud.unsubs.push(fs.onSnapshot(fs.collection(cloud.db,'picks'),qs=>{
     qs.docChanges().forEach(c=>{if(c.type==='removed')delete cloud.picks[c.doc.id];else cloud.picks[c.doc.id]=c.doc.data()});
     overlayPicks(true);
-  },e=>cloudFail(e)));
+  },e=>FG.kicked(e)||cloudFail(e)));
   cloud.unsubs.push(fs.onSnapshot(cloud.ref,s=>{
     if(!s.exists()||s.metadata.hasPendingWrites)return;
     const d=s.data();
@@ -1940,7 +1933,7 @@ async function cloudStart(usr){
       const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){cloud.deferred=d;return}
       cloudAdopt(d);render()}
     else if(d.rev>cloud.rev)cloud.rev=d.rev;
-  },e=>cloudFail(e)));
+  },e=>FG.kicked(e)||cloudFail(e)));
   cloud.state='ok';cloud.err='';cloud.last='connected '+nowT();
   cloudStatus();render();pingSeen(true);queueWrite();
 }
@@ -2039,39 +2032,6 @@ async function cloudToggle(on){
   cloud.on=on;try{LS.setItem('darts-cloud',on?'1':'0')}catch(e){}
   if(on){await cloudInit()}
   else{try{cloud.unsubs.forEach(u=>u())}catch(e){}cloud.unsubs=[];cloud.ref=null;cloud.state='off';me={in:false,admin:false,name:'',slug:''};MOB=isPhone()||location.hash==='#m';applyMob();cloudStatus();render()}
-}
-async function adminSetAdmin(name,on){
-  if(!me.super){alert('Only the Admin login can change who is an admin');return}
-  const uid=cloud.pub.uids[name];if(!uid){alert('Create a login for '+name+' first');return}
-  const fs=cloud.sdk.fs;
-  try{
-    if(on)await fs.setDoc(fs.doc(cloud.db,'admins',uid),{name});else await fs.deleteDoc(fs.doc(cloud.db,'admins',uid));
-    cloud.pub.admins=cloud.pub.admins||{};if(on)cloud.pub.admins[name]=true;else delete cloud.pub.admins[name];
-    await publishPublic();
-  }catch(e){alert('Could not change that: '+(e.code||e.message))}
-  cloudStatus();
-}
-async function adminMakeLogin(name){
-  if(!me.admin){alert('Sign in as Admin first');return}
-  const pin=prompt('Choose a 6-digit PIN for '+name+'.\nTell them the PIN: they use it with their name to sign in.');
-  if(pin===null)return;
-  if(!/^\d{6}$/.test(pin)){alert('The PIN must be exactly 6 digits');return}
-  const {app,auth,fs}=cloud.sdk,p=cloud.pub,ver=(p.vers[name]||0)+1,email=emailOf(name,ver);
-  let sec;
-  try{
-    sec=app.initializeApp(FBCFG,'sec'+Date.now());const sa=auth.getAuth(sec);
-    const cred=await auth.createUserWithEmailAndPassword(sa,email,pin);
-    const uid=cred.user.uid;await auth.signOut(sa);
-    const old=p.uids[name];
-    await fs.setDoc(fs.doc(cloud.db,'roster',uid),{name,slug:slugOf(name)});
-    if(old)await fs.deleteDoc(fs.doc(cloud.db,'roster',old));
-    p.logins[name]=email;p.uids[name]=uid;p.vers[name]=ver;
-    if(me.super&&p.admins&&p.admins[name]){await fs.setDoc(fs.doc(cloud.db,'admins',uid),{name});if(old)await fs.deleteDoc(fs.doc(cloud.db,'admins',old))}
-    await publishPublic();
-    alert('Login ready for '+name+'. They pick their name and enter the PIN you chose.');
-  }catch(e){alert('Could not create the login: '+(e.code||e.message))}
-  try{if(sec)app.deleteApp(sec)}catch(e){}
-  cloudStatus();
 }
 setInterval(()=>{
   const a=document.activeElement,busy=a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName);
@@ -2590,16 +2550,16 @@ function ngNavO(v){
   const adm=isAdm(),on=cloud.on&&me.in;
   return {g:'darts',tabs:NTABS,cur:v,quiet:v==='wall',name:on?(me.super?'Admin':me.name):'',role:'Darts Pot '+(adm?'admin':'player'),redraw:render,
     go:k=>k==='pin'?showPinDialog():k==='out'?cloudSignOut():setView(k),
-    items:[...(adm?[['manage','gear','Manage Darts Pot']]:[]),['wall','tv','Wallboard'],['mine','check',adm&&!me.name?'Player records':'Your record'],['stats','chart','Stats'],['guide','book','How to play']],end:on?[[''],['pin','key','Change Darts Pot PIN'],['out','out','Sign out of Darts Pot']]:[]};
+    items:[...(adm?[['manage','gear','Manage Darts Pot']]:[]),['wall','tv','Wallboard'],['mine','check',adm&&!me.name?'Player records':'Your record'],['stats','chart','Stats'],['guide','book','How to play']],end:on?[[''],['pin','key','Change PIN'],['out','out','Sign out']]:[]};
 }
 /* ---------- sign in ---------- */
 function showLogin(msg){
-  const o=EL('loginOv');let last='';try{last=LS.getItem('darts-lastname')||''}catch(e){}
-  const names=[...cloud.pub.names,'Admin'];FG.sum('darts',()=>({in:false}));
-  o.innerHTML=FG.nav({g:'darts',tabs:[],items:[],go:()=>{},redraw:()=>showLogin()})+`<main class="login"><form onsubmit="doLogin();return false"><h1>Darts Pot</h1><p class="lead">Sign in to make your darts picks.</p><label for="lgName">Your name</label><select id="lgName">${names.map(n=>`<option ${n===last?'selected':''}>${esc(n)}</option>`).join('')}</select><label for="lgPin">Darts Pot PIN</label><input id="lgPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"><button class="btn fw" style="margin-top:26px">Sign in</button><p id="lgMsg" class="neg" role="alert" style="margin-top:16px;min-height:1.5em">${msg?esc(msg):''}</p>
-  ${location.hash==='#setup'?'<button type="button" class="btn q fw" onclick="doSetupAdmin()">First time: create the Admin login with this PIN</button>':''}${HOSTED?'':'<button type="button" class="btn t" onclick="workOffline()">Work offline on this device</button>'}</form></main>`;
+  const o=EL('loginOv');FG.sum('darts',()=>({in:false}));if(SUM)return;
+  o.innerHTML=FG.nav({g:'darts',tabs:[],items:[],go:()=>{},redraw:()=>showLogin()})+FG.login('Darts Pot','Sign in to make your picks.',FG.people(cloud.pub,cloud.slp),msg,(location.hash==='#setup'?'<button type="button" class="btn q fw" onclick="doSetupAdmin()">First time: create the Admin login with this PIN</button>':'')+(HOSTED?'':'<button type="button" class="btn t" onclick="workOffline()">Work offline on this device</button>'));
   o.hidden=false;EL('ngApp').hidden=true;
 }
+document.addEventListener('submit',e=>{if(e.target.id==='fgl'){e.preventDefault();doLogin()}});
+async function doLogin(){const c=await FG.signIn((e,p)=>cloud.sdk.auth.signInWithEmailAndPassword(cloud.au,e,p));if(c)try{await cloudStart(c.user)}catch(e){cloudFail(e);location.reload()}}
 function hideLogin(){EL('loginOv').hidden=true;EL('loginOv').innerHTML='';EL('ngApp').hidden=false}
 /* ---------- picks ---------- */
 async function ngPick(mid,k,v){
@@ -2761,7 +2721,7 @@ function wsAll(m){
 function showPinDialog(){
   if(!cloud.on||!cloud.au||!cloud.au.currentUser||cloud.state!=='ok'){alert('Sign in online first.');return}
   const f=(i,l,a)=>`<label class="fl" for="${i}">${l}</label><input id="${i}" type="password" inputmode="numeric" maxlength="6" autocomplete="${a}">`;
-  FG.dlg('Change Darts Pot PIN',`<form onsubmit="changeMyPin();return false"><p class="mu">Your PIN is 6 digits. This only changes Darts Pot, not Super League.</p>${f('pinOld','Current PIN','current-password')}${f('pinNew','New PIN','new-password')}${f('pinNew2','New PIN again','new-password')}<p id="pinMsg" class="neg" role="alert" style="min-height:1.5em;margin:14px 0"></p><button class="btn fw">Change PIN</button></form>`);
+  FG.dlg('Change PIN',`<form onsubmit="changeMyPin();return false"><p class="mu">Your PIN is 6 digits.${FG.one()?'':' You use the same one for both games.'}</p>${f('pinOld','Current PIN','current-password')}${f('pinNew','New PIN','new-password')}${f('pinNew2','New PIN again','new-password')}<p id="pinMsg" class="neg" role="alert" style="min-height:1.5em;margin:14px 0"></p><button class="btn fw">Change PIN</button></form>`);
 }
 function openOv2(h){const t=(h.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)||[])[1]||'';FG.dlg(t.replace(' ✅',''),h.replace(/<h2[^>]*>[\s\S]*?<\/h2>/,'').replace(/<button onclick/g,'<button class="btn" onclick'))}
 /* ---------- wins since you last looked ---------- */
@@ -2811,8 +2771,8 @@ let ngLk='';setInterval(()=>{const k=S.matches.filter(m=>!m.done&&lockedPicks(m)
 function ngPlayers(){
   const b=EL('plBox'),a=document.activeElement;if(!b||(a&&b.contains(a)&&a.id==='mpNew'))return;const back=FG.keep(b),off=S.inactive||[],P=cloud.pub||{},on=cloud.on&&me.admin&&cloud.state==='ok';
   b.innerHTML=S.names.map(n=>{const out=off.includes(n),has=!!(P.logins&&P.logins[n]),q=jq(n);
-    return `<div class="rw ppl"><span class="x"><b>${esc(n)}</b><small>${out?'No longer playing':on?(has?'Can sign in':'No sign-in yet'):'Playing'}</small></span><label class="ck"><input type="checkbox" ${(S.free||{})[n]?'checked':''} onchange="setFree('${q}',this.checked)">No stake</label>${on&&me.super&&has?`<label class="ck"><input type="checkbox" ${P.admins&&P.admins[n]?'checked':''} onchange="adminSetAdmin('${q}',this.checked)">Admin</label>`:''}${on?`<button class="btn q s" onclick="adminMakeLogin('${q}')">${has?'Reset PIN':'Create sign-in'}</button>`:''}${out?`<button class="btn q s" onclick="addToAllOpen('${q}')">Bring back</button>`:`<button class="btn q s d" onclick="delOtherPlayer('${q}')">Remove</button>`}</div>`}).join('')
-  +`<label class="fl" for="mpNew">Add a player</label><div style="display:flex;gap:10px"><input id="mpNew" placeholder="Name" style="min-width:0" onkeydown="if(event.key==='Enter')mobAddPlayer()"><button class="btn" onclick="mobAddPlayer()">Add</button></div><label class="ck" style="margin-top:8px"><input type="checkbox" id="mpFree">Plays without a stake, and is never paid</label><p class="msg">New players go into every open match. Anyone removed keeps their results.</p><button class="btn q s" onclick="allOpenIn()">Put everyone in all open matches</button>`;back();
+    return `<div class="rw ppl"><span class="x"><b>${esc(n)}</b><small>${out?'No longer playing':on?(has?(P.admins&&P.admins[n]?'Can sign in, admin':'Can sign in'):'No PIN yet'):'Playing'}</small></span><label class="ck"><input type="checkbox" ${(S.free||{})[n]?'checked':''} onchange="setFree('${q}',this.checked)">No stake</label>${out?`<button class="btn q s" onclick="addToAllOpen('${q}')">Bring back</button>`:`<button class="btn q s d" onclick="delOtherPlayer('${q}')">Remove</button>`}</div>`}).join('')
+  +`<label class="fl" for="mpNew">Add a player</label><div style="display:flex;gap:10px"><input id="mpNew" placeholder="Name" style="min-width:0" onkeydown="if(event.key==='Enter')mobAddPlayer()"><button class="btn" onclick="mobAddPlayer()">Add</button></div><label class="ck" style="margin-top:8px"><input type="checkbox" id="mpFree">Plays without a stake, and is never paid</label><p class="msg">New players go into every open match. Anyone removed keeps their results.</p><button class="btn q s" onclick="allOpenIn()">Put everyone in all open matches</button>${on?me.super?'<div style="margin-top:14px"><a class="btn q fw" href="players.html">PINs, access and admins</a></div>':'<p class="msg">The main Admin sets PINs and chooses who is an admin.</p>':''}`;back();
 }
 function updUndo(){const b=EL('undoBtn');b.style.display=HIST.length&&!nsOpen?'':'none';b.textContent='Undo last change'}
 /* ---------- wallboard ---------- */

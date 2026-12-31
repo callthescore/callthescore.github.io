@@ -130,7 +130,7 @@ body.wallon{overflow:hidden}
 /* ---------- Shared by the home page and both games ---------- */
 const FG=(()=>{
 const IC={chev:'<path d="m6 9 6 6 6-6"/>',search:'<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',check:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',picks:'<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r=".6"/>',results:'<path d="M5 5h14v14H5zM8.500 12l2.500 2.500 4.500-5"/>',table:'<path d="M5 19v-6M12 19V5M19 19v-9"/>',bracket:'<path d="M4 6h5v5h6M4 18h5v-7M15 11h5"/>',season:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.500 20h7"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',tv:'<path d="M4 5h16v11H4zM9 20h6"/>',book:'<path d="M5 5h6a1 1 0 0 1 1 1v13a2 2 0 0 0-2-1H5zM19 5h-6a1 1 0 0 0-1 1v13a2 2 0 0 1 2-1h5z"/>',moon:'<path d="M19 14.500A7.500 7.500 0 0 1 9.500 5 7.500 7.500 0 1 0 19 14.500z"/>',key:'<circle cx="8" cy="15" r="3.500"/><path d="m10.500 12.500 8-8M16 7l2.500 2.500"/>',out:'<path d="M14 5H6v14h8M11 12h9M17 9l3 3-3 3"/>',plus:'<path d="M12 6v12M6 12h12"/>',minus:'<path d="M6 12h12"/>',right:'<path d="m10 6 6 6-6 6"/>',home:'<path d="m4 11 8-7 8 7v8H4z"/>'};
-Object.assign(IC,{chart:'<path d="M4 17l5-6 4 3 7-8"/><path d="M4 20h16"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',dice:'<rect x="4.500" y="4.500" width="15" height="15" rx="3.500"/><circle cx="9" cy="9" r=".6"/><circle cx="15" cy="15" r=".6"/><circle cx="12" cy="12" r=".6"/>',lock:'<rect x="5.500" y="10.500" width="13" height="9" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/>',star:'<path d="m12 4 2.400 5 5.600.7-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z"/>'});
+Object.assign(IC,{people:'<circle cx="9" cy="8.500" r="3.200"/><path d="M3.500 19c0-3.300 2.400-5.500 5.500-5.500s5.500 2.200 5.500 5.500"/><path d="M15.500 5.600a3.200 3.200 0 0 1 0 5.800M17 13.900c2.100.7 3.500 2.600 3.500 5.100"/>',chart:'<path d="M4 17l5-6 4 3 7-8"/><path d="M4 20h16"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',dice:'<rect x="4.500" y="4.500" width="15" height="15" rx="3.500"/><circle cx="9" cy="9" r=".6"/><circle cx="15" cy="15" r=".6"/><circle cx="12" cy="12" r=".6"/>',lock:'<rect x="5.500" y="10.500" width="13" height="9" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/>',star:'<path d="m12 4 2.400 5 5.600.7-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z"/>'});
 const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`,$=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
@@ -144,10 +144,10 @@ const tint=()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.
 /* navigation. o={g,tabs:[[key,label]],cur,name,role,items:[[key,icon,label]]} ; tabs and items call o.go(key) */
 let O={};
 function nav(o){O=o;cur=o.g||'';const g=GA[o.g],mi=(k,i,l)=>k?`<button data-fg="item" data-k="${k}">${ic(i)}${esc(l)}</button>`:'<hr>';
- return `<nav class="nav" aria-label="Main"><div><div class="mwrap"><button class="nb brand" data-fg="menu" data-m="g" aria-expanded="${open==='g'}" aria-haspopup="true">${LOGO}${g?g.n:'Call the Score'} ${ic('chev','c')}</button><div class="menu l" id="mg" ${open==='g'?'':'hidden'}><a href="${HOME}" ${g?'':'aria-current="page"'}>${ic('home')}Home</a>${Object.entries(GA).map(([k,x])=>`<a href="${x.f}" ${k===o.g?'aria-current="page"':''}>${ic(x.i)}${x.n}</a>`).join('')}</div></div>
+ return `<nav class="nav" aria-label="Main"><div><div class="mwrap"><button class="nb brand" data-fg="menu" data-m="g" aria-expanded="${open==='g'}" aria-haspopup="true">${LOGO}${g?g.n:'Call the Score'} ${ic('chev','c')}</button><div class="menu l" id="mg" ${open==='g'?'':'hidden'}>${one()?'':`<a href="${HOME}" ${g||o.page?'':'aria-current="page"'}>${ic('home')}Home</a>`}${Object.entries(GA).filter(([k])=>has(k)).map(([k,x])=>`<a href="${x.f}" ${k===o.g?'aria-current="page"':''}>${ic(x.i)}${x.n}</a>`).join('')}</div></div>
  <div class="gtabs">${(o.tabs||[]).map(t=>`<button class="nb ${o.cur===t[0]?'on':''}" ${o.cur===t[0]?'aria-current="page"':''} data-fg="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><span class="sp"></span>
  <button class="nb" data-fg="search" aria-label="Search">${ic('search')}</button>
- <div class="mwrap"><button class="nb" data-fg="menu" data-m="u" aria-label="${o.name?'Your account':'Menu'}" aria-expanded="${open==='u'}" aria-haspopup="true">${o.name?`<span class="av">${esc(o.name[0].toUpperCase())}</span>`:ic('gear')}</button><div class="menu r" id="mu" ${open==='u'?'':'hidden'}>${o.name?`<div class="h"><b>${esc(o.name)}</b><div class="sm mu">${esc(o.role||'')}</div></div><hr>`:''}${(o.items||[]).map(x=>mi(...x)).join('')}<button data-fg="theme">${ic(dark()?'sun':'moon')}Use ${dark()?'light':'dark'} colours</button>${(o.end||[]).map(x=>mi(...x)).join('')}</div></div></div></nav>`}
+ <div class="mwrap"><button class="nb" data-fg="menu" data-m="u" aria-label="${o.name?'Your account':'Menu'}" aria-expanded="${open==='u'}" aria-haspopup="true">${o.name?`<span class="av">${esc(o.name[0].toUpperCase())}</span>`:ic('gear')}</button><div class="menu r" id="mu" ${open==='u'?'':'hidden'}>${o.name?`<div class="h"><b>${esc(o.name)}</b><div class="sm mu">${esc(o.role||'')}</div></div><hr>`:''}${(o.items||[]).map(x=>mi(...x)).join('')}${o.name&&(acc()||{}).a?`<a href="players.html" ${o.page==='people'?'aria-current="page"':''}>${ic('people')}Players</a>`:''}<button data-fg="theme">${ic(dark()?'sun':'moon')}Use ${dark()?'light':'dark'} colours</button>${(o.end||[]).map(x=>mi(...x)).join('')}</div></div></div></nav>`}
 const bot=o=>`<nav class="bot" aria-label="${GA[o.g].n} sections">${o.tabs.map(t=>`<button class="${o.cur===t[0]?'on':''}" ${o.cur===t[0]?'aria-current="page"':''} data-fg="tab" data-v="${t[0]}">${ic(t[2]||t[0])}${t[1]}</button>`).join('')}</nav>`;
 function menu(m){open=m;['g','u'].forEach(k=>{const e=$('m'+k);if(!e)return;e.hidden=k!==m;e.previousElementSibling.setAttribute('aria-expanded',k===m)})}
 /* keep the keyboard focus where it was when part of the page is redrawn */
@@ -163,12 +163,25 @@ const shut=()=>{const d=$('fgd');if(d&&d.open)d.close()};
 let tT;function toast(t){const e=$('toast');if(!e)return;e.textContent=t;try{e.popover='manual';if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch(x){}requestAnimationFrame(()=>e.classList.add('s'));clearTimeout(tT);tT=setTimeout(()=>{e.classList.remove('s');setTimeout(()=>{try{if(!e.classList.contains('s'))e.hidePopover()}catch(x){}},260)},2600)}
 /* each game leaves a short summary on this device, for the home page and search */
 let sT;function sum(g,f){clearTimeout(sT);sT=setTimeout(()=>{let o;try{o=f()}catch(e){console.warn(e);return}const s=JSON.stringify(o);if(ls('fg-'+g)!==s)ls('fg-'+g,s);if(parent!==window)try{parent.postMessage({fg:g},'*')}catch(e){}},250)}
+/* one sign-in for the whole site. fg-acc remembers which games this person can open; the database is what enforces it */
+const acc=()=>{try{return JSON.parse(ls('fg-acc'))}catch(e){return null}},one=()=>{const a=acc();return a&&!a.a&&a.d+a.s===1?(a.d?'darts':'sl'):''},has=g=>{const a=acc();return !a||!!(a.a||(g==='darts'?a.d:a.s))};
+async function access(u,g){let a;if(u.email==='admin@dartspot.example.com')a={n:'Admin',a:1,d:1,s:1};else{const [d,s]=await Promise.all([g('roster/'+u.uid),g('sl_roster/'+u.uid)]);a={n:(d||s||{}).name||'',a:0,d:d?1:0,s:s?1:0}}
+ ls('fg-acc',JSON.stringify(a));if(!a.d)ls('fg-darts',null);if(!a.s)ls('fg-sl',null);return a}
+/* everyone who can sign in: the joined list, plus any sign-in that isn't on it yet */
+function people(p,s){p=p||{};s=s||{};const l=(p.people||[]).filter(x=>x.e).map(x=>({n:x.n,e:x.e})),k=p.people||[];
+ Object.keys(p.logins||{}).forEach(n=>{if(!k.some(x=>x.d===n))l.push({n,e:p.logins[n]})});(s.list||[]).forEach(x=>{if(!k.some(y=>y.s===x.id))l.push({n:x.n,e:x.e})});
+ return [...l.sort((a,b)=>a.n.localeCompare(b.n)),{n:'Admin',e:'admin@dartspot.example.com'}]}
+const login=(h,t,l,m,x='')=>{const last=ls('cts-last')||ls('darts-lastname');return `<main class="login"><form id="fgl"><h1>${h}</h1><p class="lead">${t}</p><label for="lgN">Your name</label><select id="lgN">${l.map(p=>`<option value="${esc(p.e)}" ${p.n===last?'selected':''}>${esc(p.n)}</option>`).join('')}</select><label for="lgP">PIN</label><input id="lgP" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"><button class="btn fw" style="margin-top:26px">Sign in</button><p class="neg" id="lgM" role="alert" style="margin-top:16px;min-height:1.5em">${esc(m||'')}</p>${x}</form></main>`};
+async function signIn(f){const n=$('lgN'),p=$('lgP').value,m=$('lgM');if(!p){m.textContent='Enter your PIN';return null}m.textContent='Signing in…';
+ try{const u=await f(n.value,p);ls('cts-last',n.selectedOptions[0].textContent);return u}catch(e){const c=e&&e.code||'';m.textContent=/network/.test(c)?'No connection. Try again.':/too-many/.test(c)?'Too many tries. Wait a few minutes.':/credential|password|user/.test(c)?'Wrong name or PIN':'Could not sign in. Try again.';return null}}
+/* access was changed while the page was open: start again, once */
+function kicked(e){if(!/permission/.test(e&&e.code||'')||parent!==window)return false;try{const k='fg-kick',t=+sessionStorage.getItem(k)||0;if(Date.now()-t<30000)return false;sessionStorage.setItem(k,Date.now())}catch(x){return false}location.reload();return true}
 const get=g=>{try{return JSON.parse(ls('fg-'+g))||{}}catch(e){return {}}};
 /* search */
 const nk=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function search(){dlg('Search','<input id="gs" type="search" aria-label="Search matches, players and names" placeholder="Matches, players or names" autocomplete="off"><div id="gr" style="margin-top:12px" role="status"></div>');find('');$('gs').focus()}
 function find(q){const w=nk(q).split(/\s+/).filter(Boolean),out=[],off=[];
- Object.keys(GA).forEach(g=>{const s=get(g);if(!s.in){off.push(GA[g].n);return}(s.idx||[]).forEach((r,i)=>{const t=nk(r[0]+' '+r[1]+' '+(r[3]||''));if(w.every(x=>t.includes(x)))out.push([nk(r[0]).startsWith(w[0]||'')?0:1,g,r,i])})});
+ Object.keys(GA).filter(has).forEach(g=>{const s=get(g);if(!s.in){off.push(GA[g].n);return}(s.idx||[]).forEach((r,i)=>{const t=nk(r[0]+' '+r[1]+' '+(r[3]||''));if(w.every(x=>t.includes(x)))out.push([nk(r[0]).startsWith(w[0]||'')?0:1,g,r,i])})});
  out.sort((a,b)=>a[0]-b[0]);const by=['darts','sl'].map(g=>out.filter(o=>o[1]===g)),n=w.length?6:3;
  $('gr').innerHTML=by.map((l,i)=>l.length?`<h3 style="margin:18px 0 2px">${Object.values(GA)[i].n}</h3>`+l.slice(0,n).map(([,g,r])=>`<a class="rw" style="color:inherit;text-decoration:none" href="${GA[g].f}#${esc(r[2])}" data-fg="hit"><span class="x"><b>${esc(r[0])}</b><small>${esc(r[1])}</small></span>${ic('right')}</a>`).join('')+(l.length>n&&w.length?`<p class="sm mu" style="padding-top:10px">${l.length-n} more. Type a bit more to narrow it down.</p>`:''):'').join('')+(w.length&&!out.length?'<p class="mu" style="padding:14px 0">Nothing found. Try a surname or a club.</p>':'')+(off.length?`<p class="sm mu" style="padding-top:16px">Sign in to ${off.join(' and ')} to search ${off.length>1?'them':'it'} too.</p>`:'')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fg]');if(open&&!e.target.closest('.menu')&&!(b&&b.dataset.fg==='menu'))menu('');if(!b)return;const d=b.dataset;
@@ -183,7 +196,7 @@ document.addEventListener('keydown',e=>{
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint)}catch(e){}tint();
 const seg=(o,v,a)=>`<div class="seg">${o.map(x=>`<button class="${v===x[0]?'on':''}" aria-pressed="${v===x[0]}" ${a(x[0])}>${x[1]}</button>`).join('')}</div>`;
 const H=(h,l,r='')=>`<div class="hd"><div><h1 tabindex="-1">${h}</h1>${l?`<p class="lead">${l}</p>`:''}</div>${r}</div>`;
-return {ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
+return {acc,one,has,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
 })();
 /* ---------- Clubs, fixtures, squads ---------- */
 const CL={BRA:['Bradford Bulls','Bradford','#d98a1f'],CAS:['Castleford Tigers','Castleford','#f07a13'],CAT:['Catalans Dragons','Catalans','#c8102e'],HUD:['Huddersfield Giants','Huddersfield','#8a1538'],HFC:['Hull FC','Hull FC','#8f98a8'],HKR:['Hull KR','Hull KR','#e4002b'],LEE:['Leeds Rhinos','Leeds','#1f5fbf'],LEI:['Leigh Leopards','Leigh','#e0457b'],LON:['London Broncos','London','#4b6fd6'],STH:['St Helens','St Helens','#e2231a'],TOU:['Toulouse Olympique','Toulouse','#3f7fd0'],WAK:['Wakefield Trinity','Wakefield','#2f6fe0'],WAR:['Warrington Wolves','Warrington','#19a5d6'],WIG:['Wigan Warriors','Wigan','#b3122d'],YOR:['York Knights','York','#c99a2e']};
@@ -496,14 +509,14 @@ const FBV='https://www.gstatic.com/firebasejs/10.14.1/',ADMIN_EMAIL='admin@darts
 const mailOf=(id,v)=>id+'-'+v+'@superleague.example.com';
 async function fbDb(){
   const [A,U,F]=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-auth.js'),import(FBV+'firebase-firestore.js')]);
-  // A named app keeps this sign-in separate from Darts Pot, which is on the same website
-  const app=A.initializeApp(FBCFG,'superleague'),au=U.getAuth(app),fs=F.getFirestore(app),D=p=>F.doc(fs,...p.split('/')),C=p=>F.collection(fs,...p.split('/'));
+  // The same sign-in as Darts Pot and the Players page
+  const app=A.initializeApp(FBCFG),au=U.getAuth(app),fs=F.getFirestore(app),D=p=>F.doc(fs,...p.split('/')),C=p=>F.collection(fs,...p.split('/'));
   await new Promise(r=>{const u=U.onAuthStateChanged(au,()=>{u();r()})});
   const un=u=>u&&u.email?{uid:u.uid,email:u.email}:null;
   return {
     user:()=>un(au.currentUser),
     signIn:async(e,p)=>un((await U.signInWithEmailAndPassword(au,e,p)).user),
-    signOut:()=>U.signOut(au),
+    signOut:()=>U.signOut(au),onUser:f=>U.onAuthStateChanged(au,u=>f(un(u))),
     changePin:async(o,n)=>{const u=au.currentUser;await U.reauthenticateWithCredential(u,U.EmailAuthProvider.credential(u.email,o));await U.updatePassword(u,n)},
     makeUser:async(e,p)=>{const s=A.initializeApp(FBCFG,'sec'+Date.now());try{const a=U.getAuth(s),c=await U.createUserWithEmailAndPassword(a,e,p);await U.signOut(a);return c.user.uid}finally{try{A.deleteApp(s)}catch(x){}}},
     get:async p=>{const s=await F.getDoc(D(p));return s.exists()?s.data():null},
@@ -512,7 +525,7 @@ async function fbDb(){
     del:p=>F.deleteDoc(D(p)),
     watch:(p,cb,er)=>F.onSnapshot(D(p),s=>cb(s.exists()?s.data():null),er),
     watchList:(p,cb,er)=>F.onSnapshot(C(p),q=>{const o={};q.forEach(d=>o[d.id]=d.data());cb(o)},er),
-    tx:f=>F.runTransaction(fs,async t=>{const w=[];const r=await f(async p=>{const s=await t.get(D(p));return s.exists()?s.data():null},(p,v)=>w.push([p,v]));w.forEach(([p,v])=>t.set(D(p),v));return r})
+    tx:f=>F.runTransaction(fs,async t=>{const w=[];const r=await f(async p=>{const s=await t.get(D(p));return s.exists()?s.data():null},(p,v)=>w.push([p,v]),p=>w.push([p]));w.forEach(([p,v])=>v?t.set(D(p),v):t.delete(D(p)));return r})
   };
 }
 /* The pretend database follows the same access rules as the real one, so it can be used for testing */
@@ -574,20 +587,19 @@ async function mutate(fn){
 const adm=async(fn,ok)=>{try{if(await mutate(fn)&&ok)toast(ok)}catch(e){fail(e);render(true)}};
 async function start(u){
   me={in:true,super:u.email===ADMIN_EMAIL,admin:u.email===ADMIN_EMAIL,pid:'',name:'Admin',uid:u.uid};
-  if(!me.super){
-    const r=await db.get('sl_roster/'+u.uid);
-    if(!r){await db.signOut();me.in=false;return showLogin('Your login is not set up. Ask the admin.')}
-    me.pid=r.pid;me.name=r.name;if(await db.get('sl_admins/'+u.uid))me.admin=true;
-  }
+  if(!DEMO){const a=await FG.access(u,db.get);
+    if(!a.s){me.in=false;if(SUM)return FG.sum('sl',()=>({in:false,no:1}));if(a.d)return location.replace(FG.GA.darts.f);await db.signOut();FG.ls('fg-acc',null);return showLogin('You don’t have a game yet. Ask the admin.')}}
+  if(!me.super){const r=await db.get('sl_roster/'+u.uid);me.pid=r.pid;me.name=r.name;if(await db.get('sl_admins/'+u.uid))me.admin=true}
   $('login').hidden=true;$('app').hidden=false;
   const d=await db.get('sl/main');
   if(d){S=JSON.parse(d.json);rev=d.rev;if(me.admin&&!SUM){const L=locksOf(S);if(Object.keys(L).some(k=>S.lk[k]!==L[k]))await mutate(()=>{})}}else if(me.admin&&!SUM)await mutate(()=>{});else return showLogin('The game is not open yet.');
   if(me.admin)priv={uids:{},vers:{},admins:{},...(await db.get('sl/private')||{})};
   sub('main',()=>db.watch('sl/main',x=>{conn='';if(x&&x.rev>rev){S=JSON.parse(x.json);rev=x.rev;resub();render()}},off));
   sub('status',()=>db.watchList('sl_status',x=>{ST=x;render()},off));
+  if(!SUM&&!DEMO&&db.onUser&&!W.user)W.user=db.onUser(z=>{if((z?z.uid:'')!==u.uid)location.reload()});
   resub();render(true);
 }
-const off=e=>{conn='Not connected';console.warn(e);render()};
+const off=e=>{if(!DEMO&&FG.kicked(e))return;conn='Not connected';console.warn(e);render()};
 function sub(k,f){if(!W[k])W[k]=f()}
 const drop=k=>{if(W[k]){W[k]();delete W[k]}};
 function wanted(){
@@ -598,7 +610,7 @@ function wanted(){
 }
 // Before a lock you can only load your own picks. After it, everyone's.
 function resub(){
-  if(!S||!me.in)return;const keep=new Set(['main','status']);
+  if(!S||!me.in)return;const keep=new Set(['main','status','user']);
   wanted().forEach(id=>{
     if(locked(id)){const k='L'+id;keep.add(k);sub(k,()=>db.watchList('sl_games/'+id+'/picks',x=>{P[id]=x;render()},()=>{drop(k);setTimeout(resub,5000)}))}
     else if(me.pid){const k='D'+id;keep.add(k);sub(k,()=>db.watch('sl_games/'+id+'/picks/'+me.pid,x=>{P[id]=P[id]||{};if(x)P[id][me.pid]=x;render()},()=>{drop(k);setTimeout(resub,5000)}))}
@@ -619,32 +631,20 @@ async function savePick(pid,id,patch){
   }catch(e){if(old)P[id][pid]=old;else delete P[id][pid];fail(e);render(true)}
 }
 /* ---------- Sign in ---------- */
-function showLogin(msg){
-  const last=ls('sl-last')||'';$('app').hidden=true;$('login').hidden=false;FG.sum('sl',()=>({in:false}));
-  $('login').innerHTML=FG.nav({g:'sl',tabs:[],items:[],go:()=>{},redraw:()=>showLogin()})+`<main class="login"><form id="lf"><h1>Super League</h1><p class="lead">Sign in to make your rugby picks.</p><label for="lgN">Your name</label><select id="lgN">${[...pub.list,{id:'admin',n:'Admin'}].map(p=>`<option value="${esc(p.id)}" ${p.id===last?'selected':''}>${esc(p.n)}</option>`).join('')}</select><label for="lgP">Super League PIN</label><input id="lgP" type="password" inputmode="numeric" autocomplete="current-password"><button class="btn fw" style="margin-top:26px">Sign in</button><p class="neg" id="lgM" role="alert" style="margin-top:16px;min-height:1.5em">${esc(msg||'')}</p></form></main>`;
+async function showLogin(msg){
+  $('app').hidden=true;$('login').hidden=false;FG.sum('sl',()=>({in:false}));if(SUM)return;
+  const l=FG.people(await db.get('pot/public').catch(()=>null),pub);
+  $('login').innerHTML=FG.nav({g:'sl',tabs:[],items:[],go:()=>{},redraw:()=>showLogin()})+FG.login('Super League','Sign in to make your picks.',l,msg);
 }
-async function doLogin(){
-  const id=$('lgN').value,pin=$('lgP').value,m=$('lgM');if(!pin){m.textContent='Enter your PIN';return}
-  m.textContent='Signing in…';const p=pub.list.find(x=>x.id===id);
-  try{const u=await db.signIn(id==='admin'?ADMIN_EMAIL:p.e,pin);ls('sl-last',id);await start(u)}
-  catch(e){m.textContent=/network/.test(e.code||'')?'No connection. Try again.':/too-many/.test(e.code||'')?'Too many tries. Wait a few minutes.':/credential|password|user/.test(e.code||'')?'Wrong name or PIN':'Could not sign in: '+(e.code||e.message)}
-}
-async function savePub(){await db.set('sl/private',priv);await db.set('sl/public',{list:pub.list})}
-async function makeLogin(pid){
-  const p=PL(pid),pin=prompt('Choose a 6-digit PIN for '+p.name+'.\nThey use it with their name to sign in.');if(pin===null)return;
-  if(!/^\d{6}$/.test(pin))return alert('The PIN must be exactly 6 digits');
-  try{
-    const v=(priv.vers[pid]||0)+1,e=mailOf(pid,v),uid=await db.makeUser(e,pin),old=priv.uids[pid];
-    await db.set('sl_roster/'+uid,{pid,name:p.name});if(old)await db.del('sl_roster/'+old);
-    if(me.super&&priv.admins[pid]){await db.set('sl_admins/'+uid,{pid});if(old)await db.del('sl_admins/'+old)}
-    priv.uids[pid]=uid;priv.vers[pid]=v;pub.list=[...pub.list.filter(x=>x.id!==pid),{id:pid,n:p.name,e}].sort((a,b)=>a.n.localeCompare(b.n));
-    await savePub();toast('Login ready for '+p.name);
-  }catch(e){alert('Could not create the login: '+(e.code||e.message))}
-  render(true);
-}
+async function doLogin(){const u=await FG.signIn((e,p)=>db.signIn(e,p));if(u)try{await start(u)}catch(e){location.reload()}}
+// Removing someone here only takes them out of Super League. PINs and access to both games are on the Players page
 async function removePlayer(pid){
-  const p=PL(pid);if(!confirm('Remove '+p.name+'?\n\nThey come off the table and can no longer sign in. Their picks are kept, so you can put them back.'))return;
-  try{const u=priv.uids[pid];if(u){await db.del('sl_roster/'+u);if(priv.admins[pid]&&me.super){await db.del('sl_admins/'+u);delete priv.admins[pid]}delete priv.uids[pid]}pub.list=pub.list.filter(x=>x.id!==pid);await savePub();await adm(s=>{s.players.find(x=>x.id===pid).out=1},p.name+' removed')}catch(e){fail(e)}
+  const p=PL(pid);if(priv.admins[pid]&&!me.super)return toast('Only the main Admin can remove another admin');
+  if(!confirm('Remove '+p.name+' from Super League?\n\nThey come off the table and can no longer open this game. Their picks are kept, so you can put them back.'))return;
+  try{const u=priv.uids[pid];if(u){await db.del('sl_roster/'+u);if(priv.admins[pid]){await db.del('sl_admins/'+u);delete priv.admins[pid]}}pub.list=pub.list.filter(x=>x.id!==pid);await db.set('sl/private',priv);await db.set('sl/public',{list:pub.list});await adm(s=>{s.players.find(x=>x.id===pid).out=1},p.name+' removed')}catch(e){fail(e)}
+}
+async function putBack(pid){
+  const p=PL(pid),u=priv.uids[pid];try{if(u)await db.set('sl_roster/'+u,{pid,name:p.name});await adm(s=>{delete s.players.find(x=>x.id===pid).out},p.name+' put back')}catch(e){fail(e)}
 }
 /* ---------- Picks ---------- */
 const ic=FG.ic,FL=['w','m','t','f','l'],FN={w:'winner',m:'margin',t:'total points',f:'first tryscorer',l:'last tryscorer'};
@@ -741,7 +741,7 @@ function vGuide(){
 function todo(){
   const o=[],r=currentRound(S);
   if(!act().length)o.push('Add your players.');
-  const nl=act().filter(p=>!priv.uids[p.id]);if(nl.length&&!DEMO)o.push('No login yet: '+andL(nl.map(p=>p.name))+'.');
+  const nl=act().filter(p=>!priv.uids[p.id]);if(nl.length&&!DEMO)o.push('No PIN yet: '+andL(nl.map(p=>p.name))+'.'+(me.super?' Set one on the Players page.':' The main Admin can set one.'));
   S.games.filter(g=>!g.st&&now()>ko(g)+100*6e4).forEach(g=>o.push('Enter the result of '+nm(g.h)+' v '+nm(g.a)+'.'));
   const tb=S.games.filter(g=>g.tbc&&!g.st&&ko(g)<now()+21*864e5);if(tb.length)o.push('Set the kick-off time for '+andL(tb.map(g=>sh(g.h)+' v '+sh(g.a)))+'. The earliest game closes the whole round, so check these first.');
   const un=inRound(S,r).filter(g=>!g.st&&!locked(g.id));if(un.length){const ms=act().filter(p=>un.reduce((a,g)=>a+filled(g,p.id),0)<un.length*5);if(ms.length&&lockAt('J'+r)<now()+3*864e5)o.push('Still picking for '+rname(r).replace(/^R/,'r')+': '+andL(ms.map(p=>p.name))+'.')}
@@ -757,7 +757,7 @@ function vAdmin(){
   <div class="card"><h2 style="margin-bottom:14px">Fixtures</h2>${roundNav(fr,'fr')}${inRound(S,fr).map(g=>`<div class="rw"><span class="x"><b>${esc(sh(g.h))} v ${esc(sh(g.a))}</b><small>${whenL(g)}${g.n?', '+esc(g.n):''}</small></span>${g.st==='done'?'<span class="pill a">Settled</span>':`${g.st==='off'?'<span class="pill">Postponed</span>':''}<button class="btn q s" data-a="editg" data-g="${g.id}" aria-label="Change ${esc(sh(g.h))} v ${esc(sh(g.a))}">Change</button>`}</div>`).join('')}
   <button class="btn fw" style="margin-top:18px" data-a="editg" data-r="${fr}">Add a game</button><p class="sm mu" style="margin-top:12px">To change a settled game, reopen it first under Recently settled.</p></div>
   </div><div class="st">
-  <div class="card ls"><h2 style="padding:20px 0 10px">Players</h2><div style="display:flex;gap:10px;margin-bottom:8px"><input id="npN" placeholder="New player’s name" maxlength="24" aria-label="New player’s name" style="min-width:0"><button class="btn" data-a="addp">Add</button></div>${act().map(p=>`<div class="rw ppl"><span class="x"><b>${esc(p.name)}</b><small>${DEMO?'':priv.uids[p.id]?'Can sign in':'No login yet'}</small></span>${DEMO?'':`${me.super&&priv.uids[p.id]?`<label class="ck sm"><input type="checkbox" data-c="adm" data-p="${p.id}" ${priv.admins[p.id]?'checked':''}>Admin</label>`:''}<button class="btn s ${priv.uids[p.id]?'q':''}" data-a="mklog" data-p="${p.id}">${priv.uids[p.id]?'Reset PIN':'Create login'}</button>`}<button class="nb" data-a="rmp" data-p="${p.id}" aria-label="Remove ${esc(p.name)}">${ic('x')}</button></div>`).join('')}${S.players.some(p=>p.out)?tool('outp','Removed players','Put someone back',S.players.filter(p=>p.out).map(p=>`<div class="rw"><b class="x">${esc(p.name)}</b><button class="btn q s" data-a="back" data-p="${p.id}">Put back</button></div>`).join('')):''}</div>
+  <div class="card ls"><h2 style="padding:20px 0 10px">Players</h2><div style="display:flex;gap:10px;margin-bottom:8px"><input id="npN" placeholder="New player’s name" maxlength="24" aria-label="New player’s name" style="min-width:0"><button class="btn" data-a="addp">Add</button></div>${act().map(p=>`<div class="rw ppl"><span class="x"><b>${esc(p.name)}</b><small>${DEMO?'':priv.uids[p.id]?(priv.admins[p.id]?'Can sign in, admin':'Can sign in'):'No PIN yet'}</small></span><button class="nb" data-a="rmp" data-p="${p.id}" aria-label="Remove ${esc(p.name)}">${ic('x')}</button></div>`).join('')}${DEMO?'':me.super?'<div style="padding:16px 0"><a class="btn q fw" href="players.html">PINs, access and admins</a></div>':'<p class="sm mu" style="padding:14px 0">The main Admin sets PINs and chooses who is an admin.</p>'}${S.players.some(p=>p.out)?tool('outp','Removed players','Put someone back',S.players.filter(p=>p.out).map(p=>`<div class="rw"><b class="x">${esc(p.name)}</b><button class="btn q s" data-a="back" data-p="${p.id}">Put back</button></div>`).join('')):''}</div>
   <div class="card ls"><h2 style="padding:20px 0 6px">Season</h2>
   ${tool('sq','Squads','The names in the tryscorer lists',`${ui.club==='WIG'?'<div class="note sm"><span>Wigan have not announced their 2027 squad, so check this one.</span></div>':''}<select data-c="club" id="sqC" aria-label="Club">${clubOpts(ui.club)}</select><label class="fl" for="sqT">One name per line</label><textarea id="sqT">${esc((S.sq[ui.club]||[]).join('\n'))}</textarea><button class="btn fw" style="margin-top:12px" data-a="sq">Save squad</button>`)}
   ${tool('pts','Points values','What each correct pick is worth',`${Object.keys(PTSN).map(k=>`<div class="rw"><label class="x" for="pt_${k}">${PTSN[k]}</label><input type="number" min="0" max="50" id="pt_${k}" value="${S.pts[k]}" style="width:96px"></div>`).join('')}<p class="sm mu" style="margin:12px 0">Changing these recalculates every round already played.</p><button class="btn fw" data-a="pts">Save points</button>`)}
@@ -852,7 +852,7 @@ function render(force){
   const el=$('app'),back=FG.keep(el);
   if(WALL){el.innerHTML=vWall();if(MD&&MD.kind==='pick'&&!($('modal').contains(a)&&/INPUT|SELECT/.test(a.tagName)&&!force))drawM();tick();fit($('plist'),1.12);fit($('hero'),1);back();return}
   if(ui.tab==='admin'&&!me.admin)ui.tab='picks';
-  const o={g:'sl',tabs:TABS,cur:ui.tab,name:me.name,role:'Super League '+(me.admin?'admin':'player'),go:goTab,redraw:()=>render(true),items:[...(me.admin?[['admin','gear','Manage Super League']]:[]),['wall','tv','Wallboard'],['guide','book','How to play']],end:DEMO?[]:[[''],['pin','key','Change Super League PIN'],['out','out','Sign out of Super League']]},keepX=[...el.querySelectorAll('.scr')].map(e=>e.scrollLeft);
+  const o={g:'sl',tabs:TABS,cur:ui.tab,name:me.name,role:'Super League '+(me.admin?'admin':'player'),go:goTab,redraw:()=>render(true),items:[...(me.admin?[['admin','gear','Manage Super League']]:[]),['wall','tv','Wallboard'],['guide','book','How to play']],end:DEMO?[]:[[''],['pin','key','Change PIN'],['out','out','Sign out']]},keepX=[...el.querySelectorAll('.scr')].map(e=>e.scrollLeft);
   el.innerHTML=FG.nav(o)+demoBar()+(conn?`<div class="note bad sm" role="status" style="margin:12px auto 0;max-width:1036px"><span>${conn}. Changes can’t be saved until the connection is back.</span></div>`:'')+`<main class="${anim?'in':''}">${({picks:vPicks,results:vResults,table:vTable,season:vSeason,guide:vGuide,admin:vAdmin}[ui.tab])()}</main>`+FG.bot(o);anim=false;
   el.querySelectorAll('.scr').forEach((e,i)=>{if(keepX[i])e.scrollLeft=keepX[i]});back();tick();if(!DEMO)FG.sum('sl',summary);
 }
@@ -889,11 +889,11 @@ const A={
   off:async d=>{const g=G(d.g);if(g.st==='off'&&!okTime(g.r,g.d,g.t))return;await adm(s=>{const x=s.games.find(q=>q.id===d.g);if(!x||x.st==='done')return false;x.st=x.st==='off'?'':'off'},g.st==='off'?'Back on':'Postponed');if(MD)closeM()},
   delg:async d=>{const g=G(d.g);if(!confirm('Remove '+nm(g.h)+' v '+nm(g.a)+' from '+rname(g.r)+'?\n\nAny picks made for it will no longer count.'))return;await adm(s=>{const x=s.games.find(q=>q.id===d.g);if(!x||x.st==='done')return false;s.games=s.games.filter(q=>q.id!==d.g)},'Game removed');if(MD)closeM()},
   addp:()=>{const n=$('npN').value.trim().replace(/\s+/g,' ');if(!n)return;if(/^admin$/i.test(n)||S.players.some(p=>p.name.toLowerCase()===n.toLowerCase()))return toast('That name is already used');let id=slug(n),k=2;while(S.players.some(p=>p.id===id)||id==='admin')id=slug(n)+'-'+k++;$('npN').value='';adm(s=>{s.players.push({id,name:n})},n+' added')},
-  mklog:d=>makeLogin(d.p),rmp:d=>removePlayer(d.p),back:d=>adm(s=>{delete s.players.find(x=>x.id===d.p).out},'Put back. Create a new login for them.'),
+  rmp:d=>removePlayer(d.p),back:d=>putBack(d.p),
   sq:()=>{const l=[...new Set($('sqT').value.split('\n').map(x=>x.replace(/^\s*\d+[.)]?\s*/,'').replace(/\|/g,' ').trim()).filter(Boolean))],c=ui.club;adm(s=>{s.sq[c]=l},nm(c)+': '+l.length+' players saved')},
   pts:()=>{const o={};for(const k in PTSN){const v=+$('pt_'+k).value;if(!Number.isInteger(v)||v<0)return toast('Use whole numbers');o[k]=v}if(confirm('Save these points?\n\nEvery round already played is recalculated.'))adm(s=>{s.pts=o},'Points saved')},
   bk:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'super-league-picks',at:new Date().toISOString(),state:S})],{type:'application/json'}));a.download='super-league-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()},
-  out:async()=>{await db.signOut();ls('fg-sl',JSON.stringify({in:false}));location.reload()},
+  out:async()=>{await db.signOut();['fg-acc','fg-darts','fg-sl'].forEach(k=>FG.ls(k,null));location.reload()},
   pin:async()=>{const o=prompt('Your current PIN');if(!o)return;const n=prompt('Your new 6-digit PIN');if(n===null)return;if(!/^\d{6}$/.test(n))return alert('The PIN must be exactly 6 digits');if(prompt('Type the new PIN again')!==n)return alert('Those didn\'t match. Nothing was changed.');try{await db.changePin(o,n);toast('PIN changed')}catch(e){alert('Could not change it. Check your current PIN.')}}
 };
 const okTime=(r,d,t)=>locked('J'+r)||ukMs(d,t)>now()||confirm('That time has already passed, so it closes every pick in '+rname(r)+' now. This can\'t be undone.\n\nCarry on?');
@@ -923,14 +923,13 @@ const CH={
   sc:async(e,d)=>{await savePick(d.p,d.g,{[d.f]:e.value});if(MD)drawM()},sea:(e,d)=>savePick(d.p,'SEASON',{[d.f]:e.value}),
   ed:(e,d)=>{MD.E[d.f]=e.value;if(d.f==='t'&&e.value){MD.E.tbc=0;$('eC').checked=true}},edc:e=>{MD.E.tbc=e.checked?0:1},
   club:e=>{ui.club=e.value;render(true)},sres:(e,d)=>adm(s=>{s.season.res=s.season.res||{};if(e.value)s.season.res[d.f]=e.value;else delete s.season.res[d.f]},'Saved'),
-  adm:async(e,d)=>{const u=priv.uids[d.p];try{if(e.checked){await db.set('sl_admins/'+u,{pid:d.p});priv.admins[d.p]=1}else{await db.del('sl_admins/'+u);delete priv.admins[d.p]}await savePub();toast('Saved')}catch(x){fail(x)}render(true)},
   restore:async e=>{let b;try{b=JSON.parse(await e.files[0].text())}catch(x){}if(!b||b.app!=='super-league-picks'||!b.state||!b.state.games)return alert('That is not a backup from this game.');if((prompt('This replaces the online data for everyone with the backup from '+new Date(b.at).toLocaleString('en-GB')+'.\n\nType REPLACE to go ahead.')||'').trim().toUpperCase()!=='REPLACE')return toast('Nothing was changed');adm(s=>{const lk=s.lk;Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,b.state,{lk})},'Backup restored')},
   sd:()=>{readD();drawM()},sadd:e=>{readD();if(e.value)D.sc.push(e.value);drawM()},snone:e=>{readD();D.none=e.checked;drawM()},
   demo:e=>demoAs(e.value)
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&A[b.dataset.a])A[b.dataset.a](b.dataset,b);else if(e.target.id==='modal'&&MD&&MD.kind!=='settle'&&MD.kind!=='edit')closeM()});
 $('modal').addEventListener('cancel',e=>{e.preventDefault();closeM()});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='lf')doLogin()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='fgl')doLogin()});
 document.addEventListener('change',e=>{const c=e.target.dataset&&e.target.dataset.c;if(c&&CH[c])CH[c](e.target,e.target.dataset)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='npN')A.addp();});
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.o;if(k)ui.open[k]=e.target.open},true);
