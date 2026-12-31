@@ -173,6 +173,8 @@ body.wallmode{background:#0f0f11;overflow:hidden}
 
 .ns{display:block;font-size:13px;font-weight:400;line-height:1.2}
 .nsk{color:var(--ink2);font-size:.8em;white-space:nowrap}
+.nxr label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}.nxr input{width:76px;min-height:44px}#nxL .ck.x{min-height:44px}#nxL .ck.x b{color:var(--ink)}
+@media(max-width:480px){.nxr{flex-wrap:wrap}.nxr>.x{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -207,6 +209,7 @@ body.wallmode{background:#0f0f11;overflow:hidden}
 <h2 class="gh">Tournament</h2><div class="grp">
 <div class="card" data-card="ng-rules" data-def="1"><h2>Rounds and stakes</h2><div id="rulesBody"><div class="scroll"><table id="rules"></table></div><div class="msg"><b>Extra goes:</b> on a match you can set “Goes each” to 2, for example a £10 final with 2 goes. Set the stake to the full amount each person pays. Someone with two correct picks still gets one share.</div></div></div>
 <div class="card" data-card="ng-nick" data-def="1"><h2>Nicknames</h2><div><label class="ck"><input type="checkbox" id="nkShow" onchange="setNickShow(this.checked)">Show nicknames on matches and the wallboard</label><label for="nkText" style="margin-top:10px">One per line: Name = Nickname</label><textarea id="nkText" rows="8" placeholder="Luke Littler = The Nuke"></textarea><div class="row"><button class="small" onclick="saveNicks()">Save nicknames</button></div></div></div>
+<div class="card" data-card="ng-next" data-def="1"><h2>Coming up</h2><div id="nxBox"></div></div>
 <div class="card" data-card="ng-seas" data-def="1"><h2>Seasons</h2><div><label for="seasonSel">Season</label><select id="seasonSel" onchange="switchSeason(this.value)"></select><div class="msg">Choose an earlier season to look back, or start a new one. Every season is kept.</div><div class="row"><button class="ghost bad" onclick="resetAll()">Reset this season</button><button class="ghost bad" onclick="deleteSeason()">Delete this season</button></div></div></div>
 </div>
 <h2 class="gh">Records</h2><div class="grp">
@@ -337,10 +340,10 @@ const BRACKET=[
 ['Wessel Nijman','Jamai van den Herik'],['Max Hopp','Greg Ritchie'],['Damon Heta','Anton Ostlund'],['Dave Chisnall','Lisa Ashton']
 ];
 const BPOS={};BRACKET.forEach((b,i)=>BPOS[b[0]+'|'+b[1]]=i);
-let NODES=[64,32,16,8,4,2,1];
+let NODES=[64,32,16,8,4,2,1],XRN=[];const RALL=()=>[...ROUNDS,...XRN];
 const DEF_CFG=()=>({rounds:[['Round 1',3],['Round 2',3],['Round 3',4],['Round 4',4],['Quarter-final',5],['Semi-final',6],['Final',7]].map(r=>({name:r[0],ft:r[1]}))});
 function applyCfg(d){
-  ROUNDS=d.cfg.rounds.map(r=>r.name);RFT={};d.cfg.rounds.forEach(r=>RFT[r.name]=r.ft);
+  ROUNDS=d.cfg.rounds.map(r=>r.name);RFT={};XRN=(d.cfg.extra||[]).map(r=>r.name);[...d.cfg.rounds,...(d.cfg.extra||[])].forEach(r=>RFT[r.name]=r.ft);
   NODES=ROUNDS.map((_,i)=>Math.pow(2,ROUNDS.length-1-i));
 }
 const OPENER='s-2026-12-11-e';
@@ -833,8 +836,8 @@ function createSeason(){
   if(badS.length){alert('Could not read these session lines (use: 2027-12-11 19:00 Round 1 4):\n'+badS.slice(0,6).join('\n'));return}
   if(!sess.length){alert('Add at least one session');return}
   // build
-  const ent={};S.names.forEach(n=>ent[n]=true);
-  const matches=pairs.map((q,i)=>({id:'r1-'+i,round:RN[0],seed:q.seed,pa:q.pa,pb:q.pb,ft:rounds[0].ft,sessionId:null,stake:null,others:null,entrants:{...ent},picks:{},result:'',done:false,settledAt:0,node:{r:0,i}}));
+  const ent={},sNo=Date.now().toString(36);S.names.forEach(n=>ent[n]=true);
+  const matches=pairs.map((q,i)=>({id:'r1-'+sNo+'-'+i,round:RN[0],seed:q.seed,pa:q.pa,pb:q.pb,ft:rounds[0].ft,sessionId:null,stake:null,others:null,entrants:{...ent},picks:{},result:'',done:false,settledAt:0,node:{r:0,i}}));
   // optional line-up
   let placed=0,unmatched=0;
   const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -862,7 +865,7 @@ function createSeason(){
   alert('Season '+label+' created: '+np+' first-round matches, '+sess.length+' sessions'+(placed?', '+placed+' fixtures placed in sessions':'')+(unmatched?' ('+unmatched+' line-up lines could not be matched)':'')+'.');
 }
 function deleteSeason(){
-  const ids=Object.keys(S.archive);
+  const ids=Object.keys(S.archive).filter(k=>!nxSoon(S.archive[k]));
   if(!ids.length){alert('This is the only season, so it can not be deleted. Use Reset to clear it instead.');return}
   if(!confirm('Delete the whole '+S.season.label+' season?\n\nThis removes its matches, picks and results for good. Export a backup first if you are unsure.'))return;
   const id=ids[ids.length-1],arch={...S.archive},t=arch[id];delete arch[id];
@@ -881,9 +884,9 @@ const scLabel=(m,sc)=>{const q=String(sc).split('-').map(Number);return sc+' '+s
 function toggleFull(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}}
 const wallT0=Date.now();
 const ukTime=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit'});
-const matchDur=m=>Math.round(m.ft*1.7)*7+5;   // rough minutes per match
+const matchDur=m=>S.season&&S.season.legs?Math.round(m.ft*3.8)+6:Math.round(m.ft*1.7)*7+5;   // rough minutes per match
 function estStart(m,x){
-  let t=Date.parse(x.date+'T'+x.time.padStart(5,'0')+':00Z');
+  let t=Date.parse(x.date+'T'+x.time.padStart(5,'0')+':00Z');if(S.season.legs&&x.cap>=8)return {t,first:true};
   const list=S.matches.filter(q=>q.sessionId===x.id&&!q.void).sort((a,b)=>(a.ord==null?999:a.ord)-(b.ord==null?999:b.ord));
   for(const q of list){
     if(q.id===m.id)break;
@@ -1125,7 +1128,7 @@ function preflight(info){
   if(bkState==='ok')add('ok','Daily backup on','Last: '+(bkLast||'not yet'));
   else if(bkState==='needperm')add('warn','Backup folder needs reconnecting','','<button class="small" onclick="reconnectBackup()">Reconnect</button>');
   else add('warn','No backup folder chosen','','<button class="small" onclick="linkBackup()">Choose folder</button>');
-  const nost=ROUNDS.filter(r=>S.roundStakes[r]==null);
+  const nost=RALL().filter(r=>S.roundStakes[r]==null);
   add(nost.length?'warn':'ok',nost.length?'Stake not set for: '+nost.join(', '):'Stakes set for every round',nost.length?'Set them in Rules & stakes before those rounds start.':'');
   const unp=S.matches.filter(m=>m.round===ROUNDS[0]&&!m.sessionId&&!m.void).length;
   add(unp?'warn':'ok',unp?unp+' first-round matches are not in a session':'All first-round matches are in a session');
@@ -1244,10 +1247,10 @@ function quickBox(){
   return `<div class="qr"><b>⚡ Quick result</b><input id="qrIn" type="text" placeholder="e.g. Cullen 3-1 Morris" onkeydown="if(event.key==='Enter')quickResult(this.value)"><button class="small" onclick="quickResult(document.getElementById('qrIn').value)">Settle</button><small>Type the surnames and score, then Enter. You'll be asked to confirm.</small><span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><label style="margin:0;font-size:.8rem"><input type="checkbox" ${S.lockPicks===false?'':'checked'} onchange="setLock(this.checked)"> Lock picks when a session starts</label><label style="margin:0;font-size:.8rem" title="Each game locks at its estimated start time instead of when the session starts"><input type="checkbox" ${S.lockMatch?'checked':''} onchange="setLockMatch(this.checked)"> …lock each game at its own start</label><button class="ghost small" onclick="closeNextSession()">🔒 Close betting – next session</button><button class="ghost small" onclick="copyText(nextSummary())">📋 Copy next match</button><button class="ghost small" onclick="copyText(daySummary())">📋 Copy day summary</button></span></div>`;
 }
 function stakeWarn(){
-  return ROUNDS.map((r,i)=>{
+  return RALL().map((r,i)=>{
     if(S.roundStakes[r]!=null)return '';
     const ms=S.matches.filter(m=>m.round===r&&!m.done&&!m.void&&m.stake==null);if(!ms.length)return '';
-    const known=ms.some(m=>m.pa!=='TBC'&&m.pb!=='TBC'),prev=i>0&&S.matches.some(m=>m.round===ROUNDS[i-1]&&m.done&&!m.void);
+    const known=ms.some(m=>m.pa!=='TBC'&&m.pb!=='TBC'),prev=i>0&&i<ROUNDS.length&&S.matches.some(m=>m.round===ROUNDS[i-1]&&m.done&&!m.void);
     if(!known&&!prev)return '';
     return `<div class="warnbox"><b>${esc(r)}</b> has no stake set, so its pots show £0.00. Stake £ <input type="number" min="0" step="0.5" id="sw${i}" style="width:80px"> <button class="small" onclick="setRoundStake('${jsq(esc(r))}',document.getElementById('sw${i}').value)">Set stake</button></div>`}).join('');
 }
@@ -1408,15 +1411,15 @@ function render(){
   {const nt=document.getElementById('nkText'),ns=document.getElementById('nkShow');if(nt&&document.activeElement!==nt)nt.value=nickText();if(ns)ns.checked=S.showNicks!==false;}
   {const pb=document.getElementById('preBox'),lb=document.getElementById('logBox');if(pb)pb.innerHTML=preHtml(info);if(lb)lb.innerHTML=logHtml()}
   renderStats(order,info,tot,carry,locked,otherTot);
-  document.getElementById('rules').innerHTML='<tr><th>Round</th><th>Format</th><th>Stake £ per game</th></tr>'+ROUNDS.map(r=>{
+  document.getElementById('rules').innerHTML='<tr><th>Round</th><th>Format</th><th>Stake £ per game</th></tr>'+RALL().map(r=>{
     const ft=RFT[r];const v=S.roundStakes[r];
     return `<tr><td>${r}</td><td>Best of ${2*ft-1} · first to ${ft}</td><td><input type="number" min="0" step="0.5" value="${v==null?'':v}" placeholder="TBD" onchange="setRoundStake('${r}',this.value)"></td></tr>`}).join('');
   {const rc=isCol('rules',false);document.getElementById('rulesBody').style.display=rc?'none':'';document.getElementById('rulesChev').textContent=rc?'▸':'▾'}
   {const rd=document.getElementById('ready'),qi=document.getElementById('qrIn');if(!(qi&&document.activeElement===qi))rd.innerHTML=readyHtml()}
   const fr=document.getElementById('fRound');
-  const rk=ROUNDS.join('|');
+  const rk=RALL().join('|');
   if(fr._rk!==rk){fr._rk=rk;
-    fr.innerHTML='<option value="all">All rounds</option>'+ROUNDS.map(r=>`<option>${r}</option>`).join('');
+    fr.innerHTML='<option value="all">All rounds</option>'+RALL().map(r=>`<option>${r}</option>`).join('');
     document.getElementById('nRound').innerHTML=ROUNDS.map((r,i)=>`<option ${i===(ROUNDS.length>1?1:0)?'selected':''}>${r}</option>`).join('');
     document.getElementById('sRound').innerHTML=ROUNDS.map((r,i)=>`<option ${i===(ROUNDS.length>1?1:0)?'selected':''}>${r}</option>`).join('');
   }
@@ -1484,7 +1487,7 @@ function render(){
     const h=c.querySelector('h2');h.style.cursor='pointer';h.dataset.chev=col?'▸':'▾';h.onclick=()=>tog(k,c.dataset.def==='1');
   });
   {const sl=document.getElementById('seasonSel');
-   sl.innerHTML=[[S.season.id,S.season.label],...Object.keys(S.archive).map(k=>[k,S.archive[k].label])].sort((a,b)=>String(b[1]).localeCompare(String(a[1]))).map(([k,l])=>`<option value="${esc(k)}" ${k===S.season.id?'selected':''}>${esc(l)}</option>`).join('')+'<option value="__new">+ New season…</option>';
+   sl.innerHTML=[[S.season.id,S.season.label],...Object.keys(S.archive).filter(k=>!nxSoon(S.archive[k])).map(k=>[k,S.archive[k].label])].sort((a,b)=>String(b[1]).localeCompare(String(a[1]))).map(([k,l])=>`<option value="${esc(k)}" ${k===S.season.id?'selected':''}>${esc(l)}</option>`).join('')+'<option value="__new">+ New season…</option>';
    document.getElementById('sLab').textContent='· '+S.season.label;
    {const ll=document.getElementById('liveLink');ll.style.display=S.season.link?'':'none';if(S.season.link)ll.href=S.season.link}
    if(typeof document.title!=='undefined')document.title='Darts Pot';
@@ -1605,7 +1608,7 @@ function tile(k,v,sub){return `<div class="tile"><div class="v">${v}</div><div c
 function renderStats(order,info,tot,carry,locked,otherTot){
   const el=document.getElementById('stats');
   const allOrder=order,sr=S.ui.statRound||'all';
-  const fsel=allOrder.length?`<div class="ow" style="margin-bottom:10px"><label>Show stats for</label><select aria-label="Show stats for" onchange="setStatRound(this.value)"><option value="all">All rounds</option>${ROUNDS.map(r=>`<option ${sr===r?'selected':''}>${esc(r)}</option>`).join('')}</select></div>`:'';
+  const fsel=allOrder.length?`<div class="ow" style="margin-bottom:10px"><label>Show stats for</label><select aria-label="Show stats for" onchange="setStatRound(this.value)"><option value="all">All rounds</option>${RALL().map(r=>`<option ${sr===r?'selected':''}>${esc(r)}</option>`).join('')}</select></div>`:'';
   if(sr!=='all'){
     order=order.filter(m=>m.round===sr);tot={};S.names.forEach(n=>tot[n]={staked:0,won:0});otherTot={};
     order.forEach(m=>{const o=info[m.id];S.names.forEach(n=>{if(o.ents.includes(n)){tot[n].staked+=stakeN(m,n);if(o.winners.includes(n))tot[n].won+=o.share}});(o.otherWinners||[]).forEach(n=>{const x=otherTot[n]=otherTot[n]||{wins:0,won:0};x.wins++;x.won=round2(x.won+o.share)})});
@@ -2585,7 +2588,7 @@ function ngSplit(m,o){const pm=pickMap(m,o),c=pm.cols.map(v=>[v,pm.by[v].f.lengt
 function ngCard(m,x,o,who,carry,first){
   const inn=isIn(m,who),rl=rlOf(o,who),lk=lockedPicks(m),dis=!canPick(m,o,who),cur=mobCur(m,who),got=cur.some(Boolean),g=goesOf(m),es=estStart(m,x),free=isFreeFor(m,who),adm=isAdm();
   const cnt=o.ents.filter(n=>picksOf(m,n).length).length+namedIn(m).filter(n=>picksOfO(m,n).length).length,tot=o.ents.length+othersOf(m),whose=who===me.name?'You':who;
-  const st=!inn?`${whose==='You'?'You are':esc(who)+' is'} not in this match.`:rl?`${whose==='You'?'You sit':esc(who)+' sits'} out until a rollover has been won.`:m.closed?'Picks are closed for this match.':lk?'Picks are locked because the session has started.':'';
+  const st=!inn?!S.names.includes(who)?'':`${whose==='You'?'You are':esc(who)+' is'} not in this match.`:rl?`${whose==='You'?'You sit':esc(who)+' sits'} out until a rollover has been won.`:m.closed?'Picks are closed for this match.':lk?'Picks are locked because the session has started.':'';
   return `<article class="card" id="g-${esc(m.id)}"><div class="mm"><span>First to ${m.ft}</span><span>${free?'No stake':stakeTbd(m)?'Stake to be set':gbp(stakeOf(m))+' to play'}</span><span>${gbp(o.pot)} pot</span>${first&&carry>0?`<span class="pill a">Plus ${gbp(carry)} rollover</span>`:''}${es.first?'':`<span>Starts about ${T12(ukTime(es.t))}</span>`}<span class="sp"></span>${got?`<span class="ok">${I('check')}${whose==='You'?'You picked':esc(who)+' picked'} ${cur.filter(Boolean).map(v=>esc(say(m,v))).join(' and ')}</span>`:inn&&!dis?'<span>Not picked yet</span>':''}</div>
   ${st?`<div class="note sm"><span>${st}</span></div>`:''}
   ${cur.map((v,k)=>`${g>1?`<span class="fl" ${k?'':'style="margin-top:0"'}>Go ${k+1} of ${g}</span>`:''}${ngBtns(m,v,k,dis,(a,b)=>`ngPick('${jq(m.id)}',${a},'${b}')`,!k)}`).join('')}
@@ -2603,9 +2606,10 @@ function ngPicks(info,carry){
   if(!list.length)h=FG.H('Picks','There are no matches to pick right now. Check back soon.')+ngWhoBox();
   else{
     const rs=[...new Set(sess.map(s=>s.x.round))],off=S.lockPicks===false;
-    h=FG.H(rs.length===1?esc(rs[0])+(rs[0]==='Final'?'':/^Round/.test(rs[0])?'':'s'):'Picks',`Pick the final score. Get it right and you win or share the pot.${nx?` ${off?'The next session starts':need.length?'Your next pick locks':'Picks lock'} in <b class="cdn num" data-t="${off||!S.lockMatch?sessT(nx.x):estStart(nx.m,nx.x).t}" style="color:var(--ink)"></b>.`:''}`,can.length?`<div class="pw"><div class="sm"><b>${done} of ${can.length}</b> <span class="mu">picks made</span></div><div class="prog" role="progressbar" aria-valuenow="${done}" aria-valuemax="${can.length}" aria-label="Picks made"><i style="width:${done/can.length*100}%"></i></div></div>`:'')+ngWhoBox();
+    h=FG.H(rs.length===1?esc(rs[0])+(/^Round|Final$/.test(rs[0])?'':'s'):'Picks',`Pick the final score. Get it right and you win or share the pot.${nx?` ${off?'The next session starts':need.length?'Your next pick locks':'Picks lock'} in <b class="cdn num" data-t="${off||!S.lockMatch?sessT(nx.x):estStart(nx.m,nx.x).t}" style="color:var(--ink)"></b>.`:''}`,can.length?`<div class="pw"><div class="sm"><b>${done} of ${can.length}</b> <span class="mu">picks made</span></div><div class="prog" role="progressbar" aria-valuenow="${done}" aria-valuemax="${can.length}" aria-label="Picks made"><i style="width:${done/can.length*100}%"></i></div></div>`:'')+ngWhoBox();
     if(can.length&&!need.length)h+=`<p class="ok" style="margin:0 0 24px">${I('check')}All done. You can change them until the matches lock.</p>`;
   }
+  if(list.length&&!S.names.includes(who)&&!list.some(({m})=>isIn(m,who)))h+=`<div class="note" role="status"><span><b>${who===me.name?'You’re':esc(who)+' is'} not playing in this tournament.</b> You can still see everyone’s picks. Ask an admin if you want to join.</span></div>`;
   if(sess.length>1){const shut=sess.filter(s=>mobDayShut(s.x.id)).length;h+=`<button class="btn t" style="margin:0 0 6px -8px" onclick="mobDaysAll(${shut<sess.length})">${shut<sess.length?'Hide all sessions':'Show all sessions'}</button>`}
   sess.forEach(({x,l})=>{const sh=mobDayShut(x.id),fk=l.some(m=>!lockedPicks(m)&&!m.closed);
     h+=`<div class="sess"><button class="sh" aria-expanded="${!sh}" onclick="mobDayTog('${jq(x.id)}')"><h2>${DL(x.date)}, ${T12(x.time)}</h2>${I('chev',sh?'sd':'')}</button><span class="mu">${sess.length>1||l.length>1?esc(x.round)+', ':''}${plu(l.length,'match').replace('matchs','matches')}${S.lockPicks===false?'':fk?(S.lockMatch?'. Each locks at its own start':', picks lock at the start'):', locked'}</span></div>${sh?'':`<div class="st">${l.map(m=>ngCard(m,x,info[m.id],who,carry,list[0].m===m)).join('')}</div>`}`});
@@ -2672,7 +2676,7 @@ function ngGuide(){
   return FG.H('How to play',`Pick the exact score of each match. Everyone who gets it right shares the pot.`)
   +`<div class="g2" style="align-items:start"><div class="st">${ul(['The pot','<b>Pick the exact final score</b> of each match. Everyone who picks the right score shares the pot.','<b>Everyone who picks pays the same stake</b> for that match. If you don’t pick a match, you haven’t staked on it.','<b>Nobody right?</b> The pot rolls over to the next match.','<b>Missed one after a rollover?</b> If you skip a match while a rollover is running, you sit out until it has been won.','<b>Picks lock</b> when the session starts, or earlier if an admin closes a match.','<b>Playing without a stake?</b> You’re never paid, but the table shows what you would have won.','Everyone can see each other’s picks.'])}
   ${ul(['Your account','Sign in with your name and 6-digit PIN. Change your PIN from the menu at the top right.','On a phone, add this to your Home Screen: Share, then Add to Home Screen.','Forgotten your PIN? Ask an admin to reset it.'])}</div>
-  <div class="st"><div class="card ls"><h2 style="padding:20px 0 6px">Rounds and stakes</h2>${ROUNDS.map(r=>`<div class="rw"><span class="x"><b>${esc(r)}</b><small>Best of ${2*RFT[r]-1}, first to ${RFT[r]}</small></span><b class="val">${S.roundStakes[r]==null?'To be set':gbp(S.roundStakes[r])}</b></div>`).join('')}</div><p class="mu sm">${esc(S.season.label)}${S.season.venue?', '+esc(S.season.venue):''}${ds.length?', '+fmtD(ds[0])+' to '+fmtD(ds[ds.length-1]):''}. All times are UK time.</p></div></div>
+  <div class="st"><div class="card ls"><h2 style="padding:20px 0 6px">Rounds and stakes</h2>${RALL().map(r=>`<div class="rw"><span class="x"><b>${esc(r)}</b><small>Best of ${2*RFT[r]-1}, first to ${RFT[r]}</small></span><b class="val">${S.roundStakes[r]==null?'To be set':gbp(S.roundStakes[r])}</b></div>`).join('')}</div><p class="mu sm">${esc(S.season.label)}${S.season.venue?', '+esc(S.season.venue):''}${ds.length?', '+fmtD(ds[0])+' to '+fmtD(ds[ds.length-1]):''}. All times are UK time.${S.season.prov?' Dates and times are our estimate until the PDC confirms them.':''}</p></div></div>
   ${isAdm()?`<h2 style="margin:44px 0 16px">For admins</h2><div class="card st"><p><b>Results.</b> On the Manage page, choose Enter a result, or type it in Quick result (for example Cullen 3-1 Morris). Check the message, then confirm.</p><p><b>Locking.</b> Turn on Lock picks when a session starts, on the Manage page. Close picks on a single match if it starts early or late.</p><p><b>Players.</b> Add or remove people, choose who plays without a stake, create logins, reset PINs and make someone an admin.</p><p><b>Mistakes.</b> Reopen a match, undo the last change, void a match (refunds everyone) or replace a player who withdrew. The change log shows everything.</p><p><b>Wallboard.</b> Open it from the menu, or add #wall to the address, then go full screen. Choose one person to enter their score, or Picks and result for everyone.</p><p><b>Keep the main Admin PIN private.</b> Never post a PIN in a group chat.</p></div>`:''}`;
 }
 /* ---------- manage ---------- */
@@ -2740,7 +2744,7 @@ function renderMob(){
   {const b=FG.keep(EL('ngNav'));EL('ngNav').innerHTML=FG.nav(o);b()}
   EL('ngBot').innerHTML=wait?'':FG.bot(o);const mg=v==='manage'&&!wait;EL('manage').hidden=!mg;EL('ngMain').hidden=mg;
   const M=EL('ngMain'),a=document.activeElement;
-  if(mg){EL('mgRest').hidden=nsOpen;ngPlayers();if(!(a&&EL('mgTop').contains(a)&&a.tagName==='INPUT')){const b=FG.keep(EL('mgTop'));ngManage(c.info);b()}
+  if(mg){EL('mgRest').hidden=nsOpen;ngPlayers();nxBox();if(!(a&&EL('mgTop').contains(a)&&a.tagName==='INPUT')){const b=FG.keep(EL('mgTop'));ngManage(c.info);b()}
     document.querySelectorAll('#manage .card[data-card]>h2,#manage .dayhead,#manage .sesshead,#manage .mscore,#manage .fh').forEach(h=>{h.tabIndex=0;h.setAttribute('role','button')});
     document.querySelectorAll('#manage .card[data-card]>h2').forEach(h=>h.setAttribute('aria-expanded',h.dataset.chev==='▾'));updUndo();return}
   if(a&&a.id==='ngRq'&&M.contains(a)){cloud.defRender=true;return}
@@ -2761,7 +2765,7 @@ function renderMob(){
 function ngSummary(){
   const c=compute(),{info,order}=c,n=me.name,l=openKnown(),nx=l[0],need=n?l.filter(({m})=>canPick(m,info[m.id],n)&&!mobCur(m,n).some(Boolean)):[],L=ngRank(c),mine=L.find(x=>x.n===n),r=[...order].reverse(),ch=champion(info),ss={};S.sessions.forEach(x=>ss[x.id]=x);
   const by=need[0]&&(S.lockPicks===false?'':DL(need[0].x.date)+' at '+T12(need[0].x.time));
-  return {in:true,name:me.super?'Admin':n,admin:isAdm(),sub:S.season.label.replace(/\s*\d{4}\/\d\d$/,''),when:nx?nx.x.round+(/^Round|^Final/.test(nx.x.round)?'':'s')+', '+DL(nx.x.date)+' at '+T12(nx.x.time):ch?ch.winner+' is the champion':'No matches to pick right now',left:need.length,by:by||'',at:need[0]?sessT(need[0].x):0,
+  return {in:true,name:me.super?'Admin':n,admin:isAdm(),sub:S.season.label.replace(/\s*\d{4}\/\d\d$/,''),when:nx?nx.x.round+(/^Round|Final$/.test(nx.x.round)?'':'s')+', '+DL(nx.x.date)+' at '+T12(nx.x.time):ch?ch.winner+' is the champion':'No matches to pick right now',left:need.length,by:by||'',at:need[0]?sessT(need[0].x):0,
     todo:me.admin?preflight(info).filter(x=>x.st!=='ok'&&!/data file|backup|shared data/i.test(x.t)).length:0,
     stats:mine?[[mine.k+'',' of '+L.length,'Your position'],mine.free?[sgn(mine.at),'','If you had staked','mu']:[sgn(mine.net),'',mine.net<0?'Down overall':'Up overall',mine.net<0?'neg':'pos']]:[[order.length+'',' of '+S.matches.filter(m=>m.sessionId).length,'Matches settled']],
     res:r.slice(0,3).map(m=>{const o=info[m.id],w=[...o.winners,...(o.otherWinners||[])];return [res3(m),w.length?andL(w)+' won '+gbp(o.share)+(w.length>1?' each':''):'Nobody had it, so the pot rolled over',w.includes(n)?'+'+gbp(o.share):'','pos','results/'+m.id]}),
@@ -2815,6 +2819,173 @@ function renderWall(order,info,tot,carry,locked){
   document.body.classList.add('wallmode');
   el.innerHTML=`<div class="wall">${bar}<div class="wst">${s(gbp(cur?info[cur.m.id].pot:0),'This match')}${s(gbp(round2(T.reduce((a,t)=>a+t.staked,0))),'Put in so far')}${s(gbp(round2(T.reduce((a,t)=>a+t.won,0))),'Paid out')}${s(gbp(carry),'Rolling over')}${s(order.length+' of '+sched,'Matches settled')}${s(nine+' and '+t170N(),'9-darters and 170s')}</div><div class="wmain">${hero}${side}</div>${tick}</div>${ov}`;
   tickCd();
+}
+/* ---------- tournaments being got ready: kept beside the live one, which carries on untouched ---------- */
+// Seed order for a 128-player draw, from the 2027 PDC rules (3.3). Seed s always meets seed 129 - s.
+const SEED128=[1,64,32,33,16,49,17,48,8,57,25,40,9,56,24,41,4,61,29,36,13,52,20,45,5,60,28,37,12,53,21,44,2,63,31,34,15,50,18,47,7,58,26,39,10,55,23,42,3,62,30,35,14,51,19,46,6,59,27,38,11,54,22,43];
+const PCF={id:'players-championship-finals-2027',label:'Players Championship Finals 2027',venue:'Butlin’s, Minehead',
+  rounds:[['Round 1',6],['Round 2',6],['Round 3',6],['Round 4',10],['Quarter-final',10],['Semi-final',11],['Final',11]],
+  sess:[['2027-11-26','12:00','Round 1',64],['2027-11-26','19:00','Round 2',32],['2027-11-27','12:00','Round 3',16],['2027-11-27','19:00','Round 4',8],['2027-11-28','12:45','Quarter-final',4],['2027-11-28','19:00','Semi-final',2],['2027-11-28','20:45','World Youth Championship Final',1],['2027-11-28','21:15','Final',1]]};
+// A one-off match played during the finals. It has its own stake and time, and is not part of the bracket
+const YF='World Youth Championship Final',nxYm=st=>st.matches.find(m=>m.id==='pcf27-youth')||{pa:'TBC',pb:'TBC'};
+// Ready to edit until the first pick or result. After that it is an ordinary past or live tournament
+function nxSoon(t){return !!(t&&t.state&&t.state.season&&t.state.season.prep&&!t.state.matches.some(m=>m.done||m.void||Object.values(m.picks||{}).some(Boolean)))}
+const nxDraw=st=>{const o={};st.matches.forEach(m=>{if(!m.node||m.node.r!==0)return;const s=SEED128[m.node.i];if(m.pa!=='TBC')o[s]=m.pa;if(m.pb!=='TBC')o[129-s]=m.pb});return o};
+function nxBuild(o){
+  const RN=o.rounds.map(r=>r.name),used={},sessions=o.sess.map(x=>{const ae=+x.time.slice(0,2)<17?'a':'e';let id='s-'+x.date+'-'+ae;if(used[id])id+='-r'+(RN.indexOf(x.round)+1);let k=2,b=id;while(used[id])id=b+'-'+k++;used[id]=1;return {id,date:x.date,label:ae==='a'?'Afternoon':'Evening',time:x.time,round:x.round,cap:x.cap}});
+  const slots=sessions.filter(x=>x.round===RN[0]).flatMap(x=>Array.from({length:x.cap},(_,k)=>[x.id,k])),stakes={};[...o.rounds,o.youth].forEach(r=>stakes[r.name]=r.stake==null?null:r.stake);const ent=()=>Object.fromEntries(o.names.map(n=>[n,true]));
+  // every match has a number no other tournament uses, so picks can never cross over
+  const matches=SEED128.map((s,i)=>({id:'pcf27-'+i,round:RN[0],seed:s,pa:o.draw[s]||'TBC',pb:o.draw[129-s]||'TBC',ft:o.rounds[0].ft,sessionId:slots[i]?slots[i][0]:null,ord:slots[i]?slots[i][1]:i,stake:null,others:null,entrants:ent(),picks:{},result:'',done:false,settledAt:0,node:{r:0,i}})),ys=sessions.find(x=>x.round===YF),bracket=matches.map(m=>[m.pa,m.pb]);
+  matches.push({id:'pcf27-youth',round:YF,seed:0,pa:o.youth.a||'TBC',pb:o.youth.b||'TBC',ft:o.youth.ft,sessionId:ys?ys.id:null,ord:0,stake:null,others:null,entrants:ent(),picks:{},result:'',done:false,settledAt:0});
+  return {names:[...o.names],free:{...o.free},nicks:{...(S.nicks||{})},showNicks:S.showNicks,defaults:{others:0},roundStakes:stakes,cfg:{rounds:o.rounds.map(r=>({name:r.name,ft:r.ft})),extra:[{name:YF,ft:o.youth.ft}]},otherPlayers:[],inactive:[],paid:{},sessions,matches,ordV:1,schedVer:SCHED_VER,r1Lineup:1,bracket,
+    season:{id:o.id,label:o.label,venue:o.venue,link:o.link||'',prep:1,legs:1,prov:o.prov?1:0}};
+}
+const nxParts=st=>({id:st.season.id,label:st.season.label,venue:st.season.venue,link:st.season.link,prov:st.season.prov,names:st.names.filter(n=>!(st.inactive||[]).includes(n)),free:st.free||{},draw:nxDraw(st),rounds:st.cfg.rounds.map(r=>({...r,stake:st.roundStakes[r.name]})),youth:{name:YF,ft:nxYm(st).ft,stake:st.roundStakes[YF],a:nxYm(st).pa.replace(/^TBC$/,''),b:nxYm(st).pb.replace(/^TBC$/,'')},sess:st.sessions.map(x=>({date:x.date,time:x.time,round:x.round,cap:x.cap}))});
+function nxSave(id,ch,msg){
+  const t=S.archive[id];if(!isAdm()||!nxSoon(t)){FG.shut();toast('That has just been changed. Try again');return render()}
+  const st=nxBuild({...nxParts(t.state),...ch});S.archive={...S.archive,[id]:{label:st.season.label,state:st}};logAdd(st.season.label+': '+msg.toLowerCase());save();FG.shut();render();toast(msg);
+}
+function nxAdd(){
+  if(!isAdm()||S.season.id===PCF.id||S.archive[PCF.id])return;
+  const st=nxBuild({...PCF,prov:1,names:[],free:{},draw:{},rounds:PCF.rounds.map(([name,ft])=>({name,ft,stake:S.roundStakes[name]})),youth:{name:YF,ft:6,stake:null},sess:PCF.sess.map(([date,time,round,cap])=>({date,time,round,cap}))});
+  S.archive={...S.archive,[PCF.id]:{label:st.season.label,state:st}};logAdd(st.season.label+' added to Coming up');save();render();toast('Added. '+S.season.label+' is still live');
+}
+const nxRl=st=>[...st.cfg.rounds,...(st.cfg.extra||[])];
+const nxDates=st=>{const d=st.sessions.map(x=>x.date).sort();return DL(d[0])+' to '+DL(d[d.length-1])+' '+d[0].slice(0,4)};
+function nxBox(){
+  const b=EL('nxBox');if(!b)return;const L=Object.keys(S.archive).filter(k=>nxSoon(S.archive[k])),back=FG.keep(b);
+  b.innerHTML=L.map(k=>{const st=S.archive[k].state,q=jq(k),n=st.names.length,d=Object.keys(nxDraw(st)).length,un=nxRl(st).filter(r=>st.roundStakes[r.name]==null).length;
+    const row=(t,s,l,f)=>`<div class="rw"><span class="x"><b>${t}</b><small>${s}</small></span><button class="btn q s" onclick="${f}('${q}')" aria-label="${l}: ${t}">${l}</button></div>`;
+    return `<h3 style="margin-top:10px">${esc(st.season.label)}</h3><p class="mu sm">${nxDates(st)}, ${esc(st.season.venue)}</p>
+    ${row('Who’s playing',n?plu(n,'person').replace('persons','people'):'Nobody yet',n?'Change':'Add','nxPeople')}
+    ${row('Darts players',d?`${d} of 128 added`:'None yet. The field is settled on 21 October 2027',d?'Change':'Add','nxPlayers')}
+    ${row(YF,(y=>y.pa==='TBC'&&y.pb==='TBC'?'Finalists not known yet':esc(y.pa)+' v '+esc(y.pb))(nxYm(st)),nxYm(st).pa==='TBC'?'Add':'Change','nxYouth')}
+    ${row('Stakes and match lengths',un===1?nxRl(st).find(r=>st.roundStakes[r.name]==null).name+' has no stake yet':un?`${un} rounds without a stake`:'Set for every round','Change','nxRounds')}
+    ${row('Dates and times',st.season.prov?'Our estimate until the PDC confirms them':'Confirmed','Change','nxTimes')}
+    <div class="acts" style="margin-top:14px"><button class="btn s" onclick="nxLive('${q}')">Make it the live tournament</button><button class="btn t d" onclick="nxDrop('${q}')">Remove</button></div>`}).join('')
+  +(S.season.id===PCF.id||S.archive[PCF.id]?'':`<div class="rw"><span class="x"><b>${PCF.label}</b><small>26 to 28 November 2027, ${PCF.venue}. 128 players</small></span><button class="btn s" onclick="nxAdd()">Add it</button></div>`)
+  +`<p class="msg">${esc(S.season.label)} stays live until you make another one live. Players can’t see these until then.</p>`;back();
+}
+const nxBtns=(f,l)=>`<p id="nxM" class="neg" role="alert" style="min-height:1.5em;margin:12px 0"></p><div class="dbt"><button class="btn fw" onclick="${f}">${l}</button><button class="btn q fw" data-fg="shut">Cancel</button></div>`,nxMsg=t=>{EL('nxM').textContent=t};
+/* who's playing: chosen afresh for each tournament */
+function nxKnown(st){const l=new Set(st.names),add=(n,off)=>(n||[]).forEach(x=>{if(!(off||[]).includes(x))l.add(x)});add(S.names,S.inactive);Object.values(S.archive).forEach(t=>add(t.state.names,t.state.inactive));add(Object.keys((cloud.pub||{}).logins||{}));return [...l].sort((a,b)=>a.localeCompare(b))}
+const nxPRow=(n,on,fr)=>`<div class="rw ppl" data-n="${esc(n)}"><label class="ck x"><input type="checkbox" data-in ${on?'checked':''} onchange="nxCount()"><b>${esc(n)}</b></label><label class="ck"><input type="checkbox" data-free ${fr?'checked':''}>No stake</label></div>`;
+function nxPeople(id){
+  const st=S.archive[id].state;
+  FG.dlg('Who’s playing?',`<p class="mu">For ${esc(st.season.label)} only. This doesn’t change who’s in ${esc(S.season.label)}.</p><div class="acts" style="margin:12px 0 4px"><button class="btn q s" onclick="nxAll(true)">Tick everyone</button><button class="btn q s" onclick="nxAll(false)">Untick everyone</button><span class="mu" id="nxN" role="status"></span></div><div id="nxL">${nxKnown(st).map(n=>nxPRow(n,st.names.includes(n),(st.names.includes(n)?st.free:S.free||{})[n])).join('')}</div>
+  <label class="fl" for="nxNew">Add someone new</label><div style="display:flex;gap:10px"><input id="nxNew" maxlength="24" autocomplete="off" placeholder="Name" style="min-width:0" onkeydown="if(event.key==='Enter')nxNewP()"><button class="btn q" onclick="nxNewP()">Add</button></div><p class="msg">Someone new gets a PIN from the Players page once this tournament is live.</p>${nxBtns(`nxPeopleGo('${jq(id)}')`,'Save players')}`,'big');nxCount();
+}
+const nxRows=()=>[...document.querySelectorAll('#nxL [data-n]')];
+function nxCount(){EL('nxN').textContent=nxRows().filter(r=>r.querySelector('[data-in]').checked).length+' playing'}
+function nxAll(v){nxRows().forEach(r=>r.querySelector('[data-in]').checked=v);nxCount()}
+function nxNewP(){
+  const i=EL('nxNew'),n=i.value.trim().replace(/\s+/g,' ');if(!n)return;if(/^admin$/i.test(n)||/[<>"\\|]/.test(n))return nxMsg('Choose a different name.');
+  const h=nxRows().find(r=>r.dataset.n.toLowerCase()===n.toLowerCase());if(h)h.querySelector('[data-in]').checked=true;else EL('nxL').insertAdjacentHTML('beforeend',nxPRow(n,true,false));i.value='';nxMsg('');nxCount();
+}
+function nxPeopleGo(id){const names=[],free={};nxRows().forEach(r=>{if(!r.querySelector('[data-in]').checked)return;names.push(r.dataset.n);if(r.querySelector('[data-free]').checked)free[r.dataset.n]=true});nxSave(id,{names,free},plu(names.length,'person').replace('persons','people')+' playing')}
+/* the 128 darts players: the PDC rules fix the draw from the ranking order */
+function nxPlayers(id){
+  const st=S.archive[id].state,d=nxDraw(st);
+  FG.dlg('Darts players',`<p class="mu">Paste the 128 qualifiers in ranking order, one per line, top seed first. The matches are drawn from that order: 1 plays 128, 2 plays 127, and so on. You can save part of the list and finish it later.</p>${nxFindB(id,'list','Find the players')}<label class="fl" for="nxT">Players in ranking order</label><textarea id="nxT" rows="14" oninput="nxCheck()" placeholder="1. Name\n2. Name">${Object.keys(d).map(Number).sort((a,b)=>a-b).map(s=>s+'. '+esc(d[s])).join('\n')}</textarea><p class="mu" id="nxN" role="status" style="margin-top:10px"></p>${nxBtns(`nxPlayersGo('${jq(id)}')`,'Save darts players')}`,'big');nxCheck();
+}
+function nxRead(){
+  const d={},seen={};let at=0,err='';
+  EL('nxT').value.split(/\r?\n/).forEach(l=>{l=l.trim();if(!l||err)return;const m=l.match(/^\(?(\d{1,3})[.):\s]+(.+)$/);let n=(m?m[2]:l).replace(/\s+£?\d[\d,.]*$/,'').replace(/\s*\([A-Z]{2,3}\)/,'').replace(/\s+/g,' ').trim();at=m?+m[1]:at+1;
+    if(!n||/^TBC$/i.test(n))return;
+    if(at<1||at>128)err=`There are only 128 places, but ${n} is number ${at}.`;else if(d[at])err=`Two players are number ${at}: ${d[at]} and ${n}.`;else if(/[<>"\\|]/.test(n))err=`Check this name: ${n}`;else if(seen[n.toLowerCase()])err=`${n} is in the list twice.`;else{d[at]=n;seen[n.toLowerCase()]=1}});
+  return {d,err};
+}
+function nxCheck(){const {d,err}=nxRead(),n=Object.keys(d).length,r=SEED128.filter(s=>d[s]&&d[129-s]).length;nxMsg(err);EL('nxN').textContent=`${n} of 128 players, ${plu(r,'first-round match').replace('matchs','matches')} ready.`+(d[1]&&d[128]?` First up: ${d[1]} v ${d[128]}.`:'')}
+function nxPlayersGo(id){const {d,err}=nxRead();if(err)return nxMsg(err);nxSave(id,{draw:d},Object.keys(d).length+' of 128 darts players saved')}
+/* the two youth finalists */
+function nxYouth(id){
+  const y=nxParts(S.archive[id].state).youth,f=(k,l,v)=>`<label class="fl" for="nxY${k}">${l}</label><input id="nxY${k}" maxlength="40" autocomplete="off" value="${esc(v)}">`;
+  FG.dlg(YF,`<p class="mu">Played between the semi-finals and the final. People can pick it once both names are in.</p>${nxFindB(id,'youth','Find the finalists')}${f('a','First player',y.a)}${f('b','Second player',y.b)}${nxBtns(`nxYouthGo('${jq(id)}')`,'Save finalists')}`);
+}
+function nxYouthGo(id){
+  const v=k=>EL('nxY'+k).value.trim().replace(/\s+/g,' ').replace(/^tbc$/i,''),a=v('a'),b=v('b');if(/[<>"\\|]/.test(a+b))return nxMsg('Check the names.');if(a&&a.toLowerCase()===b.toLowerCase())return nxMsg('The two players must be different.');
+  nxSave(id,{youth:{...nxParts(S.archive[id].state).youth,a,b}},a&&b?'Finalists saved':'Saved');
+}
+/* stakes and lengths */
+function nxRounds(id){
+  const st=S.archive[id].state;
+  FG.dlg('Stakes and match lengths',`<p class="mu">Leave a stake empty if you haven’t decided yet.</p>${nxRl(st).map((r,i)=>`<div class="rw nxr"><span class="x"><b>${esc(r.name)}</b></span><label>First to<input type="number" inputmode="numeric" min="2" max="20" id="nxF${i}" value="${r.ft}"></label><label>Stake £<input type="number" inputmode="decimal" min="0" step="0.5" id="nxS${i}" value="${st.roundStakes[r.name]==null?'':st.roundStakes[r.name]}"></label></div>`).join('')}${nxBtns(`nxRoundsGo('${jq(id)}')`,'Save')}`,'big');
+}
+function nxRoundsGo(id){
+  const st=S.archive[id].state,rounds=nxRl(st).map((r,i)=>{const s=EL('nxS'+i).value.trim();return {name:r.name,ft:+EL('nxF'+i).value,stake:s===''?null:round2(+s),bad:EL('nxS'+i).validity.badInput}});
+  const b=rounds.find(r=>!Number.isInteger(r.ft)||r.ft<2||r.ft>20||r.bad||r.stake!==null&&!(r.stake>=0));if(b)return nxMsg('Check the figures for '+b.name+'.');const l=rounds.map(({name,ft,stake})=>({name,ft,stake})),y=l.pop();nxSave(id,{rounds:l,youth:{...nxParts(st).youth,...y}},'Stakes and match lengths saved');
+}
+/* dates and times */
+function nxTimes(id){
+  const st=S.archive[id].state;
+  FG.dlg('Dates and times',`<p class="mu">One session per line: date, start time, round, number of matches. To split a round over two sessions, give it two lines. Times are UK time.</p><label class="fl" for="nxT">Sessions</label><textarea id="nxT" rows="9">${st.sessions.map(x=>`${x.date} ${x.time} ${esc(x.round)} ${x.cap}`).join('\n')}</textarea><label class="ck" style="margin-top:12px"><input type="checkbox" id="nxC" ${st.season.prov?'':'checked'}>The PDC has confirmed these times</label><label class="fl" for="nxK">Live scores link (optional)</label><input id="nxK" type="url" placeholder="https://…" value="${esc(st.season.link||'')}">${nxBtns(`nxTimesGo('${jq(id)}')`,'Save')}`,'big');
+}
+function nxTimesGo(id){
+  const st=S.archive[id].state,RN=st.cfg.rounds.map(r=>r.name),sess=[],n={},link=EL('nxK').value.trim();
+  for(const l of EL('nxT').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)){const m=l.match(/^(\d{4}-\d{2}-\d{2})\s+([01]?\d|2[0-3]):([0-5]\d)\s+(.+?)\s+(\d+)$/),r=m&&roundOf(m[4],[...RN,YF]),dt=m&&new Date(m[1]+'T12:00:00Z');if(!m||!r||isNaN(dt)||dt.toISOString().slice(0,10)!==m[1]||!+m[5])return nxMsg('Check this line: '+l);sess.push({date:m[1],time:m[2].padStart(2,'0')+':'+m[3],round:r,cap:+m[5]});n[r]=(n[r]||0)+ +m[5]}
+  const w=RN.findIndex((r,i)=>(n[r]||0)!==2**(RN.length-1-i));if(w>=0)return nxMsg(`${RN[w]} needs ${2**(RN.length-1-w)} in total, but you have ${n[RN[w]]||0}.`);
+  if(n[YF]!==1)return nxMsg(YF+' needs one line, with 1 match.');
+  const at=r=>sess.filter(x=>x.round===r).map(x=>x.date+x.time).sort();for(let i=1;i<RN.length;i++)if(at(RN[i])[0]<=at(RN[i-1]).pop())return nxMsg(RN[i]+' must start later than '+RN[i-1]+', because its picks lock at the start.');
+  if(link&&!/^https:\/\/\S+$/.test(link))return nxMsg('The link must start with https://');nxSave(id,{sess,link,prov:!EL('nxC').checked},'Dates and times saved');
+}
+/* going live, and removing */
+function nxLive(id){
+  const st=S.archive[id].state,left=S.matches.filter(m=>!m.done&&!m.void&&m.sessionId).length,d=Object.keys(nxDraw(st)).length,un=nxRl(st).filter(r=>st.roundStakes[r.name]==null).map(r=>r.name);
+  if(!st.names.length)return FG.dlg('Add who’s playing first',`<p>${esc(st.season.label)} has nobody playing yet.</p><div class="dbt" style="margin-top:20px"><button class="btn fw" onclick="nxPeople('${jq(id)}')">Choose who’s playing</button><button class="btn q fw" data-fg="shut">Cancel</button></div>`);
+  FG.dlg('Make it the live tournament?',`<p><b>${esc(st.season.label)}</b> replaces ${esc(S.season.label)} on everyone’s screens and the wallboard.</p>${left?`<div class="note bad" style="margin-top:14px"><span><b>${esc(S.season.label)} still has ${plu(left,'match').replace('matchs','matches')} to finish.</b> Nobody can pick them while it isn’t live.</span></div>`:''}<ul class="todo" style="margin-top:14px"><li>${plu(st.names.length,'person').replace('persons','people')} playing</li><li>${d} of 128 darts players added</li>${[nxYm(st).pa,nxYm(st).pb].includes('TBC')?`<li>${YF} players not added</li>`:''}${un.length?`<li>No stake yet for ${andL(un.map(esc))}</li>`:''}${st.season.prov?'<li>Times not confirmed yet</li>':''}</ul><p class="mu" style="margin-top:12px">${esc(S.season.label)} is kept, with all its picks and results. You can switch back from Seasons.</p><div class="dbt" style="margin-top:20px"><button class="btn fw" onclick="FG.shut();switchSeason('${jq(id)}')">Make it live</button><button class="btn q fw" data-fg="shut">Cancel</button></div>`);
+}
+function nxDrop(id){const st=S.archive[id].state;FG.dlg('Remove '+esc(st.season.label)+'?',`<p>Its players, draw, stakes and times are deleted. ${esc(S.season.label)} isn’t affected.</p><div class="dbt" style="margin-top:20px"><button class="btn fw dz" onclick="nxDropGo('${jq(id)}')">Remove</button><button class="btn q fw" data-fg="shut">Cancel</button></div>`)}
+function nxDropGo(id){if(!isAdm()||!nxSoon(S.archive[id]))return FG.shut();const l=S.archive[id].label,a={...S.archive};delete a[id];S.archive=a;logAdd(l+' removed from Coming up');save();FG.shut();render();toast('Removed')}
+/* ---------- finding the players: reads the tournament's Wikipedia page, and only ever fills in the box for an admin to check ---------- */
+const WIKI={list:y=>y+' Players Championship Finals',youth:y=>y+' PDC World Youth Championship'},wikiUrl=t=>'https://en.wikipedia.org/wiki/'+encodeURIComponent(t.replace(/ /g,'_'));
+const wikiC={};
+async function wikiText(page){ // '' when there is no such page yet. A page is remembered for five minutes
+  const w=wikiC[page];if(w&&Date.now()-w.at<3e5)return w.t;
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+  try{const r=await fetch('https://en.wikipedia.org/w/api.php?'+new URLSearchParams({action:'parse',page,prop:'wikitext',format:'json',formatversion:2,redirects:1,origin:'*'}),{signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw new Error('http '+r.status);
+    const d=await r.json();if(d.error){if(d.error.code==='missingtitle')return '';throw new Error(d.error.code)}wikiC[page]={at:Date.now(),t:d.parse.wikitext};return d.parse.wikitext}finally{clearTimeout(t)}
+}
+// "{{flagathlete|[[Ross Smith (darts player)|Ross Smith]]|ENG}} ''(first round)''" becomes "Ross Smith"
+function wikiName(s){
+  s=s.replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|<!--[\s\S]*?-->/gi,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1');
+  const f=s.match(/\{\{\s*(?:#invoke:DartsRankings\s*\|\s*)?(?:PDC ?Flag|flag ?athlete)\s*\|\s*([^|}]+)/i);
+  if(f)s=f[1];else for(let p='';p!==s;){p=s;s=s.replace(/\{\{\s*([^{}|]*)\|?([^{}]*)\}\}/g,(a,k,v)=>/^nowrap$/i.test(k.trim())?v:'')}
+  s=s.replace(/<small[\s\S]*?<\/small>|<[^>]+>|'{2,}/gi,'').replace(/\([^)]*\)/g,'').replace(/[łŁ]/g,c=>c==='ł'?'l':'L').replace(/ø/g,'o').replace(/Ø/g,'O').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+  return /^(tbc|tbd|tba|bye)?$/i.test(s)||/[<>"\\|{}\[\]=]/.test(s)?'':s;
+}
+// Seeds 1 to N. In every past draw a reserve (numbered above N) took the exact place of the player who withdrew
+function wikiSeeds(t,N){
+  const d={},out=[],res=[];
+  for(const m of t.matchAll(/\{\{\s*seeds?\s*\|\s*(\d+)[^}]*\}\}[ \t]*([^\n]*)/gi)){const s=+m[1],n=wikiName(m[2]);if(!n)continue;
+    if(s>N)res.push(n);else if(/<s>|<del>|\{\{s\||withdr/i.test(m[2]))out.push([s,n]);else if(!d[s])d[s]=n}
+  const sw=[];out.forEach(([s,n])=>{if(d[s])return;const r=res.shift();if(r)d[s]=r;sw.push([n,r||''])});return {d,sw,n:Object.keys(d).length};
+}
+function wikiFinal(t){
+  const l=[...t.matchAll(/RD(\d+)-team0*(\d+)[ \t]*=[ \t]*([^\n]*)/g)],R=Math.max(0,...l.map(m=>+m[1])),f=l.filter(m=>+m[1]===R).slice(0,2);
+  return R>1&&f.length===2?f.map(m=>wikiName(m[3])):['',''];
+}
+function wikiRow(t,y){ // the list of finals on the event's main page
+  const i=t.indexOf('[['+WIKI.youth(y)+'|');if(i<0)return ['',''];const c=t.slice(i).split(/\n\|-|\n\|\}/)[0].split(/\n\|/).slice(1).map(x=>x.replace(/^\s*(?:rowspan|style|align)[^|]*\|/i,''));
+  const k=c.findIndex(x=>/^\s*(?:\{\{nowrap\|)?\s*'*(?:\d+\s*[–-]\s*\d+|v)/i.test(x));return k===1?[wikiName(c[0]),wikiName(c[2]||'')]:['',''];
+}
+const nxFindB=(id,k,l)=>`<div class="acts" style="margin:14px 0 0"><button class="btn q" id="nxFB" onclick="nxFind('${jq(id)}','${k}')">${I('search')}${l}</button></div><p class="sm mu" id="nxFM" role="status" style="margin-top:10px">Looks them up on Wikipedia. Nothing is saved until you press Save.</p>`;
+async function nxFind(id,k,yr){
+  const st=S.archive[id]&&S.archive[id].state,b=EL('nxFB'),m=EL('nxFM');if(!st||!b||b.disabled)return;const y=yr||st.sessions[0].date.slice(0,4),say2=h=>{if(m.isConnected)m.innerHTML=h},link=t=>`<a href="${wikiUrl(t)}" target="_blank" rel="noopener noreferrer">Open the page</a>`;
+  b.disabled=true;say2('Looking…');
+  const none=t=>say2(`${t} Try again nearer the time, or type them in.${typeof RV==='string'&&!yr?` <button class="btn t s" onclick="nxFind('${jq(id)}','${k}',${k==='list'?2026:2025})">Try it with ${k==='list'?2026:2025}</button>`:''}`);
+  try{
+    if(k==='list'){
+      const p=WIKI.list(y),t=await wikiText(p),r=wikiSeeds(t,yr?64:128);if(!m.isConnected)return;
+      if(!r.n)none(t?`The ${y} page is there, but the players aren’t listed yet.`:`The ${y} players haven’t been published yet. The field is settled on 21 October 2027.`);
+      else{EL('nxT').value=Object.keys(r.d).map(Number).sort((a,c)=>a-c).map(s=>s+'. '+r.d[s]).join('\n');nxCheck();
+        say2(`<b>Found ${r.n<128?r.n+' of ':'all '}128 players.</b>${r.sw.map(([o,n])=>' '+esc(n?`${o} withdrew, so ${n} takes their place.`:`${o} withdrew and has no replacement yet.`)).join('')} Check them against the PDC’s draw, then save. ${link(p)}`)}
+    }else{
+      const p=WIKI.youth(y),t=await wikiText(p);let f=wikiFinal(t),at=p;if(!f[0]||!f[1]){at='PDC World Youth Championship';f=wikiRow(await wikiText(at),y)}if(!m.isConnected)return;
+      if(!f[0]||!f[1])none(`The ${y} finalists aren’t known yet.`);
+      else{EL('nxYa').value=f[0];EL('nxYb').value=f[1];say2(`<b>Found ${esc(f[0])} and ${esc(f[1])}.</b> Check them, then save. ${link(at)}`)}
+    }
+  }catch(e){console.warn(e);say2(/429/.test(e.message)?'Wikipedia is busy. Wait a minute, then try again.':'Couldn’t reach Wikipedia. Check your connection and try again, or type them in.')}
+  b.disabled=false;
 }
 
 if(SUM)S.ui.view='picks';else ngRoute(true);
