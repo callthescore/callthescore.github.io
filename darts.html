@@ -167,6 +167,9 @@ body.wallmode{background:#0f0f11;overflow:hidden}
 @media(max-width:760px){.grp{padding:2px 20px}.sc{grid-template-columns:repeat(var(--np),minmax(0,1fr))}.spl div{grid-template-columns:128px 1fr 22px}.who{grid-template-columns:1fr}.mscore{padding:14px;gap:10px}.mscore .mp b{font-size:16px}.mact,.msec,.fh,.fb{padding-left:14px;padding-right:14px}.heat,.mchips,.mnote{padding-left:14px;padding-right:14px}.prow .n small{white-space:normal}.ow select{flex:1}#manage .row>div{flex:1 1 140px}.ov .box{padding:1.6em}.ov .big{font-size:3em}.col .nm{display:none}.ordbtn{margin-left:0}}
 
 .nb{white-space:nowrap}@media(max-width:760px){.sep{display:block;height:0;overflow:hidden}.wn button{width:100%}}
+
+.ns{display:block;font-size:13px;font-weight:400;line-height:1.2}
+.nsk{color:var(--ink2);font-size:.8em;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1013,8 +1016,8 @@ async function copyText(t){
 }
 function hypRanks(order,info){
   const L=leaderList(order,info),r={};
-  const real=L.filter(q=>!q.hypSt).map(q=>round2(q.won-q.st));
-  L.filter(q=>q.hypSt).forEach(q=>{const hn=round2((q.hyp||0)-q.hypSt);r[q.n]={rank:1+real.filter(x=>x>hn).length,net:hn,hyp:q.hyp||0,st:q.hypSt}});
+  const E=q=>round2(q.won-q.st+(q.hyp||0)-(q.hypSt||0)),real=L.map(E);
+  L.filter(q=>q.hypSt).forEach(q=>{const hn=E(q);r[q.n]={rank:1+real.filter(x=>x>hn).length,net:hn,hyp:q.hyp||0,st:q.hypSt}});
   return r;
 }
 const hypTxt=h=>`would be #${h.rank} (${h.net>=0?'+':''}${gbp(h.net)})`;
@@ -1025,7 +1028,7 @@ function leaderList(order,info){
     namedIn(m).forEach(n=>{const p=q['o:'+n]=q['o:'+n]||{n,fam:false,st:0,won:0};p.st=round2(p.st+stakeOf(m));if((o.otherWinners||[]).includes(n))p.won=round2(p.won+o.share)});
   });
   S.names.forEach(n=>{if(!q['f:'+n])q['f:'+n]={n,fam:true,st:0,won:0}});
-  const K=x=>x.hypSt?round2((x.hyp||0)-x.hypSt):round2(x.won-x.st);
+  const K=x=>round2(x.won-x.st+(x.hyp||0)-(x.hypSt||0));
   return Object.values(q).sort((a,b)=>K(b)-K(a)||b.won-a.won||a.n.localeCompare(b.n));
 }
 function daySummary(){
@@ -1135,7 +1138,7 @@ function champion(info){
   const fm=S.matches.find(m=>m.node&&m.node.r===nr-1&&m.node.i===0)||S.matches.find(m=>m.round===ROUNDS[nr-1]);
   if(!fm||!fm.done||fm.void||!fm.result)return null;
   const {order}=compute();
-  return {fm,winner:winnerOf(fm),top:leaderList(order,info).slice(0,3)};
+  return {fm,winner:winnerOf(fm),top:leaderList(order,info).filter(q=>q.st>0||!(q.hypSt||(S.free||{})[q.n])).slice(0,3)};
 }
 function championBlock(info){
   const c=champion(info);if(!c)return '';
@@ -2671,16 +2674,17 @@ document.addEventListener('input',e=>{if(e.target.id==='ngRq'){ngQ=e.target.valu
 /* ---------- table ---------- */
 function ngPer(order,info){const p={};S.names.forEach(n=>p[n]={g:0,w:0,seq:[]});order.forEach(m=>{const o=info[m.id];S.names.forEach(n=>{if(o.ents.includes(n)&&picksOf(m,n).length){const hit=isFreeFor(m,n)?picksOf(m,n).includes(m.result):o.winners.includes(n);p[n].g++;p[n].seq.push(hit);if(hit)p[n].w++}})});return p}
 const ngBadge=b=>!b?'':[b.fire?b.fire+' right in a row':'',b.lone?'has won a pot alone':'',b.rb?'has won a rollover':''].filter(Boolean).join(', ');
-function ngRank(c){const HR=hypRanks(c.order,c.info),L=S.names.map(n=>({n,st:round2(c.tot[n].staked),won:round2(c.tot[n].won),net:round2(c.tot[n].won-c.tot[n].staked),hyp:HR[n]}));
-  const pay=L.filter(x=>!x.hyp).sort((a,b)=>b.net-a.net||c.tot[b.n].won-c.tot[a.n].won||a.n.localeCompare(b.n)),free=L.filter(x=>x.hyp);let k=0;pay.forEach((x,i)=>{if(!i||pay[i-1].net!==x.net)k=i+1;x.k=k});return {pay,free}}
+// Everyone in one order. Someone with no stake is placed on what they would have won and put in (at); their real money (net) stays as it is
+function ngRank(c){const HR=hypRanks(c.order,c.info),L=S.names.map(n=>{const net=round2(c.tot[n].won-c.tot[n].staked),hyp=HR[n];return {n,st:round2(c.tot[n].staked),won:round2(c.tot[n].won),net,hyp,free:!!(hyp||(S.free||{})[n]),at:hyp?hyp.net:net}});
+  L.sort((a,b)=>b.at-a.at||(b.hyp?b.hyp.hyp:0)+b.won-(a.hyp?a.hyp.hyp:0)-a.won||a.n.localeCompare(b.n));let k=0;L.forEach((x,i)=>{if(!i||L[i-1].at!==x.at)k=i+1;x.k=k});return L}
 function ngTable(c){
-  const {order,info,tot,carry,locked}=c,p=ngPer(order,info),{pay,free}=ngRank(c),bd=badgeMap(order,info),me1=isAdm()&&!me.name?'':me.name,st=round2(Object.values(tot).reduce((a,t)=>a+t.staked,0)),wn=round2(Object.values(tot).reduce((a,t)=>a+t.won,0)),dt=' <i class="dt"></i> ';
+  const {order,info,tot,carry,locked}=c,p=ngPer(order,info),L=ngRank(c),bd=badgeMap(order,info),me1=isAdm()&&!me.name?'':me.name,st=round2(Object.values(tot).reduce((a,t)=>a+t.staked,0)),wn=round2(Object.values(tot).reduce((a,t)=>a+t.won,0)),dt=' <i class="dt"></i> ';
   const dots=n=>{const l=p[n].seq.slice(-5);return `<span class="dots hm" role="img" aria-label="Last ${l.length}: ${l.filter(Boolean).length} right">${l.map(x=>`<i class="${x?'w':''}"></i>`).join('')}</span>`};
   const row=(k,n,sub,val,cls)=>`<div class="rw ${n===me1?'me':''}"><span class="rk">${k}</span><span class="x"><b>${esc(n)}</b>${locked.includes(n)?' <span class="pill">Sitting out</span>':''}<small>${sub}</small></span>${dots(n)}<span class="val ${cls||''}" style="min-width:92px">${val}</span></div>`;
   let h='';
-  if(ngTV==='s')h=`<div class="card ls">${pay.map(x=>row(x.k,x.n,`Put in ${gbp(x.st)}, won ${gbp(x.won)}${ngBadge(bd['f:'+x.n])?`<span class="sep">${dt}</span>`+ngBadge(bd['f:'+x.n]).replace(/^h/,'H'):''}`,sgn(x.net),x.net<0?'neg':'pos')).join('')}${free.map(x=>row('–',x.n,`Plays without a stake${x.hyp?dt+`with one, would be #${x.hyp.rank} on ${sgn(x.hyp.net)} (${gbp(x.hyp.st)} in, ${gbp(x.hyp.hyp)} won)`:''}`,'<span class="mu" style="font-weight:400;font-size:15px">No stake</span>')).join('')}</div>`;
+  if(ngTV==='s')h=`<div class="card ls">${L.map(x=>x.free?row(x.k,x.n,x.hyp?`No stake${dt}would have put in ${gbp(x.hyp.st)}, won ${gbp(x.hyp.hyp)}`:'No stake',`${sgn(x.at)}<small class="ns">if staked</small>`,'mu'):row(x.k,x.n,`Put in ${gbp(x.st)}, won ${gbp(x.won)}${ngBadge(bd['f:'+x.n])?`<span class="sep">${dt}</span>`+ngBadge(bd['f:'+x.n]).replace(/^h/,'H'):''}`,sgn(x.net),x.net<0?'neg':'pos')).join('')}</div>`;
   else{const l=S.names.filter(n=>p[n].g).sort((a,b)=>p[b].w/p[b].g-p[a].w/p[a].g||p[b].w-p[a].w||a.localeCompare(b));let k=0;h=`<div class="card ls">${l.map((n,i)=>{if(!i||p[l[i-1]].w/p[l[i-1]].g!==p[n].w/p[n].g)k=i+1;return row(k,n,`${p[n].w} of ${p[n].g} right`,Math.round(p[n].w/p[n].g*100)+'%')}).join('')}</div>`}
-  return FG.H('Table',ngTV==='s'?'What everyone has won, less what they put in.':'Who picks the most scores right.',FG.seg([['s','Winnings'],['t','Accuracy']],ngTV,k=>`onclick="ngTV='${k}';render()"`))+championBlock(info)+h
+  return FG.H('Table',ngTV==='s'?'What everyone has won, less what they put in.'+(L.some(x=>x.free)?' Anyone playing without a stake is placed where they would be if they paid.':''):'Who picks the most scores right.',FG.seg([['s','Winnings'],['t','Accuracy']],ngTV,k=>`onclick="ngTV='${k}';render()"`))+championBlock(info)+h
   +`<p class="mu" style="margin:20px 0 0">${carry>0?`${gbp(carry)} is rolling over to the next match.`:'There is no rollover at the moment.'}${locked.length?` Sitting out until a rollover is won: ${andL(locked.map(esc))}.`:''}</p>
   <h2 style="margin:44px 0 16px">The pot so far</h2><div class="card"><div class="stat" style="margin:0;flex-wrap:wrap"><div><b class="num">${gbp(st)}</b><span class="sm mu">Put in</span></div><div><b class="num">${gbp(wn)}</b><span class="sm mu">Paid out</span></div><div><b class="num">${gbp(carry)}</b><span class="sm mu">Rolling over</span></div><div><b class="num">${S.matches.filter(m=>m.done).length}</b><span class="sm mu">Matches settled</span></div></div></div><div style="margin-top:20px"><button class="btn q" onclick="setView('stats')">See all the stats</button></div>`;
 }
@@ -2792,11 +2796,11 @@ function renderMob(){
 }
 /* ---------- what the shared home page and search show ---------- */
 function ngSummary(){
-  const c=compute(),{info,order}=c,n=me.name,l=openKnown(),nx=l[0],need=n?l.filter(({m})=>canPick(m,info[m.id],n)&&!mobCur(m,n).some(Boolean)):[],{pay}=ngRank(c),mine=pay.find(x=>x.n===n),r=[...order].reverse(),ch=champion(info),ss={};S.sessions.forEach(x=>ss[x.id]=x);
+  const c=compute(),{info,order}=c,n=me.name,l=openKnown(),nx=l[0],need=n?l.filter(({m})=>canPick(m,info[m.id],n)&&!mobCur(m,n).some(Boolean)):[],L=ngRank(c),mine=L.find(x=>x.n===n),r=[...order].reverse(),ch=champion(info),ss={};S.sessions.forEach(x=>ss[x.id]=x);
   const by=need[0]&&(S.lockPicks===false?'':DL(need[0].x.date)+' at '+T12(need[0].x.time));
   return {in:true,name:me.super?'Admin':n,admin:isAdm(),sub:S.season.label.replace(/\s*\d{4}\/\d\d$/,''),when:nx?nx.x.round+(/^Round|^Final/.test(nx.x.round)?'':'s')+', '+DL(nx.x.date)+' at '+T12(nx.x.time):ch?ch.winner+' is the champion':'No matches to pick right now',left:need.length,by:by||'',at:need[0]?sessT(need[0].x):0,
     todo:me.admin?preflight(info).filter(x=>x.st!=='ok'&&!/data file|backup|shared data/i.test(x.t)).length:0,
-    stats:mine?[[mine.k+'',' of '+pay.length,'Your position'],[sgn(mine.net),'',mine.net<0?'Down overall':'Up overall',mine.net<0?'neg':'pos']]:[[order.length+'',' of '+S.matches.filter(m=>m.sessionId).length,'Matches settled']],
+    stats:mine?[[mine.k+'',' of '+L.length,'Your position'],mine.free?[sgn(mine.at),'','If you had staked','mu']:[sgn(mine.net),'',mine.net<0?'Down overall':'Up overall',mine.net<0?'neg':'pos']]:[[order.length+'',' of '+S.matches.filter(m=>m.sessionId).length,'Matches settled']],
     res:r.slice(0,3).map(m=>{const o=info[m.id],w=[...o.winners,...(o.otherWinners||[])];return [res3(m),w.length?andL(w)+' won '+gbp(o.share)+(w.length>1?' each':''):'Nobody had it, so the pot rolled over',w.includes(n)?'+'+gbp(o.share):'','pos','results/'+m.id]}),
     idx:[...l.map(({m,x})=>[m.pa+' v '+m.pb,x.round+', '+dayName(x.date)+(n&&!mobCur(m,n).some(Boolean)?', make your pick':''),'picks/'+m.id]),...S.names.map(p=>[p,'Darts Pot table','table']),...r.map(m=>[res3(m),m.round+' result','results/'+m.id,[...info[m.id].winners].join(' ')])]};
 }
@@ -2833,9 +2837,9 @@ function renderWall(order,info,tot,carry,locked){
     <div class="wh"><span>${n} players</span>${carry>0?`<span>Winner takes ${gbp(round2(o.pot+carry))}</span>`:''}${noP>0?`<span>${noP} still to pick</span>`:'<span>Everyone has picked</span>'}${m.note?`<span>${esc(m.note)}</span>`:''}</div>
     <div class="ftg">${tl}</div>${aW+bW?`<div class="bk"><div><span>${pa}% ${esc(short(m.pa))} to win</span><span>${esc(short(m.pb))} to win ${100-pa}%</span></div><i><b style="width:${pa}%"></b></i></div><div class="chart" aria-label="Picks for each score">${ch}</div>`:''}</section>`;
   }
-  const {pay,free}=ngRank({order,info,tot}),p=ngPer(order,info),bd=badgeMap(order,info);
-  const row=(q,k)=>{const g=p[q.n],l=g.seq.slice(-5),b=bd['f:'+q.n]||{};return `<div class="prow" title="${g.w} of ${g.g} right, won ${gbp(q.won)}${q.hyp?', would be #'+q.hyp.rank+' with a stake':''}"><span class="rk">${k}</span><span class="n"><b>${esc(q.n)}</b><small>${g.g?Math.round(g.w/g.g*100)+'%':''}${b.fire?', '+b.fire+' in a row':''}</small></span><span class="dots" role="img" aria-label="Last ${l.length}: ${l.filter(Boolean).length} right">${Array.from({length:5},(_,i)=>{const v=l[i-(5-l.length)];return `<i class="${v===undefined?'e':v?'w':''}"></i>`}).join('')}</span><span class="v ${q.hyp?'mu':q.net<0?'neg':'pos'}">${q.hyp?'No stake':sgn(q.net)}</span></div>`};
-  const side=`<section class="side"><h2>Table</h2><div class="plist">${pay.map(q=>row(q,q.k)).join('')}${free.map(q=>row(q,'–')).join('')}</div></section>`;
+  const L0=ngRank({order,info,tot}),p=ngPer(order,info),bd=badgeMap(order,info);
+  const row=(q,k)=>{const g=p[q.n],l=g.seq.slice(-5),b=bd['f:'+q.n]||{};return `<div class="prow" title="${g.w} of ${g.g} right, won ${gbp(q.won)}${q.free?', no stake: placed where they would be if they paid':''}"><span class="rk">${k}</span><span class="n"><b>${esc(q.n)}</b><small>${q.free?'':(g.g?Math.round(g.w/g.g*100)+'%':'')+(b.fire?', '+b.fire+' in a row':'')}</small></span>${q.free?'<span class="nsk">No stake</span>':''}<span class="dots"${q.free?' hidden':''} role="img" aria-label="Last ${l.length}: ${l.filter(Boolean).length} right">${Array.from({length:5},(_,i)=>{const v=l[i-(5-l.length)];return `<i class="${v===undefined?'e':v?'w':''}"></i>`}).join('')}</span><span class="v ${q.free?'mu':q.net<0?'neg':'pos'}">${sgn(q.at)}</span></div>`};
+  const side=`<section class="side"><h2>Table</h2><div class="plist">${L0.map(q=>row(q,q.k)).join('')}</div></section>`;
   const rec=[...order].reverse().slice(0,6).map(m=>{const o=info[m.id],w=[...o.winners,...(o.otherWinners||[])];return `<span><b>${esc(res3(m))}</b> ${w.length?andL(w.map(esc))+' won '+gbp(o.share)+(w.length>1?' each':''):gbp(o.pot)+' rolled over'}${m.nine&&m.nine.length?', with a nine-darter':''}</span>`}),nxt=up.map(({m,x})=>`<span><b>${T12(ukTime(estStart(m,x).t))}</b> ${esc(m.pa)} v ${esc(m.pb)}, ${gbp(info[m.id].pot)} pot</span>`);
   const tick=`<div class="ticker"><div>${[...rec,...nxt].join('')||'<span>Waiting for the first result</span>'}</div></div>`;
   /* winner, rollover and champion pop-ups */
