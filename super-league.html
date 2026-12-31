@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Super League">
+<meta name="theme-color" content="#f5f5f7">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 fill=%22%23ff4d00%22/%3E%3Cpath d=%22M-31.148799999999994 0h330l-108.8512 512h-330Z%22 fill=%22%23111318%22/%3E%3Cg transform=%22translate%28107.71999999999997 146%29 scale%282.2%29 skewX%28-12%29%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%2228%22 stroke-linejoin=%22miter%22%3E%3Cpath transform=%22translate%280 0%29%22 d=%22M2 12H38L50 24V38L40 50H14M40 50L50 62V76L38 88H2%22/%3E%3Cpath transform=%22translate%2871 0%29%22 d=%22M2 50H34%22/%3E%3Cpath transform=%22translate%28116 0%29%22 d=%22M2 22L28 12V100%22/%3E%3C/g%3E%3C/svg%3E">
+<title>Super League</title>
+<script>try{var t=localStorage.getItem('darts-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#f5f5f7;--sf:#fff;--fill:#ebebef;--ink:#1d1d1f;--ink2:#626267;--line:#dcdce1;--ac:#c13a00;--acT:#fff;--acS:#ffe9df;--neg:#b0123c;--gd:#0b6e4f;--gdS:#e4f1ec;--nav:rgba(250,250,252,.82);--sh:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.05);--r:20px;color-scheme:light}
+:root[data-theme="dark"]{--bg:#111113;--sf:#1c1c1f;--fill:#2d2d31;--ink:#f5f5f7;--ink2:#a8a8ae;--line:#36363b;--ac:#ff8a4a;--acT:#2b0f00;--acS:#3a2013;--neg:#ff8fa3;--gd:#62cfa0;--gdS:#17352a;--nav:rgba(22,22,24,.82);--sh:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111113;--sf:#1c1c1f;--fill:#2d2d31;--ink:#f5f5f7;--ink2:#a8a8ae;--line:#36363b;--ac:#ff8a4a;--acT:#2b0f00;--acS:#3a2013;--neg:#ff8fa3;--gd:#62cfa0;--gdS:#17352a;--nav:rgba(22,22,24,.82);--sh:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.022em;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.07;font-weight:650}h1:focus{outline:0}
+h2{font-size:26px;line-height:1.15;font-weight:620}h3{font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-.012em}
+.lead{font-size:clamp(18px,2vw,21px);line-height:1.4;color:var(--ink2);max-width:40em;margin-top:10px}.mu{color:var(--ink2)}.sm{font-size:14px;line-height:1.43}.num{font-variant-numeric:tabular-nums}.pos{color:var(--gd)}.neg{color:var(--neg)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px;border-radius:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:99px;background:var(--ac);color:var(--acT);font-weight:560;font-size:16px;transition:filter .18s,transform .12s,background .18s;text-decoration:none}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:scale(.98)}.btn.q{background:var(--fill);color:var(--ink)}.btn.q:hover{filter:brightness(.97)}.btn.t{background:none;color:var(--ac);padding:0 8px}.btn[disabled]{opacity:.4;pointer-events:none}
+.card{background:var(--sf);border-radius:var(--r);box-shadow:var(--sh);padding:26px}
+.go{display:block;width:100%;transition:transform .25s cubic-bezier(.2,.7,.3,1),box-shadow .25s}.go:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(0,0,0,.05),0 16px 40px rgba(0,0,0,.09)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* navigation */
+.nav{position:sticky;top:0;z-index:20;background:var(--nav);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.nav>div{max-width:1080px;margin:auto;height:56px;padding:0 22px;display:flex;align-items:center;gap:6px}
+.nb{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;color:var(--ink2);transition:color .15s,background .15s;white-space:nowrap}.nb:hover{color:var(--ink)}
+.nb.on{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 -0px transparent;position:relative}.nb.on::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;border-radius:2px;background:var(--ac)}
+.brand{font-weight:650;font-size:17px;color:var(--ink);letter-spacing:-.02em;margin-left:-12px}.brand svg.lg{width:26px;height:26px;border-radius:6px;flex:none;margin:0 2px 0 0;position:static;transform:none;align-self:center;box-shadow:0 0 0 1px rgba(255,255,255,.22)}.brand svg.c{width:14px;height:14px}
+.gtabs{display:flex;margin:0 auto}.sp{flex:1}.av{width:32px;height:32px;border-radius:50%;background:var(--acS);color:var(--ac);display:grid;place-items:center;font-size:14px;font-weight:650}
+.mwrap{position:relative}.menu{position:absolute;top:50px;min-width:270px;background:var(--sf);border-radius:18px;box-shadow:0 0 0 1px var(--line),0 18px 50px rgba(0,0,0,.16);padding:8px;z-index:30;animation:pop .16s ease-out}.menu.r{right:0}.menu.l{left:-12px}
+.menu button{display:flex;width:100%;gap:12px;align-items:center;min-height:46px;padding:8px 12px;border-radius:12px;font-size:16px}.menu button:hover{background:var(--fill)}.menu hr{border:0;border-top:1px solid var(--line);margin:6px 12px}.menu .h{padding:8px 12px 6px}
+.bot{display:none}
+main{max-width:1080px;margin:auto;padding:56px 22px 90px}.in{animation:in .32s cubic-bezier(.2,.7,.3,1)}
+.hd{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:32px}.hd>div:first-child{flex:1;min-width:min(100%,380px)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}.st>*+*{margin-top:20px}
+.stat{display:flex;gap:28px;margin-top:22px}.stat b{display:block;font-size:26px;letter-spacing:-.02em;font-weight:620;line-height:1.2}
+/* picks */
+.sess{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:36px 0 14px}.sess:first-child{margin-top:0}
+.prog{height:6px;border-radius:9px;background:var(--fill);overflow:hidden;margin-top:14px}.prog i{display:block;height:100%;background:var(--ac);border-radius:9px;transition:width .4s cubic-bezier(.2,.7,.3,1)}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:26px}.mt h3{font-size:22px;display:flex;align-items:center;gap:8px}.sc{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.pk{min-height:50px;border-radius:14px;background:var(--fill);text-align:center;font-weight:560;font-variant-numeric:tabular-nums;transition:background .18s,color .18s,transform .12s}.pk:hover{background:color-mix(in srgb,var(--fill) 88%,var(--ink))}.pk:active{transform:scale(.96)}.pk.on{background:var(--ac);color:var(--acT)}
+.mm{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--ink2);margin-bottom:18px}.ok{color:var(--gd);font-weight:560;display:inline-flex;gap:5px;align-items:center}.ok svg{width:17px;height:17px}
+.pw{min-width:220px}details{margin:20px 0 -16px;border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:15px;list-style:none}summary::-webkit-details-marker{display:none}summary svg{transition:transform .2s;width:16px;height:16px}details[open] summary svg{transform:rotate(180deg)}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 24px;padding:4px 0 8px;font-size:15px}.who div{display:flex;justify-content:space-between;padding:5px 0}
+.team{min-height:64px;border-radius:16px;background:var(--fill);padding:10px 18px;display:flex;align-items:center;gap:12px;font-weight:580;transition:background .18s,color .18s,transform .12s;width:100%;font-size:17px}.team:active{transform:scale(.985)}.team i{width:10px;height:28px;border-radius:5px;background:var(--c);flex:none}.team svg{margin-left:auto;opacity:0;transition:opacity .15s}.team.on{background:var(--ac);color:var(--acT)}.team.on svg{opacity:1}.team:disabled,.pk:disabled,.step button:disabled,select:disabled{cursor:default;opacity:1}.pk:disabled:not(.on):hover{background:var(--fill)}.step button:disabled{visibility:hidden}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fl{display:block;font-size:15px;font-weight:560;margin:24px 0 10px}
+.seg{display:inline-flex;background:var(--fill);border-radius:12px;padding:3px;gap:2px;max-width:100%;overflow:auto}.seg button{min-height:44px;padding:0 18px;border-radius:9px;font-size:15px;white-space:nowrap;color:var(--ink2);transition:.18s}.seg button.on{background:var(--sf);color:var(--ink);font-weight:560;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.opt4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+input,select{min-height:50px;border-radius:14px;border:1px solid transparent;background:var(--fill);padding:0 16px;width:100%;font-size:17px}select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808088' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:20px;padding-right:40px}select option{background:var(--sf)}input::placeholder{color:var(--ink2);opacity:1}
+.step{display:flex;gap:8px;align-items:center}.step button{width:50px;height:50px;border-radius:50%;background:var(--fill);display:grid;place-items:center}.step output{min-width:76px;text-align:center;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+/* lists */
+.ls{padding:6px 26px}.rw{display:flex;align-items:center;gap:14px;min-height:62px;padding:10px 0;width:100%;border-bottom:1px solid var(--line)}.rw:last-child{border:0}.rw>.x{flex:1;min-width:0}.rw .x small{display:block;color:var(--ink2);font-size:14px}.rk{width:26px;color:var(--ink2);font-variant-numeric:tabular-nums}.rw.me{background:var(--acS);margin:0 -14px;padding-left:14px;padding-right:14px;width:calc(100% + 28px);border-radius:14px;border-color:transparent}
+.val{font-weight:600;font-size:18px;font-variant-numeric:tabular-nums;text-align:right}.dots{display:flex;gap:5px}.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink2)}.dots i.w{background:var(--gd);border-color:var(--gd)}
+.pill{font-size:13px;font-weight:560;border-radius:99px;padding:4px 11px;background:var(--fill);color:var(--ink2);white-space:nowrap}.pill.a{background:var(--acS);color:var(--ac)}
+button.rw{transition:opacity .15s}button.rw:hover{opacity:.72}
+.sw{width:52px;height:32px;border-radius:99px;background:color-mix(in srgb,var(--ink2) 55%,transparent);position:relative;transition:background .2s;flex:none}.sw::before{content:"";position:absolute;inset:-8px -4px}.sw::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;left:3px;top:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.sw[aria-checked=true]{background:var(--ac)}.sw[aria-checked=true]::after{transform:translateX(20px)}
+.br{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:center}.br>div{display:grid;gap:18px}.bx{background:var(--sf);border-radius:16px;box-shadow:var(--sh);padding:8px 18px}.bx div{padding:9px 0}.bx div+div{border-top:1px solid var(--line)}
+dialog{border:0;border-radius:26px;background:var(--sf);color:var(--ink);padding:0;width:min(560px,calc(100vw - 28px));max-height:86vh;box-shadow:0 30px 90px rgba(0,0,0,.3)}dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(4px)}dialog[open]{animation:pop .2s ease-out}.dh{display:flex;align-items:center;padding:20px 26px 6px;gap:10px;position:sticky;top:0;background:var(--sf);z-index:1}.dh h2{flex:1}.db{padding:8px 26px 28px}
+.close{width:44px;height:44px;border-radius:50%;background:var(--fill);display:grid;place-items:center;margin-right:-8px}
+#toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:99px;font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:60;max-width:calc(100vw - 32px)}#toast.s{opacity:1;transform:translate(-50%,0)}
+.login{min-height:calc(100vh - 60px);display:grid;place-items:center;padding:24px}.login form{width:min(400px,100%);text-align:center}.login label{display:block;text-align:left;font-size:15px;font-weight:560;margin:20px 0 8px}
+.sk{border-radius:12px;background:linear-gradient(90deg,var(--fill) 30%,color-mix(in srgb,var(--fill) 55%,var(--sf)) 50%,var(--fill) 70%);background-size:300% 100%;animation:sk 1.6s linear infinite}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}@keyframes pop{from{opacity:0;transform:scale(.97)}}@keyframes sk{to{background-position:-150% 0}}
+@media(max-width:760px){.pw{width:100%}details{margin-bottom:-10px}.gtabs{display:none}.nav>div{padding:0 16px;height:54px}main{padding:28px 16px 120px}.g2,.mt,.br{grid-template-columns:1fr}.card{padding:20px}.ls{padding:4px 20px}.hd{margin-bottom:22px}.mt{gap:20px}.dots.hm,.hm{display:none}
+.bot{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--nav);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);padding:6px 6px max(10px,env(safe-area-inset-bottom))}.bot button{display:grid;justify-items:center;gap:2px;font-size:12px;color:var(--ink2);min-height:50px;align-content:center;border-radius:12px}.bot .on{color:var(--ac);font-weight:600}
+#toast{bottom:92px}dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:26px 26px 0 0;max-height:90vh}.team{padding:10px 12px;font-size:16px;gap:9px}.team svg{width:18px}.br>div{gap:12px}.stat{gap:22px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.go:hover{transform:none}}
+
+/* shared additions */
+:root{--fs:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+[hidden]{display:none!important}
+a{color:var(--ac)}a.nb,a.go,a.btn{text-decoration:none}a.go{color:inherit}a.btn{color:var(--acT)}a.btn.q{color:var(--ink)}
+.menu a{display:flex;gap:12px;align-items:center;min-height:46px;padding:8px 12px;border-radius:12px;font-size:16px;color:inherit;text-decoration:none}.menu a:hover{background:var(--fill)}.menu [aria-current]{font-weight:600}
+textarea{font:inherit;color:inherit;width:100%;min-height:190px;border:0;border-radius:14px;background:var(--fill);padding:14px 16px;font-size:16px;resize:vertical}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:26px;min-width:26px;height:26px;min-height:26px;padding:0;border-radius:8px;border:1.5px solid var(--ink2);background:transparent;cursor:pointer;display:inline-grid;place-items:center;vertical-align:middle;flex:none}input[type=checkbox]:checked{background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.500 4.500 4.500L19 7.500'/%3E%3C/svg%3E") center/18px no-repeat;border-color:var(--ac)}
+:root[data-theme="dark"] input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b0f00' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.500 4.500 4.500L19 7.500'/%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b0f00' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.500 4.500 4.500L19 7.500'/%3E%3C/svg%3E")}}
+input[type=file]{padding:12px 16px;font-size:15px}
+.ck{display:flex;align-items:center;gap:12px;min-height:44px;font-size:16px;cursor:pointer}
+.wn{background:var(--gdS)!important}.note{background:var(--acS);border-radius:16px;padding:14px 18px;font-size:16px;margin:0 0 20px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}.note>span:first-child{flex:1;min-width:200px}.note.bad{background:color-mix(in srgb,var(--neg) 12%,var(--sf))}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:24px}.bar select{width:auto;max-width:100%;flex:0 1 auto}
+.rb{width:50px;height:50px;border-radius:50%;background:var(--fill);display:inline-grid;place-items:center;flex:none}.rb[disabled]{opacity:.35;pointer-events:none}.rb.l svg{transform:rotate(180deg)}
+.btn.s{min-height:44px;padding:0 16px;font-size:15px}.btn.d{color:var(--neg)}.fw{width:100%}
+.tb{width:100%;border-collapse:collapse;font-size:15px}.tb th{text-align:left;font-weight:500;font-size:14px;color:var(--ink2);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}.tb td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tb tr:last-child td{border:0}.tb .r{text-align:right;font-variant-numeric:tabular-nums}.tb th:first-child,.tb td:first-child{padding-left:0}.scr{overflow-x:auto}
+details.rwd{margin:0;padding:0;border:0;border-bottom:1px solid var(--line)}details.rwd:last-child{border:0}details.rwd>summary{min-height:62px;padding:10px 0;color:var(--ink);font-size:17px;gap:14px}details.rwd>summary .x{flex:1;min-width:0}details.rwd>summary small{display:block;color:var(--ink2);font-size:14px}details.rwd>.in2{padding:4px 0 22px}
+.empty{text-align:center;padding:52px 24px}.empty p{margin-top:8px}
+.fg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 20px}
+@media(min-width:761px){.bar select{min-width:250px}}
+@media(max-width:760px){.note{padding:14px 16px}.bar select{flex:1}.stat{flex-wrap:wrap}h2{font-size:23px}.menu{max-width:calc(100vw - 32px)}.menu.l{left:0}.brand{margin-left:-12px}}
+@media(max-width:360px){.team{font-size:15px}.pk{font-size:15px}}
+@media print{.nav,.bot,#toast{display:none!important}}
+/* Super League only */
+.who.w2{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.who.w2 div{gap:16px;align-items:flex-start;padding:9px 0}
+.jk{display:flex;align-items:center;gap:16px;padding-block:16px}.jk .x{flex:1}
+.step input{width:92px;text-align:center;font-size:22px;font-weight:600;padding:0;-moz-appearance:textfield}.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.team span{overflow-wrap:anywhere}.q3{gap:0 28px}
+.dt{display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--ink2);vertical-align:middle;margin:0 5px}
+.sea select{width:min(300px,56%)}.todo{margin:12px 0 0;padding:0;list-style:none}.todo li{padding:12px 0;border-top:1px solid var(--line)}.todo li:first-child{border:0}
+.ppl{flex-wrap:wrap;gap:8px 10px}.ppl .x{min-width:110px}
+.sco input{font-size:26px;font-weight:600;text-align:center}.chs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chs button{min-height:44px;display:inline-flex;gap:8px;align-items:center;color:var(--ink)}.chs svg{width:16px;height:16px}
+#modal .flat .card{box-shadow:none;padding:20px 0 6px;border-radius:0;border-top:1px solid var(--line)}#modal .flat .card:first-child{border:0}#modal .flat .jk{padding:0 0 16px}
+/* wallboard: always dark, sized to the screen */
+.wall{position:fixed;inset:0;background:#0f0f11;color:#f5f5f7;--ink:#f5f5f7;--acT:#2b0f00;--ink2:#a8a8ae;--line:#2f2f34;--sf:#1a1a1d;--fill:#29292d;--ac:#ff8a4a;--acS:#3a2013;--neg:#ff8fa3;--gd:#62cfa0;--gdS:#17352a;padding:1.6vw 2vw 1.2vw;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1.2vw;font-size:clamp(12px,1.16vw,34px);z-index:40;overflow:hidden}
+.wall .btn{font-size:max(14px,.8em)}.wt{display:flex;align-items:center;gap:1.2em}.wt>b{font-size:1.5em;letter-spacing:-.02em}
+.wg{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1.2vw;min-height:0}.wp{background:var(--sf);border-radius:1.5em;padding:1.4em 1.7em;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}.wp h2{font-size:1.5em}
+.wh{display:flex;align-items:center;gap:1em;flex-wrap:wrap}.wv{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1em;margin:.5em 0 .6em;font-size:2.5em;font-weight:640;letter-spacing:-.03em;line-height:1.05}.wv span{border-left:.16em solid var(--c);padding-left:.4em}.wv span:last-child{text-align:right;border-left:0;border-right:.16em solid var(--c);padding:0 .4em 0 0}.wv em{font-style:normal;color:var(--ink2);font-weight:400}.wv em b{color:var(--ink);font-weight:640}
+.wgr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6em;flex:1;align-content:stretch}.tile{background:var(--fill);border-radius:1em;padding:.5em 1em;display:flex;flex-direction:column;justify-content:center;min-width:0}.tile b{font-size:1.2em;font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ac);max-width:100%}.tile b.mu{color:var(--ink2);font-weight:400}.tile small{color:var(--ink2);font-size:.82em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tile .ok svg{width:1.1em;height:1.1em}button.tile:hover{filter:brightness(1.15)}
+.strip{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:.5em;margin-top:.8em}.strip div{padding:.5em .7em;border-radius:.8em;border:1px solid var(--line);min-width:0}.strip .on{background:var(--acS);border-color:transparent}.strip b,.strip small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.strip b{font-size:.92em;font-weight:560}.strip small{font-size:.8em;color:var(--ink2)}
+.wl{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;margin-top:.6em;overflow:hidden}.pr{display:flex;gap:.8em;align-items:center}.pr>b{font-weight:560;white-space:nowrap;min-width:0;overflow:hidden}.pr small{font-size:.76em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pr .v{font-weight:640;font-size:1.15em;font-variant-numeric:tabular-nums}
+.tick{overflow:hidden;white-space:nowrap;color:var(--ink2)}.tick>div{display:inline-block;padding-left:100%;animation:tick 70s linear infinite}.tick span{margin-right:3.5em}.tick b{color:var(--ink);font-weight:560}@keyframes tick{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.tick>div{padding-left:0}}
+body.wallon{overflow:hidden}
+@media(max-width:1000px){.wall{overflow:auto;display:block;padding:16px;font-size:15px}.wall>*{margin-bottom:14px}.wt{flex-wrap:wrap}.wg{grid-template-columns:1fr;gap:14px}.wgr{grid-template-columns:repeat(2,minmax(0,1fr))}.wv{font-size:1.5em}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.pr{padding:8px 0}body.wallon{overflow:auto}}
+@media(max-width:760px){.sea{flex-wrap:wrap}.sea select{width:100%}.team{min-height:60px}.sco{grid-template-columns:1fr 1fr}.pr small{white-space:normal}}
+</style>
+</head>
+<body>
+<div id="app"><main><div class="sk" style="height:52px;width:260px"></div><div class="sk" style="height:220px;margin-top:32px;border-radius:20px"></div></main></div>
+<div id="login" hidden></div><dialog id="modal" aria-labelledby="mdT"></dialog><div id="toast" role="status"></div>
+<script>
+/* ---------- Shared by the home page and both games ---------- */
+const FG=(()=>{
+const IC={chev:'<path d="m6 9 6 6 6-6"/>',search:'<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',check:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',picks:'<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r=".6"/>',results:'<path d="M5 5h14v14H5zM8.500 12l2.500 2.500 4.500-5"/>',table:'<path d="M5 19v-6M12 19V5M19 19v-9"/>',bracket:'<path d="M4 6h5v5h6M4 18h5v-7M15 11h5"/>',season:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.500 20h7"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',tv:'<path d="M4 5h16v11H4zM9 20h6"/>',book:'<path d="M5 5h6a1 1 0 0 1 1 1v13a2 2 0 0 0-2-1H5zM19 5h-6a1 1 0 0 0-1 1v13a2 2 0 0 1 2-1h5z"/>',moon:'<path d="M19 14.500A7.500 7.500 0 0 1 9.500 5 7.500 7.500 0 1 0 19 14.500z"/>',key:'<circle cx="8" cy="15" r="3.500"/><path d="m10.500 12.500 8-8M16 7l2.500 2.500"/>',out:'<path d="M14 5H6v14h8M11 12h9M17 9l3 3-3 3"/>',plus:'<path d="M12 6v12M6 12h12"/>',minus:'<path d="M6 12h12"/>',right:'<path d="m10 6 6 6-6 6"/>',home:'<path d="m4 11 8-7 8 7v8H4z"/>'};
+Object.assign(IC,{chart:'<path d="M4 17l5-6 4 3 7-8"/><path d="M4 20h16"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',dice:'<rect x="4.500" y="4.500" width="15" height="15" rx="3.500"/><circle cx="9" cy="9" r=".6"/><circle cx="15" cy="15" r=".6"/><circle cx="12" cy="12" r=".6"/>',lock:'<rect x="5.500" y="10.500" width="13" height="9" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/>',star:'<path d="m12 4 2.400 5 5.600.7-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z"/>'});
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`,$=i=>document.getElementById(i);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+const GA={darts:{n:'Darts Pot',f:'darts.html',i:'picks'},sl:{n:'Super League',f:'super-league.html',i:'season'}},HOME='index.html';
+const LOGO=`<svg class="lg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#ff4d00"/><path d="M-31.148799999999994 0h330l-108.8512 512h-330Z" fill="#111318"/><g transform="translate(107.71999999999997 146) scale(2.2) skewX(-12)" fill="none" stroke="#fff" stroke-width="28" stroke-linejoin="miter"><path transform="translate(0 0)" d="M2 12H38L50 24V38L40 50H14M40 50L50 62V76L38 88H2"/><path transform="translate(71 0)" d="M2 50H34"/><path transform="translate(116 0)" d="M2 22L28 12V100"/></g></svg>`;
+let open='',cur='',goHash=null;
+/* theme: one choice for the whole site */
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+function setTheme(v){const r=document.documentElement;if(v==='auto'){delete r.dataset.theme;ls('darts-theme',null)}else{r.dataset.theme=v;ls('darts-theme',v)}tint()}
+const tint=()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark()?'#111113':'#f5f5f7'};
+/* navigation. o={g,tabs:[[key,label]],cur,name,role,items:[[key,icon,label]]} ; tabs and items call o.go(key) */
+let O={};
+function nav(o){O=o;cur=o.g||'';const g=GA[o.g],mi=(k,i,l)=>k?`<button data-fg="item" data-k="${k}">${ic(i)}${esc(l)}</button>`:'<hr>';
+ return `<nav class="nav" aria-label="Main"><div><div class="mwrap"><button class="nb brand" data-fg="menu" data-m="g" aria-expanded="${open==='g'}" aria-haspopup="true">${LOGO}${g?g.n:'Call the Score'} ${ic('chev','c')}</button><div class="menu l" id="mg" ${open==='g'?'':'hidden'}><a href="${HOME}" ${g?'':'aria-current="page"'}>${ic('home')}Home</a>${Object.entries(GA).map(([k,x])=>`<a href="${x.f}" ${k===o.g?'aria-current="page"':''}>${ic(x.i)}${x.n}</a>`).join('')}</div></div>
+ <div class="gtabs">${(o.tabs||[]).map(t=>`<button class="nb ${o.cur===t[0]?'on':''}" ${o.cur===t[0]?'aria-current="page"':''} data-fg="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><span class="sp"></span>
+ <button class="nb" data-fg="search" aria-label="Search">${ic('search')}</button>
+ <div class="mwrap"><button class="nb" data-fg="menu" data-m="u" aria-label="${o.name?'Your account':'Menu'}" aria-expanded="${open==='u'}" aria-haspopup="true">${o.name?`<span class="av">${esc(o.name[0].toUpperCase())}</span>`:ic('gear')}</button><div class="menu r" id="mu" ${open==='u'?'':'hidden'}>${o.name?`<div class="h"><b>${esc(o.name)}</b><div class="sm mu">${esc(o.role||'')}</div></div><hr>`:''}${(o.items||[]).map(x=>mi(...x)).join('')}<button data-fg="theme">${ic(dark()?'sun':'moon')}Use ${dark()?'light':'dark'} colours</button>${(o.end||[]).map(x=>mi(...x)).join('')}</div></div></div></nav>`}
+const bot=o=>`<nav class="bot" aria-label="${GA[o.g].n} sections">${o.tabs.map(t=>`<button class="${o.cur===t[0]?'on':''}" ${o.cur===t[0]?'aria-current="page"':''} data-fg="tab" data-v="${t[0]}">${ic(t[2]||t[0])}${t[1]}</button>`).join('')}</nav>`;
+function menu(m){open=m;['g','u'].forEach(k=>{const e=$('m'+k);if(!e)return;e.hidden=k!==m;e.previousElementSibling.setAttribute('aria-expanded',k===m)})}
+/* keep the keyboard focus where it was when part of the page is redrawn */
+function keep(el){const a=document.activeElement;if(!a||!el.contains(a)||a===document.body)return()=>{};
+ const id=a.id,key=e=>e.tagName+JSON.stringify(e.dataset)+['onclick','onchange','aria-label','title'].map(x=>e.getAttribute(x)||'').join('|'),k=key(a);
+ return()=>{const n=id?$(id):[...el.querySelectorAll(a.tagName)].find(e=>key(e)===k);if(n&&n!==document.activeElement)n.focus({preventScroll:true})}}
+/* pop-up */
+function dlg(t,b,cls){let d=$('fgd');if(!d){d=document.createElement('dialog');d.id='fgd';d.setAttribute('aria-labelledby','fgt');document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)shut()});d.addEventListener('close',()=>{const f=d._f;d._f=null;if(f)f()})}
+ d.className=cls||'';const r=d.open?keep(d):null,y=d.scrollTop;d.innerHTML=`<div class="dh"><h2 id="fgt" tabindex="-1">${t}</h2><button class="close" data-fg="shut" aria-label="Close">${ic('x')}</button></div><div class="db">${b}</div>`;
+ if(!d.open)d.showModal();else{d.scrollTop=y;r()}return d}
+const shut=()=>{const d=$('fgd');if(d&&d.open)d.close()};
+/* short message, shown above pop-ups too */
+let tT;function toast(t){const e=$('toast');if(!e)return;e.textContent=t;try{e.popover='manual';if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch(x){}requestAnimationFrame(()=>e.classList.add('s'));clearTimeout(tT);tT=setTimeout(()=>{e.classList.remove('s');setTimeout(()=>{try{if(!e.classList.contains('s'))e.hidePopover()}catch(x){}},260)},2600)}
+/* each game leaves a short summary on this device, for the home page and search */
+let sT;function sum(g,f){clearTimeout(sT);sT=setTimeout(()=>{let o;try{o=f()}catch(e){console.warn(e);return}const s=JSON.stringify(o);if(ls('fg-'+g)!==s)ls('fg-'+g,s);if(parent!==window)try{parent.postMessage({fg:g},'*')}catch(e){}},250)}
+const get=g=>{try{return JSON.parse(ls('fg-'+g))||{}}catch(e){return {}}};
+/* search */
+const nk=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function search(){dlg('Search','<input id="gs" type="search" aria-label="Search matches, players and names" placeholder="Matches, players or names" autocomplete="off"><div id="gr" style="margin-top:12px" role="status"></div>');find('');$('gs').focus()}
+function find(q){const w=nk(q).split(/\s+/).filter(Boolean),out=[],off=[];
+ Object.keys(GA).forEach(g=>{const s=get(g);if(!s.in){off.push(GA[g].n);return}(s.idx||[]).forEach((r,i)=>{const t=nk(r[0]+' '+r[1]+' '+(r[3]||''));if(w.every(x=>t.includes(x)))out.push([nk(r[0]).startsWith(w[0]||'')?0:1,g,r,i])})});
+ out.sort((a,b)=>a[0]-b[0]);const by=['darts','sl'].map(g=>out.filter(o=>o[1]===g)),n=w.length?6:3;
+ $('gr').innerHTML=by.map((l,i)=>l.length?`<h3 style="margin:18px 0 2px">${Object.values(GA)[i].n}</h3>`+l.slice(0,n).map(([,g,r])=>`<a class="rw" style="color:inherit;text-decoration:none" href="${GA[g].f}#${esc(r[2])}" data-fg="hit"><span class="x"><b>${esc(r[0])}</b><small>${esc(r[1])}</small></span>${ic('right')}</a>`).join('')+(l.length>n&&w.length?`<p class="sm mu" style="padding-top:10px">${l.length-n} more. Type a bit more to narrow it down.</p>`:''):'').join('')+(w.length&&!out.length?'<p class="mu" style="padding:14px 0">Nothing found. Try a surname or a club.</p>':'')+(off.length?`<p class="sm mu" style="padding-top:16px">Sign in to ${off.join(' and ')} to search ${off.length>1?'them':'it'} too.</p>`:'')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fg]');if(open&&!e.target.closest('.menu')&&!(b&&b.dataset.fg==='menu'))menu('');if(!b)return;const d=b.dataset;
+ if(d.fg==='menu'){const m=open===d.m?'':d.m;menu(m);if(m){const f=$('m'+m).querySelector('a,button');f&&f.focus({preventScroll:true})}}
+ else if(d.fg==='tab')O.go&&O.go(d.v);else if(d.fg==='item'){menu('');O.go&&O.go(d.k)}else if(d.fg==='theme'){menu('');setTheme(dark()?'light':'dark');O.redraw&&O.redraw()}
+ else if(d.fg==='search')search();else if(d.fg==='shut')shut();else if(d.fg==='hit')setTimeout(shut,0)});
+document.addEventListener('input',e=>{if(e.target.id==='gs')find(e.target.value)});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&open){const m=$('m'+open);menu('');m&&m.previousElementSibling.focus()}
+ if((e.key==='ArrowDown'||e.key==='ArrowUp')&&open){const l=[...$('m'+open).querySelectorAll('a,button')],i=l.indexOf(document.activeElement);e.preventDefault();l[(i+(e.key==='ArrowDown'?1:-1)+l.length)%l.length].focus()}
+ if(e.key==='/'&&O.g!==undefined&&!e.metaKey&&!e.ctrlKey&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&!document.querySelector('dialog[open]')&&!O.quiet){e.preventDefault();search()}});
+try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint)}catch(e){}tint();
+const seg=(o,v,a)=>`<div class="seg">${o.map(x=>`<button class="${v===x[0]?'on':''}" aria-pressed="${v===x[0]}" ${a(x[0])}>${x[1]}</button>`).join('')}</div>`;
+const H=(h,l,r='')=>`<div class="hd"><div><h1 tabindex="-1">${h}</h1>${l?`<p class="lead">${l}</p>`:''}</div>${r}</div>`;
+return {ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
+})();
+/* ---------- Clubs, fixtures, squads ---------- */
+const CL={BRA:['Bradford Bulls','Bradford','#d98a1f'],CAS:['Castleford Tigers','Castleford','#f07a13'],CAT:['Catalans Dragons','Catalans','#c8102e'],HUD:['Huddersfield Giants','Huddersfield','#8a1538'],HFC:['Hull FC','Hull FC','#8f98a8'],HKR:['Hull KR','Hull KR','#e4002b'],LEE:['Leeds Rhinos','Leeds','#1f5fbf'],LEI:['Leigh Leopards','Leigh','#e0457b'],LON:['London Broncos','London','#4b6fd6'],STH:['St Helens','St Helens','#e2231a'],TOU:['Toulouse Olympique','Toulouse','#3f7fd0'],WAK:['Wakefield Trinity','Wakefield','#2f6fe0'],WAR:['Warrington Wolves','Warrington','#19a5d6'],WIG:['Wigan Warriors','Wigan','#b3122d'],YOR:['York Knights','York','#c99a2e']};
+/* round|month-day|kick-off (UK, blank = not confirmed)|home|away|note */
+const FX=`1|01-28|20:00|WAK|LEE|
+1|01-29|18:00|CAT|CAS|
+1|01-29|20:00|LON|WIG|
+1|01-30|15:00|BRA|HFC|
+1|01-30|17:30|LEI|TOU|
+1|01-30|20:00|WAR|HKR|
+1|01-31|15:00|YOR|STH|
+2|02-04|20:00|HKR|LEI|
+2|02-05|18:00|TOU|YOR|
+2|02-05|19:30|HFC|LON|
+2|02-05|20:00|STH|WAK|
+2|02-06|15:00|CAS|WAR|
+2|02-06|20:00|LEE|HUD|
+2|02-07|15:00|WIG|BRA|
+3|02-11|20:00|LEE|HFC|
+3|02-12|19:30|CAS|TOU|
+3|02-12|20:00|WIG|HKR|
+3|02-13|15:00|LEI|LON|
+3|02-13|17:30|WAK|YOR|
+3|02-13|20:00|CAT|STH|
+3|02-14|15:00|HUD|BRA|
+4|02-18|20:00|LEI|WIG|
+4|02-19|18:00|TOU|LEE|
+4|02-20|12:30|LON|STH|
+4|02-20|15:00|HFC|CAS|
+4|02-20|17:30|HKR|HUD|
+4|02-20|20:00|WAR|CAT|
+4|02-21|15:00|BRA|YOR|
+5|02-25|20:00|WAK|HKR|
+5|02-26|19:30|YOR|LON|
+5|02-26|20:00|LEE|WAR|
+5|02-27||BRA|LEI|Las Vegas
+5|02-27|17:30|CAT|HUD|
+5|02-27|20:00|WIG|HFC|
+5|02-28|15:00|STH|CAS|
+6|03-07||HUD|TOU|
+6|03-07||LON|CAT|
+6|03-04|20:00|WIG|WAK|
+6|03-05|20:00|LEE|STH|
+6|03-06|20:00|HKR|WAR|
+6|03-07|15:00|LEI|YOR|
+7|03-11|20:00|HUD|HFC|
+7|03-12|18:00|CAT|WAK|
+7|03-12|20:00|WAR|TOU|
+7|03-13|15:00|STH|BRA|
+7|03-13|17:30|LON|LEE|
+7|03-13|20:00|CAS|WIG|
+7|03-14|15:00|YOR|HKR|
+8|03-25|20:00|LEI|WAR|
+8|03-26|12:30|HFC|HKR|
+8|03-26|15:00|WIG|STH|
+8|03-26|20:00|LEE|BRA|
+8|03-27|17:30|TOU|CAT|
+8|03-27|20:00|WAK|CAS|
+8|03-28|15:00|YOR|HUD|
+9|04-01|20:00|BRA|CAS|
+9|04-02|19:30|HKR|TOU|
+9|04-02|20:00|LEE|LEI|
+9|04-03|15:00|HUD|WAK|
+9|04-03|17:30|STH|YOR|
+9|04-03|20:00|HFC|CAT|
+9|04-04|15:00|WAR|LON|
+10|04-15|20:00|CAS|HUD|
+10|04-16|18:00|TOU|WAK|
+10|04-16|20:00|WIG|LEE|
+10|04-17|15:00|LON|HFC|
+10|04-17|17:30|CAT|YOR|
+10|04-17|20:00|LEI|STH|
+10|04-18|15:00|BRA|WAR|
+11|04-22|20:00|LEE|HKR|
+11|04-23|19:30|LON|CAS|
+11|04-23|20:00|LEI|CAT|
+11|04-24|15:00|YOR|TOU|
+11|04-24|17:30|WAR|WIG|Dublin
+11|04-24|20:00|WAK|BRA|
+11|04-25|14:00|STH|HFC|Dublin
+12|05-01||TOU|CAT|
+12|05-01|12:30|BRA|HUD|Magic Weekend, Liverpool
+12|05-01|15:00|WAR|LEI|Magic Weekend, Liverpool
+12|05-01|17:30|HFC|HKR|Magic Weekend, Liverpool
+12|05-02|12:30|CAS|YOR|Magic Weekend, Liverpool
+12|05-02|15:00|LEE|WAK|Magic Weekend, Liverpool
+12|05-02|17:30|STH|WIG|Magic Weekend, Liverpool
+13|05-13|20:00|WIG|LEI|
+13|05-14|18:30|TOU|CAS|
+13|05-14|20:00|WAK|WAR|
+13|05-15|15:00|BRA|CAT|
+13|05-15|17:30|HUD|LON|
+13|05-15|20:00|HKR|STH|
+13|05-16|15:00|YOR|HFC|
+14|05-20|20:00|WAR|HUD|
+14|05-21|19:30|LEI|BRA|
+14|05-21|20:00|STH|LEE|
+14|05-22|15:00|HFC|TOU|
+14|05-22|17:30|LON|HKR|
+14|05-22|20:00|CAT|WIG|
+14|05-23|15:00|YOR|WAK|
+15|05-26|20:00?|HFC|BRA|
+15|05-28|18:30|TOU|WAR|
+15|05-28|20:00|WAK|WIG|
+15|05-29|15:00|HUD|CAT|
+15|05-29|17:30|LEE|LON|
+15|05-29|20:00|CAS|LEI|
+15|05-30|15:00|HKR|YOR|
+16|06-11|18:00|TOU|LON|
+16|06-12||HKR|WAK|
+16|06-12||BRA|WIG|
+16|06-12||CAS|LEE|
+16|06-12|17:30|CAT|HFC|
+16|06-12||HUD|STH|
+16|06-12||WAR|YOR|
+17|06-18|18:00|TOU|STH|
+17|06-19|17:30|CAT|LEI|
+17|06-19||BRA|LON|
+17|06-19||HKR|CAS|
+17|06-19||HUD|WIG|
+17|06-19||WAK|HFC|
+17|06-19||WAR|LEE|
+18|06-26||BRA|TOU|
+18|06-26||CAS|STH|
+18|06-26|17:30|CAT|LON|
+18|06-26||HUD|HKR|
+18|06-26||WAK|LEI|
+18|06-26||WAR|HFC|
+18|06-26||YOR|LEE|
+19|07-02|18:00|TOU|HUD|
+19|07-03||CAS|BRA|
+19|07-03|17:30|CAT|WAR|
+19|07-03||HKR|LEE|
+19|07-03||STH|LEI|
+19|07-03||WAK|LON|
+19|07-03||YOR|WIG|
+20|07-10||HKR|CAT|
+20|07-10||WIG|CAS|
+20|07-10||BRA|WAK|
+20|07-10||HFC|HUD|
+20|07-10||LEI|LEE|
+20|07-10||LON|YOR|
+20|07-10||STH|WAR|
+21|07-17||LON|LEI|
+21|07-17||HFC|STH|
+21|07-17||HUD|CAS|
+21|07-17||LEE|WAK|
+21|07-17||WAR|BRA|
+21|07-17||WIG|TOU|
+21|07-17||YOR|CAT|
+22|07-23|18:00|CAT|BRA|
+22|07-24||CAS|LON|
+22|07-24||STH|HKR|
+22|07-24|17:30|TOU|HFC|
+22|07-24||HUD|LEE|
+22|07-24||WIG|WAR|
+22|07-24||YOR|LEI|
+23|07-31||LEE|TOU|
+23|07-31||LON|WAR|
+23|07-31||HFC|WIG|
+23|07-31||WAK|CAT|
+23|07-31||BRA|HUD|
+23|07-31||YOR|CAS|
+23|07-31||LEI|HKR|
+24|08-07||BRA|LEE|
+24|08-07||CAS|WAK|
+24|08-07|17:30|CAT|TOU|
+24|08-07||HKR|HFC|
+24|08-07||HUD|YOR|
+24|08-07||STH|WIG|
+24|08-07||WAR|LEI|
+25|08-14||LEI|HUD|
+25|08-14||WIG|CAT|
+25|08-14||HFC|YOR|
+25|08-14||LEE|CAS|
+25|08-14||LON|BRA|
+25|08-14|17:30|TOU|HKR|
+25|08-14||WAK|STH|
+26|08-21||HKR|LON|
+26|08-21||STH|HUD|
+26|08-21||CAS|HFC|
+26|08-21||LEE|WIG|
+26|08-21|17:30|TOU|LEI|
+26|08-21||WAR|WAK|
+26|08-21||YOR|BRA|
+27|08-28||HUD|WAR|
+27|08-28||BRA|HKR|
+27|08-28||CAS|CAT|
+27|08-28||HFC|LEI|
+27|08-28||STH|LON|
+27|08-28||WAK|TOU|
+27|08-28||WIG|YOR|
+28|09-03|18:00|TOU|BRA|
+28|09-04||WAR|STH|
+28|09-04|17:30|CAT|HKR|
+28|09-04||HFC|LEE|
+28|09-04||LEI|CAS|
+28|09-04||LON|WAK|
+28|09-04||WIG|HUD|
+29|09-11||HFC|WAR|
+29|09-11||LEI|WAK|
+29|09-11||HKR|WIG|
+29|09-11||LEE|CAT|
+29|09-11||LON|HUD|
+29|09-11||STH|TOU|
+29|09-11||CAS|YOR|`;
+const SQ0={
+"BRA": "Andy Ackers, Caleb Aekins, Cameron Bate, John Bateman, James Bell, James Bentley, Waqa Blake, Nathan Connell, Eribe Doro, Sam Eseh, Zac Fulton, Will Gardiner, Riley Gelder, Jamie Gill, Luke Hooley, Alfie Leake, Loghan Lewis, Esan Marsters, Joe Mellor, Rowan Milnes, Jayden Nikorima, Jack Ormondroyd, Eliot Peposhi, Leon Ruan, Ethan Ryan, Ligi Sao, Cameron Scott, Ebon Scurr, Aidan Sezer, Ryan Sutton, Lachlan Walmsley, Connor Wynne",
+"CAS": "Renouf Atoni, Jimmy Beckett, Jack Brown, Jed Cartwright, Damien Cook, Tyler Dupree, Mat Feagai, Ashton Golding, Brock Greacen, George Hill, George Hirst, Liam Hood, Alfie Johnson, Jordan Lane, Phoenix Laulu-Togaga'e, George Lawler, Alfie Lindsey, Mason Lino, Krystian Mapapalangi, Darnell McIntosh, Ben McNamara, Robbie Mulhern, Jason Qareqare, Daniel Sarbah, Louis Senior, Tylor Sharpe, Joe Shorrocks, Tyrell Sloan, Blake Taaffe, Jack Todd, Semi Valemei, Tom Weaver, Joe Westerman, Jenson Windley",
+"CAT": "Charlie Staines, Joe Burgess, Guillermo Aispuro-Bichet, Jesse Arthars, Léo Darrelatour, Tyson Gamble, Lewis Dodd, Josh Allen, Amir Bourouh, Julian Bousquet, Luciano Leilua, Alex Mellor, Nathan Brown, Cole Geyer, Hame Sele, Romain Navarrete, Arthur Romano, Ben Condon, Clement Martin, Franck Maria, Matthieu Laguerre, Giovanni Descalzi, Mickael Goudemand, Alexis Lis, Manase Kaho, Ugo Tison, Harvey Wilson, Adrian Delarose, Hugo Cellier, Lenny Marc, Luca Walsh",
+"HFC": "Bailey Hodgson, Harvey Barron, Jordan Swann, Junior Pauga, Lewis Martin, Will Pryce, Daly Cherry-Evans, Herman Ese'ese, Alrix Da Costa, Harvie Hill, Joe Batchelor, Ethan O'Neill, John Asiata, Denive Balmforth, Isaac Liu, Josh Kerr, Max Wood, Josh Coric, Logan Moy, Connor Bailey, Matty Laidlaw, Lloyd Kemp, Callum Kemp, Yusuf Aydin, Ed Chamberlain, Will Kirby, Lennon Clark, Will Hutchinson, Connor Barley, Joe Ward",
+"HKR": "Tom Amone, Salesi Ataata, James Batchelor, Noah Booth, Jack Broadbent, Jack Charles, Tom Davies, Frankie Dearlove, Jordan Dezaria, Oliver Gildart, Louix Gorman, Moala Graham-Taufa, Dean Hadley, Eddie Hampson, Peta Hiku, Flynn Holden, Harvey Horne, Rio Kassim, Karl Lawton, Mikey Lewis, Bill Leyland, Jez Litten, Sam Luckley, Tyrone May, Elliot Middlemas, Elliot Minchella, Arthur Mourgue, Declan Murphy, Brock Parker, Jumah Sambou, Sauaso Sue, Cobie Wainhouse, Ryan Westerman, Jai Whitbread, Tom Whitehead",
+"HUD": "George Flanagan Jr, Logan Aoake, Connor Wrench, Sam Halsall, Adam Swift, Tui Lolohea, Jake Arthur, Tristan Powell, Zac Woolford, Jaimin Jolliffe, Asher O'Donnell, Sam Hewitt, Harry Rushton, Fenton Rogers, Zane Dunford, Jordy Crowther, Jack Billington, Niall Evalds, Joe Greenwood, Mathieu Cozza, Lewis Jagger, Oli Leyland, Chris Patolo, Will Tate, George King, Tanguy Zenon, Connor Carr, Kruise Leeming, Archie Sykes, Jacob Algar, Marshall Land, Tristan Sailor, Jeylan Hodgson",
+"LEE": "Lachie Miller, Maika Sivo, Max Simpson, Ash Handley, Nick Cotric, George Brown, Jake Connor, Keenan Palasia, Jarrod O'Connor, Tom Holroyd, Chris Hankinson, Morgan Gannon, Dylan Walker, Presley Cassell, Cooper Jenkins, Wiremu Greig, Kallum Watkins, Fergus McCormack, Alfie Edgell, Zak Lloyd, Ben Littlewood, Riley Lumb, Danny Levi, Edenn Rogers-Smith, Hugo Salabio, Tom Nicholson-Watton, Jack Bird, Oscar Brown, Joe Diskin, Delaine Gittens, Jacob Hardy, Marcus Qareqare, Olly Smart, Harry Smith, Jacob Stead, Harley Thomas, Jacob Tooala",
+"LEI": "David Armstrong, Innes Senior, Tesi Niu, Umyla Hanley, Josh Charnley, Adam Cook, Lachlan Lam, Joe Ofahengaue, Edwin Ipape, Kai O'Donnell, Frankie Halton, Tevita Pangai Jnr, Louis Brogan, Jack Ashworth, Jacob Alick-Wiencke, Liam Horne, Matt Davis, Keanan Brand, Andrew Badrock, AJ Towse, Gareth O'Brien, Nathan Wilde, Ryan Brown, Jordan Williams, Kavan Rothwell, Jack Purtill, Oliver Polec",
+"LON": "Sadiq Adebiyi, Lewis Bienek, Marly Bitungane, Reagan Campbell-Gillard, Jack Croft, Ted Davidson, Sam Davis, Finley Glare, Bobby Hartley, Siliva Havili, Dean Hawkins, Finley Hay, Ben Hursey-Hord, Toby King, Henry Lenthall, William Lewis, Jimmy Meadows, Sully Medforth, Morea Morea, Rob Oakley, Connor O'Beirne, Joe Philbin, Tommy Porter, Fletcher Rooney, Marcus Stock, Neil Tchamambe, Liam Tindall, Elliot Wallis, Alex Walker, Preston Ward, Brandon Webster-Mansfield",
+"STH": "Jake Burns, Jack Campbell, Daryl Clark, Deon Cross, Owen Dagnall, Jake Davies, George Delaney, Jacob Douglas, Matty Evans, Solomona Faataape, Jamal Fogarty, Tom Forber, Jacob Host, Tom Humphreys, David Klemmer, Oscar Knox, Matty Lees, Lukas Mason, Tyler McGann, Lewis Murphy, Sean O'Sullivan, Harry Robertson, Tom Starling, Noah Stephens, Daniel Suluka-Fifita, Alfie Tate, Christian Tuipulotu, Alex Walmsley, Aston Warwick, Jack Welsby, George Whitby, Matt Whitley, Jake Wingfield, Shane Wright",
+"TOU": "Olly Ashall-Bott, Paul Ulberg, Reubenn Rennie, Paul Marcon, Benjamin Laguerre, Thomas Lacans, Jake Shorrocks, Lambert Belmas, Brendan Hands, James Roumanos, Maxime Stefani, Mathieu Jussaume, Anthony Marion, Calum Gahan, Joe Cator, Joe Bretherton, Rob Butler, Baptiste Rodriguez, Roméo Tropis, Ajahni Wallace, Henry O'Kane, Pierre-Jean Lima, Luke Polselli, Trevor Chiffoleau, Hugo Garrigues, Mathieu Pons, César Rougé, Tiaki Chan, Ethan Quai-Ward, John Toleafoa, Louis Grossemy",
+"WAK": "Roger Tuivasa-Sheck, Oliver Pratt, Davy Litten, Corey Hall, Tom Johnstone, Jake Trueman, Jack Sinfield, Emre Guler, Mason Teague, Ky Rodwell, Isaiah Vagana, Mike McMeeken, Jazz Tevaga, Cameron Smith, Caleb Hamlin-Uele, Caius Faatili, Harvey Smith, Matty Storton, Tray Lolesio, Zac Lipowicz, Jayden Myers, Ned McCormack, Josh Rourke, Myles Lawford, Ellis Lingard, Kian McGann, Charlie Abraham, Corey Abraham, Robbie Brook, Rowan Stephenson, Alfie Briggs, Zack Clegg",
+"WAR": "Josh Thewlis, Albert Hopoate, Arron Lindop, Jacob Gagai, Matty Ashton, Brodie Croft, Ewan Irwin, Luke Yates, Danny Walker, James Harrison, Kelepi Tanginoa, Sam Stone, Ben Currie, Cai Taylor-Wray, Toafofoa Sipley, Liam Byrne, Luke Thomas, Toby Crosby, Leon Hayes, Mitchell Prest, Adam Holroyd, Josh Smith, Lachlan Webster, Jake Thewlis, Charlie McKler, Ewan Smith, Ben Hartill, Tom McKinney, Zack Gardner, Pat Irwin, Tom Burgess",
+"WIG": "Evan Buckley, Josh Cartwright, Austin Daniel, Lewis Daniels, Zach Eckersley, Kaide Ellis, Jack Farrimond, Jai Field, Bevan French, Ethan Havard, Noah Hodkinson, Taylor Kerr, Adam Keighran, Nathan Lowe, Patrick Mago, George Marsden, Liam Marshall, Kian McDermott, Finn McMillan, Abbas Miski, Junior Nsemba, Shea O'Connor, George O'Loughlin, Brad O'Neill, Oliver Partington, Kalum Rathbone, Dayon Sambou, Harry Smith, Luke Thompson, Sam Walters, Jake Wardle, Oliver Wilson, Jonny Vaughan, Finlay Yeomans",
+"YOR": "Max Jowitt, David Nofoaluma, Zak Hardaker, Scott Galeano, Toa Mata'afa, Cody Hunter, Liam Harris, Jack Martin, Paul McShane, Blake Lawrie, Jessie Dee, Sam Wood, Cameron McInnes, Tom Inman, Xavier Va'a, Jordan Thompson, Oli Field, Thomas Doyle, Ben Jones-Bishop, Matty English, Brad Fash, Jon Bennison, Matty Foster, Harvey Reynolds, Will Roberts, Sam Lisone, Joe Law, Myles Harrison, Kieran Buchanan, Andy Djeukessi, Jack Smith, Ronan Michael, Zach Fishwick, Nikau Williams"
+};
+
+const PTS0={win:2,margin:3,close:3,exact:6,first:5,last:5,any:1,perfect:5,season:10,jokers:3};
+const PTSN={win:'Correct winner',margin:'Winning margin',close:'Closest total points',exact:'Exact total points',first:'First tryscorer',last:'Last tryscorer',any:'Your tryscorer pick scores at another time',perfect:'Perfect week',season:'Each season pick',jokers:'Jokers per season'};
+const BANDS=['1–6','7–12','13–18','19+'];
+const nm=c=>CL[c]?CL[c][0]:c,sh=c=>CL[c]?CL[c][1]:c,col=c=>CL[c]?CL[c][2]:'#888';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=n=>String(n).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
+function newState(){
+  return {v:1,players:[],sq:Object.fromEntries(Object.entries(SQ0).map(([c,l])=>[c,l.split(', ')])),
+    games:FX.split('\n').map(l=>{const [r,md,t,h,a,n]=l.split('|'),q=t.endsWith('?');return {id:'r'+r+'-'+h+'-'+a,r:+r,d:'2027-'+md,t:(t.replace('?','')||'12:00'),tbc:(!t||q)?1:0,h,a,n:n||'',st:'',pk:{}}}),
+    jk:{},season:{pk:{},res:{}},pts:{...PTS0},lk:{}};
+}
+/* ---------- Time: fixtures are stored as UK time ---------- */
+let skew=0;const now=()=>Date.now()+skew;
+const _of=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const _mc={};
+function ukMs(d,t){const k=d+t;if(_mc[k])return _mc[k];const u=Date.parse(d+'T'+t+':00Z'),p=Object.fromEntries(_of.formatToParts(u).map(x=>[x.type,x.value]));return _mc[k]=u-(Date.UTC(+p.year,p.month-1,+p.day,+p.hour,+p.minute)-u)}
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fD=d=>{const x=new Date(d+'T12:00:00Z');return DN[x.getUTCDay()]+' '+x.getUTCDate()+' '+MN[x.getUTCMonth()]};
+const fT=t=>{const [h,m]=t.split(':').map(Number);return (h%12||12)+(m?'.'+String(m).padStart(2,'0'):'')+(h<12?'am':'pm')};
+const ko=g=>ukMs(g.d,g.t);
+const when=g=>fD(g.d)+' · '+(g.tbc?'time not confirmed':fT(g.t));
+const rname=r=>r<=29?'Round '+r:({30:'Play-offs: Eliminators',31:'Play-offs: Semi-finals',32:'Grand Final'}[r]||'Round '+r);
+/* ---------- Locks ---------- */
+const roundsOf=S=>[...new Set(S.games.map(g=>g.r))].sort((a,b)=>a-b);
+const inRound=(S,r)=>S.games.filter(g=>g.r===r).sort((a,b)=>ko(a)-ko(b)||(a.id<b.id?-1:1));
+function locksOf(S){
+  const L={},J={};
+  S.games.forEach(g=>{const k=ko(g);L[g.id]=k;if(g.st!=='off')J[g.r]=Math.min(J[g.r]||Infinity,k)});
+  S.games.forEach(g=>{if(J[g.r]===undefined)J[g.r]=L[g.id]});
+  // The whole round closes at its first kick-off. Once closed it stays closed, even if a game is then moved.
+  Object.keys(J).forEach(r=>{const was=(S.lk||{})['J'+r];if(was!==undefined&&now()>=was)J[r]=was;L['J'+r]=J[r]});
+  S.games.forEach(g=>L[g.id]=J[g.r]);
+  const r1=Math.min(...Object.keys(J).map(Number));if(isFinite(r1))L.SEASON=J[r1];
+  return L;
+}
+function currentRound(S){
+  const u=S.games.filter(g=>!g.st).sort((a,b)=>ko(a)-ko(b));
+  if(u.length)return u[0].r;const rs=roundsOf(S);return rs[rs.length-1]||1;
+}
+function openRounds(S){const c=currentRound(S),t=now()+14*864e5;return [...new Set([c,...S.games.filter(g=>!g.st&&ko(g)<t).map(g=>g.r)])].sort((a,b)=>a-b)}
+/* ---------- Scoring ---------- */
+const band=m=>m<=6?0:m<=12?1:m<=18?2:3;
+function scoreGame(S,g,pk){
+  const P=S.pts,out={},hs=+g.hs,as=+g.as,win=hs>as?'h':as>hs?'a':'',tot=hs+as;pk=pk||g.pk||{};
+  const has=p=>p&&typeof p.t==='number',ds=Object.values(pk).filter(has).map(p=>Math.abs(p.t-tot)),best=ds.length?Math.min(...ds):-1,sc=g.sc||[];
+  Object.keys(pk).forEach(id=>{
+    const p=pk[id]||{},o={win:0,margin:0,total:0,first:0,last:0,pts:0};
+    if(win&&p.w===win)o.win=P.win;
+    if(win&&p.w===win&&p.m===band(Math.abs(hs-as)))o.margin=P.margin;
+    if(has(p)&&Math.abs(p.t-tot)===best)o.total=best===0?P.exact:P.close;
+    if(p.f)o.first=p.f===g.first?P.first:sc.includes(p.f)?P.any:0;
+    if(p.l)o.last=p.l===g.last?P.last:sc.includes(p.l)?P.any:0;
+    o.pts=o.win+o.margin+o.total+o.first+o.last;out[id]=o;
+  });
+  return out;
+}
+function compute(S){
+  const ps=S.players.filter(p=>!p.out),T={},R={},P=S.pts;
+  ps.forEach(p=>T[p.id]={id:p.id,name:p.name,pts:0,win:0,played:0,extra:0,perfect:0,jokers:0,weeks:0,season:0,months:{}});
+  const rs=roundsOf(S),dr=[];
+  rs.forEach(r=>{
+    const gs=inRound(S,r),done=gs.filter(g=>g.st==='done');if(!done.length)return;dr.push(r);
+    const dec=done.filter(g=>+g.hs!==+g.as),full=gs.every(g=>g.st),q=R[r]={r,full,p:{},month:+gs[0].d.slice(5,7),best:0,winners:[]};
+    const sc=done.map(g=>[g,scoreGame(S,g)]);
+    ps.forEach(({id})=>{
+      const t=T[id],x=q.p[id]={pts:0,win:0,extra:0,perfect:0,joker:0};
+      sc.forEach(([g,s])=>{const o=s[id];if(!o)return;x.pts+=o.pts;if(o.win)x.win++;x.extra+=o.pts-o.win;if(g.pk[id]&&g.pk[id].w)t.played++});
+      if(full&&dec.length>=5&&x.win===dec.length){x.perfect=P.perfect;x.pts+=P.perfect;t.perfect++}
+      if(S.jk[r]&&S.jk[r][id]&&t.jokers<P.jokers){x.joker=1;t.jokers++;x.pts*=2}
+      t.pts+=x.pts;t.win+=x.win;t.extra+=x.extra;t.months[q.month]=(t.months[q.month]||0)+x.pts;
+    });
+    q.best=Math.max(0,...ps.map(p=>q.p[p.id].pts));
+    if(full&&q.best>0){q.winners=ps.filter(p=>q.p[p.id].pts===q.best).map(p=>p.id);q.winners.forEach(i=>T[i].weeks++)}
+  });
+  const res=S.season.res||{};
+  ps.forEach(({id})=>{const k=S.season.pk[id]||{};['c','b','t'].forEach(f=>{if(res[f]&&k[f]===res[f])T[id].season+=P.season});T[id].pts+=T[id].season});
+  const rank=(key)=>{const l=Object.values(T).sort((a,b)=>key(b)-key(a)||b.win-a.win||a.name.localeCompare(b.name));let k=0;l.forEach((t,i)=>{if(!i||key(l[i-1])!==key(t)||l[i-1].win!==t.win)k=i+1;t._r=k});return Object.fromEntries(l.map(t=>[t.id,t._r]))};
+  const last=dr[dr.length-1],pr=dr.length>1?rank(t=>t.pts-R[last].p[t.id].pts):null,cr=rank(t=>t.pts);
+  const table=Object.values(T).sort((a,b)=>cr[a.id]-cr[b.id]||a.name.localeCompare(b.name));
+  table.forEach(t=>{t.rank=cr[t.id];t.move=pr?pr[t.id]-t.rank:0});
+  return {table,T,R,dr,last};
+}
+/* ---------- Data: Firebase online, or a pretend copy in memory for #demo ---------- */
+const FBCFG={apiKey:"AIzaSyD3nbIu9S8aijCaQy5aQ02yZPwQ3tM1rwk",authDomain:"darts-81a9c.firebaseapp.com",projectId:"darts-81a9c",storageBucket:"darts-81a9c.firebasestorage.app",messagingSenderId:"987032782458",appId:"1:987032782458:web:d0ca04bb187c3553249dc3"};
+const FBV='https://www.gstatic.com/firebasejs/10.14.1/',ADMIN_EMAIL='admin@dartspot.example.com';
+const mailOf=(id,v)=>id+'-'+v+'@superleague.example.com';
+async function fbDb(){
+  const [A,U,F]=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-auth.js'),import(FBV+'firebase-firestore.js')]);
+  // A named app keeps this sign-in separate from Darts Pot, which is on the same website
+  const app=A.initializeApp(FBCFG,'superleague'),au=U.getAuth(app),fs=F.getFirestore(app),D=p=>F.doc(fs,...p.split('/')),C=p=>F.collection(fs,...p.split('/'));
+  await new Promise(r=>{const u=U.onAuthStateChanged(au,()=>{u();r()})});
+  const un=u=>u&&u.email?{uid:u.uid,email:u.email}:null;
+  return {
+    user:()=>un(au.currentUser),
+    signIn:async(e,p)=>un((await U.signInWithEmailAndPassword(au,e,p)).user),
+    signOut:()=>U.signOut(au),
+    changePin:async(o,n)=>{const u=au.currentUser;await U.reauthenticateWithCredential(u,U.EmailAuthProvider.credential(u.email,o));await U.updatePassword(u,n)},
+    makeUser:async(e,p)=>{const s=A.initializeApp(FBCFG,'sec'+Date.now());try{const a=U.getAuth(s),c=await U.createUserWithEmailAndPassword(a,e,p);await U.signOut(a);return c.user.uid}finally{try{A.deleteApp(s)}catch(x){}}},
+    get:async p=>{const s=await F.getDoc(D(p));return s.exists()?s.data():null},
+    list:async p=>{const q=await F.getDocs(C(p)),o={};q.forEach(d=>o[d.id]=d.data());return o},
+    set:(p,v,merge)=>F.setDoc(D(p),v,merge?{merge:true}:{}),
+    del:p=>F.deleteDoc(D(p)),
+    watch:(p,cb,er)=>F.onSnapshot(D(p),s=>cb(s.exists()?s.data():null),er),
+    watchList:(p,cb,er)=>F.onSnapshot(C(p),q=>{const o={};q.forEach(d=>o[d.id]=d.data());cb(o)},er),
+    tx:f=>F.runTransaction(fs,async t=>{const w=[];const r=await f(async p=>{const s=await t.get(D(p));return s.exists()?s.data():null},(p,v)=>w.push([p,v]));w.forEach(([p,v])=>t.set(D(p),v));return r})
+  };
+}
+/* The pretend database follows the same access rules as the real one, so it can be used for testing */
+function memDb(){
+  const M={},W=[];let U=null;const cl=x=>x==null?null:JSON.parse(JSON.stringify(x));
+  const sup=()=>U&&U.email===ADMIN_EMAIL,adm=()=>sup()||(U&&!!M['sl_admins/'+U.uid]),mem=()=>adm()||(U&&!!M['sl_roster/'+U.uid]),mine=p=>U&&M['sl_roster/'+U.uid]&&M['sl_roster/'+U.uid].pid===p;
+  const den=()=>{const e=new Error('permission-denied');e.code='permission-denied';throw e};
+  function can(op,p){
+    const s=p.split('/');
+    if(p==='sl/public')return op==='get'||adm();
+    if(p==='sl/main')return op==='get'?mem():adm();
+    if(p==='sl/private')return adm();
+    if(s[0]==='sl_roster')return op==='get'?(U&&U.uid===s[1])||adm():adm();
+    if(s[0]==='sl_admins')return op==='get'?(U&&U.uid===s[1])||adm():sup();
+    if(s[0]==='sl_status')return op==='write'?adm()||mine(s[1]):mem();
+    if(s[0]==='sl_games'&&s.length<=2)return op==='get'?mem():op==='write'&&adm();
+    if(s[0]==='sl_games'&&s[2]==='picks'){const g=M['sl_games/'+s[1]],lk=g&&now()>=g.ko;
+      if(op==='list')return mem()&&lk;if(op==='get')return mine(s[3])||(mem()&&lk);return adm()||(mine(s[3])&&!!g&&!lk)}
+    return false;
+  }
+  const kids=c=>{const o={};Object.keys(M).forEach(k=>{if(k.startsWith(c+'/')&&!k.slice(c.length+1).includes('/'))o[k.slice(c.length+1)]=cl(M[k])});return o};
+  const mg=(a,b)=>{Object.keys(b).forEach(k=>{if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')mg(a[k],b[k]);else a[k]=b[k]});return a};
+  const fire=p=>W.forEach(w=>{if(w.l?p.startsWith(w.p+'/')&&!p.slice(w.p.length+1).includes('/'):w.p===p)setTimeout(()=>{if(W.includes(w))w.cb(w.l?kids(w.p):cl(M[p]))},0)});
+  const add=(l,p,cb,er)=>{const w={l,p,cb};setTimeout(()=>{if(!can(l?'list':'get',p)){er&&er({code:'permission-denied'});return}W.push(w);cb(l?kids(p):cl(M[p]))},0);return()=>{const i=W.indexOf(w);if(i>=0)W.splice(i,1);else w.cb=()=>{}}};
+  return {M,as:u=>{U=u},can,user:()=>U,signIn:async()=>U,signOut:async()=>{U=null},changePin:async()=>{},makeUser:async e=>'u:'+e,
+    get:async p=>can('get',p)?cl(M[p]):den(),list:async p=>can('list',p)?kids(p):den(),
+    set:async(p,v,m)=>{if(!can('write',p))den();M[p]=m&&M[p]?mg(M[p],cl(v)):cl(v);fire(p)},
+    del:async p=>{if(!can('write',p))den();delete M[p];fire(p)},
+    watch:(p,cb,er)=>add(false,p,cb,er),watchList:(p,cb,er)=>add(true,p,cb,er),
+    tx:async f=>{const w=[];const r=await f(async p=>can('get',p)?cl(M[p]):den(),(p,v)=>w.push([p,v]));w.forEach(([p])=>{if(!can('write',p))den()});w.forEach(([p,v])=>{M[p]=cl(v);fire(p)});return r}};
+}
+/* ---------- App state ---------- */
+const DEMO=/^#demo/.test(location.hash),SUM=location.hash==='#sum'&&parent!==window;let WALL=/wall/.test(location.hash);
+let db=null,S=null,rev=0,me={in:false,admin:false,super:false,pid:'',name:''},pub={list:[]},priv={uids:{},vers:{},admins:{}};
+let P={},ST={},W={},conn='',ui={tab:'picks',r:0,as:'',tv:'all',tr:0,mo:0,open:{},rr:0,club:'BRA',fr:0},dirty=false;
+const $=i=>document.getElementById(i),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const G=id=>S.games.find(g=>g.id===id),PL=id=>S.players.find(p=>p.id===id),act=()=>S.players.filter(p=>!p.out);
+const lockAt=id=>S.lk[id]!==undefined?S.lk[id]:Infinity,locked=id=>now()>=lockAt(id),started=g=>now()>=ko(g);
+const closes=id=>new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',hour12:true}).format(lockAt(id)).replace(/\u202f/g,' ');
+const pickOf=(g,pid)=>(g.st==='done'?g.pk[pid]:(P[g.id]||{})[pid])||{};
+const who=()=>me.admin&&ui.as&&PL(ui.as)?ui.as:me.pid;
+const toast=FG.toast;
+const fail=e=>{console.warn(e);toast(/permission/.test(e&&e.code||e&&e.message||'')?'That has locked, or you are not allowed to change it':'Could not save. Check your connection and try again')};
+function left(ms){if(ms<=0)return 'now';const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),z=n=>String(n).padStart(2,'0');return d?d+'d '+h+'h '+z(m)+'m':z(h)+':'+z(m)+':'+z(s%60)}
+
+/* ---------- Loading and saving ---------- */
+// Every admin change is applied to the newest online copy, so two people can't overwrite each other
+async function mutate(fn){
+  const r=await db.tx(async(get,set)=>{
+    const d=await get('sl/main'),st=d?JSON.parse(d.json):newState();
+    if(fn(st)===false)return null;
+    const L=locksOf(st);
+    Object.keys(L).forEach(k=>{if(st.lk[k]!==L[k])set('sl_games/'+k,{ko:L[k]})});st.lk=L;
+    const v=(d?d.rev:0)+1;set('sl/main',{rev:v,savedAt:new Date().toISOString(),json:JSON.stringify(st)});return {v,st};
+  });
+  if(r){S=r.st;rev=r.v;resub()}
+  render(true);return !!r;
+}
+const adm=async(fn,ok)=>{try{if(await mutate(fn)&&ok)toast(ok)}catch(e){fail(e);render(true)}};
+async function start(u){
+  me={in:true,super:u.email===ADMIN_EMAIL,admin:u.email===ADMIN_EMAIL,pid:'',name:'Admin',uid:u.uid};
+  if(!me.super){
+    const r=await db.get('sl_roster/'+u.uid);
+    if(!r){await db.signOut();me.in=false;return showLogin('Your login is not set up. Ask the admin.')}
+    me.pid=r.pid;me.name=r.name;if(await db.get('sl_admins/'+u.uid))me.admin=true;
+  }
+  $('login').hidden=true;$('app').hidden=false;
+  const d=await db.get('sl/main');
+  if(d){S=JSON.parse(d.json);rev=d.rev;if(me.admin&&!SUM){const L=locksOf(S);if(Object.keys(L).some(k=>S.lk[k]!==L[k]))await mutate(()=>{})}}else if(me.admin&&!SUM)await mutate(()=>{});else return showLogin('The game is not open yet.');
+  if(me.admin)priv={uids:{},vers:{},admins:{},...(await db.get('sl/private')||{})};
+  sub('main',()=>db.watch('sl/main',x=>{conn='';if(x&&x.rev>rev){S=JSON.parse(x.json);rev=x.rev;resub();render()}},off));
+  sub('status',()=>db.watchList('sl_status',x=>{ST=x;render()},off));
+  resub();render(true);
+}
+const off=e=>{conn='Not connected';console.warn(e);render()};
+function sub(k,f){if(!W[k])W[k]=f()}
+const drop=k=>{if(W[k]){W[k]();delete W[k]}};
+function wanted(){
+  const o=openRounds(S),ids=[];
+  o.forEach(r=>{inRound(S,r).forEach(g=>{if(!g.st)ids.push(g.id)});ids.push('J'+r)});
+  if(ui.r&&!o.includes(ui.r))inRound(S,ui.r).forEach(g=>{if(!g.st)ids.push(g.id)});
+  ids.push('SEASON');return ids;
+}
+// Before a lock you can only load your own picks. After it, everyone's.
+function resub(){
+  if(!S||!me.in)return;const keep=new Set(['main','status']);
+  wanted().forEach(id=>{
+    if(locked(id)){const k='L'+id;keep.add(k);sub(k,()=>db.watchList('sl_games/'+id+'/picks',x=>{P[id]=x;render()},()=>{drop(k);setTimeout(resub,5000)}))}
+    else if(me.pid){const k='D'+id;keep.add(k);sub(k,()=>db.watch('sl_games/'+id+'/picks/'+me.pid,x=>{P[id]=P[id]||{};if(x)P[id][me.pid]=x;render()},()=>{drop(k);setTimeout(resub,5000)}))}
+  });
+  Object.keys(W).forEach(k=>{if(!keep.has(k))drop(k)});
+}
+async function savePick(pid,id,patch){
+  if(!pid)return toast('Choose a player first');
+  const g=G(id);if(g&&g.st)return toast('That game is finished');
+  if(locked(id)&&!me.admin)return toast('Picks are locked');
+  const old=(P[id]||{})[pid];P[id]=P[id]||{};P[id][pid]={...(old||{}),...patch};render(true);
+  try{
+    await db.set('sl_games/'+id+'/picks/'+pid,{...patch,at:Date.now()},true);
+    const s={};Object.keys(patch).forEach(k=>s[k]=patch[k]===''||patch[k]===null?0:1);
+    ST[pid]=ST[pid]||{};ST[pid][id]={...(ST[pid][id]||{}),...s};
+    db.set('sl_status/'+pid,{[id]:s},true).catch(()=>{});
+    render(true);return true;
+  }catch(e){if(old)P[id][pid]=old;else delete P[id][pid];fail(e);render(true)}
+}
+/* ---------- Sign in ---------- */
+function showLogin(msg){
+  const last=ls('sl-last')||'';$('app').hidden=true;$('login').hidden=false;FG.sum('sl',()=>({in:false}));
+  $('login').innerHTML=FG.nav({g:'sl',tabs:[],items:[],go:()=>{},redraw:()=>showLogin()})+`<main class="login"><form id="lf"><h1>Super League</h1><p class="lead">Sign in to make your rugby picks.</p><label for="lgN">Your name</label><select id="lgN">${[...pub.list,{id:'admin',n:'Admin'}].map(p=>`<option value="${esc(p.id)}" ${p.id===last?'selected':''}>${esc(p.n)}</option>`).join('')}</select><label for="lgP">Super League PIN</label><input id="lgP" type="password" inputmode="numeric" autocomplete="current-password"><button class="btn fw" style="margin-top:26px">Sign in</button><p class="neg" id="lgM" role="alert" style="margin-top:16px;min-height:1.5em">${esc(msg||'')}</p></form></main>`;
+}
+async function doLogin(){
+  const id=$('lgN').value,pin=$('lgP').value,m=$('lgM');if(!pin){m.textContent='Enter your PIN';return}
+  m.textContent='Signing in…';const p=pub.list.find(x=>x.id===id);
+  try{const u=await db.signIn(id==='admin'?ADMIN_EMAIL:p.e,pin);ls('sl-last',id);await start(u)}
+  catch(e){m.textContent=/network/.test(e.code||'')?'No connection. Try again.':/too-many/.test(e.code||'')?'Too many tries. Wait a few minutes.':/credential|password|user/.test(e.code||'')?'Wrong name or PIN':'Could not sign in: '+(e.code||e.message)}
+}
+async function savePub(){await db.set('sl/private',priv);await db.set('sl/public',{list:pub.list})}
+async function makeLogin(pid){
+  const p=PL(pid),pin=prompt('Choose a 6-digit PIN for '+p.name+'.\nThey use it with their name to sign in.');if(pin===null)return;
+  if(!/^\d{6}$/.test(pin))return alert('The PIN must be exactly 6 digits');
+  try{
+    const v=(priv.vers[pid]||0)+1,e=mailOf(pid,v),uid=await db.makeUser(e,pin),old=priv.uids[pid];
+    await db.set('sl_roster/'+uid,{pid,name:p.name});if(old)await db.del('sl_roster/'+old);
+    if(me.super&&priv.admins[pid]){await db.set('sl_admins/'+uid,{pid});if(old)await db.del('sl_admins/'+old)}
+    priv.uids[pid]=uid;priv.vers[pid]=v;pub.list=[...pub.list.filter(x=>x.id!==pid),{id:pid,n:p.name,e}].sort((a,b)=>a.n.localeCompare(b.n));
+    await savePub();toast('Login ready for '+p.name);
+  }catch(e){alert('Could not create the login: '+(e.code||e.message))}
+  render(true);
+}
+async function removePlayer(pid){
+  const p=PL(pid);if(!confirm('Remove '+p.name+'?\n\nThey come off the table and can no longer sign in. Their picks are kept, so you can put them back.'))return;
+  try{const u=priv.uids[pid];if(u){await db.del('sl_roster/'+u);if(priv.admins[pid]&&me.super){await db.del('sl_admins/'+u);delete priv.admins[pid]}delete priv.uids[pid]}pub.list=pub.list.filter(x=>x.id!==pid);await savePub();await adm(s=>{s.players.find(x=>x.id===pid).out=1},p.name+' removed')}catch(e){fail(e)}
+}
+/* ---------- Picks ---------- */
+const ic=FG.ic,FL=['w','m','t','f','l'],FN={w:'winner',m:'margin',t:'total points',f:'first tryscorer',l:'last tryscorer'};
+const filled=(g,pid)=>{const k=FL,p=pickOf(g,pid),s=(ST[pid]||{})[g.id]||{};return k.filter(f=>pid===me.pid||locked(g.id)?(p[f]!==undefined&&p[f]!==''&&p[f]!==null):(s[f]||(p[f]!==undefined&&p[f]!==''))).length};
+const need=()=>5;
+const jokerOf=(r,pid)=>{const f=S.jk[r];return f?!!f[pid]:!!((P['J'+r]||{})[pid]||{}).j};
+const jokersUsed=pid=>roundsOf(S).filter(r=>jokerOf(r,pid)).length;
+const scName=k=>k?k.split('|')[1]:'';
+const T12=t=>{const [h,m]=t.split(':').map(Number);return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' am':' pm')},DL=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).replace(',','');
+const whenL=g=>DL(g.d)+', '+(g.tbc?'time not confirmed':T12(g.t));
+const andL=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
+const swi=(on,l,a,dis)=>`<button class="sw" role="switch" aria-checked="${!!on}" aria-label="${l}" ${dis?'disabled style="opacity:.4"':''} ${a}></button>`;
+function squadOpts(g,cur,skip){return [g.h,g.a].map(c=>`<optgroup label="${esc(nm(c))}">${[...(S.sq[c]||[])].map(n=>{const v=c+'|'+n;return skip&&skip.includes(v)?'':`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(n)}</option>`}).join('')}</optgroup>`).join('')+(cur&&!(S.sq[cur.split('|')[0]]||[]).includes(scName(cur))&&cur.includes('|')?`<option selected value="${esc(cur)}">${esc(scName(cur))} (not in squad list)</option>`:'')}
+const pickMain=(g,p)=>p&&p.w?esc(sh(p.w==='h'?g.h:g.a))+(typeof p.m==='number'?' by '+BANDS[p.m]:''):'No winner picked';
+const pickRest=p=>[typeof p.t==='number'?p.t+' points':'',p.f?'first '+esc(scName(p.f)):'',p.l?'last '+esc(scName(p.l)):''].filter(Boolean).join(', ');
+const none=p=>!p||!FL.some(f=>p[f]!==undefined&&p[f]!==''&&p[f]!==null);
+function everyone(g,s){return `<div class="who w2">${act().map(q=>{const k=pickOf(g,q.id),n=none(k),pt=s?(s[q.id]||{pts:0}).pts:null;return `<div><span>${esc(q.name)}${s?` <b class="${pt?'pos':'mu'}">${pt?'+'+pt:0}</b>`:''}</span><span style="text-align:right" class="${n?'mu':''}">${n?'No picks':pickMain(g,k)}${n?'':`<br><small class="mu">${pickRest(k)||'Nothing else picked'}</small>`}</span></div>`}).join('')}</div>`}
+function gameCard(g,pid){
+  const lk=locked(g.id),of=g.st==='off',dn=g.st==='done',p=pickOf(g,pid),can=!dn&&!of&&pid&&(!lk||(me.admin&&pid!==me.pid)||(me.admin&&me.super)),oth=pid&&pid!==me.pid&&!lk&&!dn,st=(ST[pid]||{})[g.id]||{},n=pid?filled(g,pid):0,at=`data-g="${g.id}" data-p="${pid}"`;
+  if(of)return `<article class="card game"><div class="mm"><span>${whenL(g)}${g.n?', '+esc(g.n):''}</span><span class="sp"></span><span class="pill">Postponed</span></div><h3>${esc(nm(g.h))} v ${esc(nm(g.a))}</h3></article>`;
+  const side=(k,c)=>`<button ${can?'':'disabled'} class="team ${p.w===k?'on':''}" style="--c:${col(c)}" data-a="pk" ${at} data-f="w" data-v="${k}" aria-pressed="${p.w===k}"><i></i><span>${esc(nm(c))}</span>${ic('check')}</button>`;
+  const q=can||!none(p)?`<div class="gx"><span class="fl">Winning margin</span><div class="opt4">${BANDS.map((b,i)=>`<button class="pk ${p.m===i?'on':''}" ${can?'':'disabled'} data-a="pk" ${at} data-f="m" data-v="${i}" aria-pressed="${p.m===i}">${b}</button>`).join('')}</div>
+    <div class="fg2 q3"><div><label class="fl" for="t${g.id}">Total points, both teams</label><div class="step"><button ${can?'':'disabled'} data-a="tp" ${at} data-v="-2" aria-label="2 fewer points">${ic('minus')}</button><input ${can?'':'disabled'} id="t${g.id}" type="number" inputmode="numeric" min="0" max="200" placeholder="–" value="${typeof p.t==='number'?p.t:''}" data-c="tot" ${at}><button ${can?'':'disabled'} data-a="tp" ${at} data-v="2" aria-label="2 more points">${ic('plus')}</button></div></div>
+    ${[['f','First tryscorer'],['l','Last tryscorer']].map(([f,l])=>`<div><label class="fl" for="${f+g.id}">${l}</label><select ${can?'':'disabled'} id="${f+g.id}" data-c="sc" data-f="${f}" ${at}><option value="">${can?'Choose a player':'Not picked'}</option>${squadOpts(g,p[f])}</select></div>`).join('')}</div></div>`:'';
+  const had=oth?FL.filter(k=>st[k]):[];
+  return `<article class="card game" id="g-${g.id}"><div class="mm"><span>${whenL(g)}${g.n?', '+esc(g.n):''}</span><span class="sp"></span>${lk?`<span class="ok" style="color:var(--ink2)">${ic('lock')}Closed</span>`:pid?`<span class="${n===5?'ok':''}">${n===5?ic('check'):''}${n} of 5</span>`:''}</div>
+    ${had.length?`<div class="note sm"><span>Already picked: ${andL(had.map(k=>FN[k]))}. Picks stay hidden until the round closes. Choosing here replaces just that one.</span></div>`:''}
+    <div class="duo" role="group" aria-label="Winner">${side('h',g.h)}${side('a',g.a)}</div>${q}
+    ${lk?`<details data-o="${g.id}" ${ui.open[g.id]?'open':''}><summary>Everyone’s picks ${ic('chev')}</summary>${everyone(g)}</details>`:''}</article>`;
+}
+function roundNav(r,key,list){const rs=list||roundsOf(S),i=rs.indexOf(r);return `<div class="bar"><button class="rb l" data-a="rnav" data-k="${key}" data-v="${rs[i-1]||''}" ${i<=0?'disabled':''} aria-label="Previous round">${ic('right')}</button><select data-c="rsel" data-k="${key}" id="rs_${key}" aria-label="Round">${rs.map(x=>`<option value="${x}" ${x===r?'selected':''}>${rname(x)}, ${fD(inRound(S,x)[0].d)}</option>`).join('')}</select><button class="rb" data-a="rnav" data-k="${key}" data-v="${rs[i+1]||''}" ${i<0||i>=rs.length-1?'disabled':''} aria-label="Next round">${ic('right')}</button></div>`}
+function asBox(){return me.admin?`<div class="bar"><label for="asSel" class="mu">Picking for</label><select id="asSel" data-c="as"><option value="">${me.pid?esc(me.name)+' (me)':'Choose a player'}</option>${act().filter(p=>p.id!==me.pid).map(p=>`<option value="${p.id}" ${p.id===ui.as?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`:''}
+function jokerBox(r,pid){
+  if(!pid)return '';const on=jokerOf(r,pid),lk=locked('J'+r),lf=Math.max(0,S.pts.jokers-jokersUsed(pid));if(lk&&!on)return '';
+  return `<div class="card jk"><div class="x"><h3>Joker</h3><div class="sm mu">${lk?'Played. Double points this round.':'Doubles '+(pid===me.pid?'your':'their')+' points for the whole round. '+lf+' left this season.'}</div></div>${lk?'':swi(on,'Play the joker this round',`data-a="joker" data-r="${r}" data-p="${pid}"`,!on&&!lf)}</div>`;
+}
+const prog=(a,b)=>`<div class="pw"><div class="sm"><b>${a} of ${b}</b> <span class="mu">picks made</span></div><div class="prog" role="progressbar" aria-valuenow="${a}" aria-valuemax="${b}" aria-label="Picks made"><i style="width:${b?Math.min(100,a/b*100):0}%"></i></div></div>`;
+function vPicks(){
+  const pid=who(),r=ui.r||currentRound(S),gs=inRound(S,r),un=gs.filter(g=>!g.st&&!locked(g.id)),tot=un.length*5,dn=pid?un.reduce((a,g)=>a+filled(g,pid),0):0,live=gs.filter(g=>g.st!=='done');
+  const se=pid&&!locked('SEASON')&&['c','b','t'].some(k=>!((ST[pid]||{}).SEASON||{})[k]);
+  const lead=un.length?`Pick all five for every game. All picks close <b style="color:var(--ink)">${closes('J'+r)}</b>, when the first game kicks off.`:live.some(g=>!g.st)?'This round has started, so all picks are closed.':'Every game in this round is finished.';
+  return FG.H(rname(r),lead,pid&&tot?prog(dn,tot):'')+asBox()+roundNav(r,'r')
+   +(me.admin&&!pid?`<div class="note"><span>${act().length?'Choose a player above to enter their picks.':'Add your players on the Manage page to get started.'}</span>${act().length?'':'<button class="btn s" data-a="tab" data-v="admin">Open Manage</button>'}</div>`:'')
+   +(se?`<div class="note"><span>Season picks close when round 1 kicks off.</span><button class="btn s" data-a="tab" data-v="season">Make season picks</button></div>`:'')
+   +(pid&&tot?(dn>=tot?`<p class="ok" style="margin:0 0 22px">${ic('check')}All done. You can change them until the round closes.</p>`:`<p class="mu" style="margin:0 0 22px">${tot-dn} still to make. Anything not picked by then scores 0.</p>`):'')
+   +`<div class="st">${jokerBox(r,pid)}${live.map(g=>gameCard(g,pid)).join('')}</div>`
+   +(gs.length>live.length?`${live.length?'<h2 style="margin:40px 0 16px">Finished this round</h2>':''}<div class="card ls">${gs.filter(g=>g.st==='done').map(g=>resRow(g,pid)).join('')}</div>`:'');
+}
+/* ---------- Results ---------- */
+function resRow(g,pid){
+  const s=scoreGame(S,g),o=s[pid]||{pts:0},p=(g.pk||{})[pid]||{},mine=pid===me.pid?'You':PL(pid)?esc(PL(pid).name):'',got=[o.win?'winner':'',o.margin?'margin':'',o.total?'total points':'',o.first?'first tryscorer':'',o.last?'last tryscorer':''].filter(Boolean);
+  return `<details class="rwd" id="g-${g.id}" data-o="${g.id}" ${ui.open[g.id]?'open':''}><summary><span class="x"><b>${esc(nm(g.h))} ${+g.hs}–${+g.as} ${esc(nm(g.a))}</b><small>${pid?(got.length?`${mine} had the ${andL(got)}`:none(p)?`${mine} made no picks`:`${mine} picked ${pickMain(g,p)}`):whenL(g)}</small></span>${pid?`<span class="val ${o.pts?'pos':'mu'}">${o.pts?'+'+o.pts:0}</span>`:''}${ic('chev')}</summary>
+  <div class="in2"><div class="mm" style="margin-bottom:10px"><span>${whenL(g)}</span><span>First try: ${esc(scName(g.first)||'none')}</span><span>Last try: ${esc(scName(g.last)||'none')}</span><span>${+g.hs+ +g.as} points in total</span></div>${everyone(g,s)}</div></details>`;
+}
+function vResults(){
+  const rs=roundsOf(S).filter(r=>inRound(S,r).some(g=>g.st==='done'));if(!rs.length)return FG.H('Results')+'<div class="card empty"><h2>No results yet</h2><p class="mu">They appear here once games are settled.</p></div>';
+  const r=rs.includes(ui.rr)?ui.rr:rs[rs.length-1],gs=inRound(S,r).filter(g=>g.st==='done'),pid=who(),C=compute(S),q=C.R[r],x=q&&q.p[pid];
+  return FG.H('Results',x?`${pid===me.pid?'You':esc(PL(pid).name)} scored <b style="color:var(--ink)">${x.pts}</b> in ${rname(r).replace(/^R/,'r')}${x.joker?', doubled by the joker':''}.${q.winners.length?' Best of the week: '+andL(q.winners.map(i=>esc(PL(i).name)))+' with '+q.best+'.':''}`:rname(r)+'.')+asBox()+roundNav(r,'rr',rs)+`<div class="card ls">${gs.map(g=>resRow(g,pid)).join('')}</div>`+inRound(S,r).filter(g=>g.st==='off').map(g=>`<div style="margin-top:20px">${gameCard(g,pid)}</div>`).join('');
+}
+/* ---------- Table and season ---------- */
+const mvT=t=>t.move>0?`<span class="pos">Up ${t.move}</span>`:t.move<0?`<span class="neg">Down ${-t.move}</span>`:'';
+const plu=(n,w)=>n+' '+w+(n===1?'':'s');
+function vTable(){
+  const C=compute(S),v=ui.tv,sg=FG.seg([['all','Season'],['week','By week'],['month','By month']],v,k=>`data-a="tv" data-v="${k}"`),row=(k,id,sub,val)=>`<div class="rw ${id===me.pid?'me':''}"><span class="rk">${k}</span><span class="x"><b>${esc(PL(id).name)}</b><small>${sub}</small></span><span class="val">${val}</span></div>`;
+  if(!C.table.length)return FG.H('Table')+'<div class="card empty"><h2>No players yet</h2></div>';
+  const small=l=>{let k=0;l.sort((a,b)=>b[1]-a[1]);return `<div class="card ls">${l.map((x,i)=>{if(!i||l[i-1][1]!==x[1])k=i+1;return row(k,x[0],x[2]||'',x[1])}).join('')}</div>`};
+  let h='',lead=C.last?'After '+rname(C.last).replace(/^R/,'r')+'.':'It all starts when round 1 kicks off.';
+  if(v==='all')h=`<div class="card ls">${C.table.map(t=>row(t.rank,t.id,[C.last?`${t.win} of ${t.played} winners right`:'',C.last?plu(C.R[C.last].p[t.id].pts,'point')+' last round':'',mvT(t)].filter(Boolean).join(' <i class="dt"></i> '),t.pts)).join('')}</div>
+    ${C.last?`<details class="rwd card" style="margin-top:20px;padding:4px 26px" data-o="full" ${ui.open.full?'open':''}><summary><span class="x"><b>Where the points came from</b></span>${ic('chev')}</summary><div class="in2 scr"><table class="tb"><thead><tr><th>Player</th><th class="r">Winners</th><th class="r">Extra points</th><th class="r">Perfect weeks</th><th class="r">Jokers used</th><th class="r">Weeks won</th><th class="r">Season picks</th><th class="r">Points</th></tr></thead><tbody>${C.table.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td class="r">${t.win}/${t.played}</td><td class="r">${t.extra}</td><td class="r">${t.perfect}</td><td class="r">${t.jokers}</td><td class="r">${t.weeks}</td><td class="r">${t.season}</td><td class="r"><b>${t.pts}</b></td></tr>`).join('')}</tbody></table></div></details>`:''}`;
+  else if(!C.dr.length)h='<div class="card empty"><p class="mu">This fills in once the first game is settled.</p></div>';
+  else if(v==='week'){const r=C.R[ui.tr]?ui.tr:C.last,q=C.R[r];lead=q.winners.length?`${andL(q.winners.map(i=>esc(PL(i).name)))} won the week with ${q.best} points.`:'This round isn’t finished yet.';h=`<div class="bar"><select data-c="tr" id="trS" aria-label="Round">${C.dr.map(x=>`<option value="${x}" ${x===r?'selected':''}>${rname(x)}</option>`).join('')}</select></div>${small(Object.keys(q.p).map(i=>[i,q.p[i].pts,[q.p[i].joker?'Joker played':'',q.p[i].perfect?'Perfect week':''].filter(Boolean).join(', ')]))}`}
+  else{const ms=[...new Set(C.dr.map(r=>C.R[r].month))],m=ms.includes(ui.mo)?ui.mo:ms[ms.length-1];lead='Points from rounds starting in '+MF[m-1]+'.';h=`<div class="bar"><select data-c="mo" id="moS" aria-label="Month">${ms.map(x=>`<option value="${x}" ${x===m?'selected':''}>${MF[x-1]}</option>`).join('')}</select></div>${small(C.table.map(t=>[t.id,t.months[m]||0]))}`}
+  return FG.H('Table',lead,sg)+h;
+}
+const SEF=[['c','Champions','Who wins the Grand Final'],['b','Bottom of the table','Who finishes last'],['t','Top tryscorer','Most tries in the league']];
+const seVal=(f,v)=>!v?'–':f==='t'?scName(v)+' ('+sh(v.split('|')[0])+')':nm(v);
+const clubOpts=v=>Object.keys(CL).map(c=>`<option value="${c}" ${c===v?'selected':''}>${esc(nm(c))}</option>`).join('');
+const allOpts=v=>Object.keys(CL).map(c=>`<optgroup label="${esc(nm(c))}">${(S.sq[c]||[]).map(n=>`<option value="${esc(c+'|'+n)}" ${c+'|'+n===v?'selected':''}>${esc(n)}</option>`).join('')}</optgroup>`).join('');
+function vSeason(){
+  const pid=who(),lk=locked('SEASON'),src=Object.keys(S.season.pk).length?S.season.pk:(P.SEASON||{}),p=((P.SEASON||{})[pid])||src[pid]||{},res=S.season.res||{};
+  return FG.H('Season picks',`${S.pts.season} points for each one you get right, added at the end of the season. ${lk?'These are now locked.':'You can change them until '+closes('SEASON')+'.'}`)+(lk?'':asBox())
+  +(!lk&&pid?`<div class="card ls">${SEF.map(([f,l,s])=>`<div class="rw sea"><label class="x" for="se${f}"><b>${l}</b><small>${s}</small></label><select id="se${f}" data-c="sea" data-f="${f}" data-p="${pid}"><option value="">${pid!==me.pid&&((ST[pid]||{}).SEASON||{})[f]&&!p[f]?'Picked (hidden)':f==='t'?'Choose a player':'Choose a club'}</option>${f==='t'?allOpts(p[f]):clubOpts(p[f])}</select></div>`).join('')}</div>`:'')
+  +(lk?`${pid&&!none2(p)?`<div class="card ls" style="margin-bottom:20px">${SEF.map(([f,l])=>`<div class="rw"><span class="x mu">${l}</span><b class="${res[f]?(res[f]===p[f]?'pos':'neg'):''}">${esc(seVal(f,p[f]))}</b></div>`).join('')}</div>`:''}<h2 style="margin:36px 0 16px">Everyone’s season picks</h2><div class="card scr"><table class="tb"><thead><tr><th>Player</th><th>Champions</th><th>Bottom</th><th>Top tryscorer</th></tr></thead><tbody>${act().map(q=>{const k=src[q.id]||{};return `<tr><td><b>${esc(q.name)}</b></td>${['c','b','t'].map(f=>`<td class="${res[f]?(res[f]===k[f]?'pos':'mu'):''}">${esc(seVal(f,k[f]))}${res[f]&&res[f]===k[f]?' +'+S.pts.season:''}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>`:'');
+}
+const none2=p=>!['c','b','t'].some(f=>p[f]);
+function vGuide(){
+  const p=S.pts,rw=(a,b,s)=>`<div class="rw"><span class="x">${a}${s?`<small>${s}</small>`:''}</span><b class="val">${b}</b></div>`;
+  return FG.H('How to play','For every game each week, pick the winner, winning margin, total points, first tryscorer and last tryscorer.')
+  +`<div class="g2" style="align-items:start"><div class="card ls"><h2 style="padding:20px 0 6px">Points for each game</h2>${rw('Correct winner',p.win)}${rw('Winning margin',p.margin,'Your winner must be right too')}${rw('Closest total points',p.close,'If it’s a tie, everyone level scores')}${rw('Exact total points',p.exact)}${rw('First tryscorer',p.first)}${rw('Last tryscorer',p.last)}${rw('Your tryscorer pick scores at another time',p.any)}</div>
+  <div class="card ls"><h2 style="padding:20px 0 6px">Extras</h2>${rw('Perfect week',p.perfect,'Every winner right, in rounds with 5 or more games')}${rw('Joker','×2',`Doubles your whole week. ${p.jokers} a season, played before the round’s first kick-off`)}${rw('Season picks',p.season+' each','Champions, bottom club and top tryscorer')}</div></div>
+  <div class="card st" style="margin-top:20px"><h2>Good to know</h2><p>Make all your picks for the round before its first game kicks off. Then every game closes at once, including your joker.</p><p>Nobody can see anyone else’s picks until then, not even the admin.</p><p>A tryscorer who doesn’t play scores 0. A drawn game scores nobody winner points, and it doesn’t stop a perfect week.</p><p>A postponed game is left out until it’s played, and your original pick stands.</p><p>Players level on points are split by most correct winners.</p></div>`;
+}
+/* ---------- Manage ---------- */
+function todo(){
+  const o=[],r=currentRound(S);
+  if(!act().length)o.push('Add your players.');
+  const nl=act().filter(p=>!priv.uids[p.id]);if(nl.length&&!DEMO)o.push('No login yet: '+andL(nl.map(p=>p.name))+'.');
+  S.games.filter(g=>!g.st&&now()>ko(g)+100*6e4).forEach(g=>o.push('Enter the result of '+nm(g.h)+' v '+nm(g.a)+'.'));
+  const tb=S.games.filter(g=>g.tbc&&!g.st&&ko(g)<now()+21*864e5);if(tb.length)o.push('Set the kick-off time for '+andL(tb.map(g=>sh(g.h)+' v '+sh(g.a)))+'. The earliest game closes the whole round, so check these first.');
+  const un=inRound(S,r).filter(g=>!g.st&&!locked(g.id));if(un.length){const ms=act().filter(p=>un.reduce((a,g)=>a+filled(g,p.id),0)<un.length*5);if(ms.length&&lockAt('J'+r)<now()+3*864e5)o.push('Still picking for '+rname(r).replace(/^R/,'r')+': '+andL(ms.map(p=>p.name))+'.')}
+  return o;
+}
+const tool=(k,t,s,b)=>`<details class="rwd" data-o="${k}" ${ui.open[k]?'open':''}><summary><span class="x"><b>${t}</b><small>${s}</small></span>${ic('chev')}</summary><div class="in2">${b}</div></details>`;
+function vAdmin(){
+  const t=todo(),cr=currentRound(S),fr=ui.fr||cr,set=S.games.filter(g=>!g.st&&started(g)&&locked(g.id)).sort((a,b)=>ko(a)-ko(b)),dn=S.games.filter(g=>g.st==='done'&&g.sa).sort((a,b)=>b.sa-a.sa).slice(0,8);
+  return FG.H('Manage','Everything that needs an admin, in one place.')+`<div class="g2" style="align-items:start"><div class="st">
+  <div class="card"><h2>To do</h2>${t.length?`<ul class="todo">${t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p class="ok" style="margin-top:10px">${ic('check')}Nothing needs attention.</p>`}</div>
+  <div class="card ls"><h2 style="padding:20px 0 6px">Results</h2>${set.length?set.map(g=>`<div class="rw"><span class="x"><b>${esc(sh(g.h))} v ${esc(sh(g.a))}</b><small>${whenL(g)}</small></span><button class="btn s" data-a="settle" data-g="${g.id}">Enter result</button></div>`).join(''):'<p class="mu" style="padding:8px 0 16px">Games appear here once they kick off.</p>'}
+  ${dn.length?tool('done','Recently settled','Reopen one to correct it',dn.map(g=>`<div class="rw"><span class="x"><b>${esc(sh(g.h))} ${+g.hs}–${+g.as} ${esc(sh(g.a))}</b></span><button class="btn q s" data-a="unsettle" data-g="${g.id}">Reopen</button></div>`).join('')):''}</div>
+  <div class="card"><h2 style="margin-bottom:14px">Fixtures</h2>${roundNav(fr,'fr')}${inRound(S,fr).map(g=>`<div class="rw"><span class="x"><b>${esc(sh(g.h))} v ${esc(sh(g.a))}</b><small>${whenL(g)}${g.n?', '+esc(g.n):''}</small></span>${g.st==='done'?'<span class="pill a">Settled</span>':`${g.st==='off'?'<span class="pill">Postponed</span>':''}<button class="btn q s" data-a="editg" data-g="${g.id}" aria-label="Change ${esc(sh(g.h))} v ${esc(sh(g.a))}">Change</button>`}</div>`).join('')}
+  <button class="btn fw" style="margin-top:18px" data-a="editg" data-r="${fr}">Add a game</button><p class="sm mu" style="margin-top:12px">To change a settled game, reopen it first under Recently settled.</p></div>
+  </div><div class="st">
+  <div class="card ls"><h2 style="padding:20px 0 10px">Players</h2><div style="display:flex;gap:10px;margin-bottom:8px"><input id="npN" placeholder="New player’s name" maxlength="24" aria-label="New player’s name" style="min-width:0"><button class="btn" data-a="addp">Add</button></div>${act().map(p=>`<div class="rw ppl"><span class="x"><b>${esc(p.name)}</b><small>${DEMO?'':priv.uids[p.id]?'Can sign in':'No login yet'}</small></span>${DEMO?'':`${me.super&&priv.uids[p.id]?`<label class="ck sm"><input type="checkbox" data-c="adm" data-p="${p.id}" ${priv.admins[p.id]?'checked':''}>Admin</label>`:''}<button class="btn s ${priv.uids[p.id]?'q':''}" data-a="mklog" data-p="${p.id}">${priv.uids[p.id]?'Reset PIN':'Create login'}</button>`}<button class="nb" data-a="rmp" data-p="${p.id}" aria-label="Remove ${esc(p.name)}">${ic('x')}</button></div>`).join('')}${S.players.some(p=>p.out)?tool('outp','Removed players','Put someone back',S.players.filter(p=>p.out).map(p=>`<div class="rw"><b class="x">${esc(p.name)}</b><button class="btn q s" data-a="back" data-p="${p.id}">Put back</button></div>`).join('')):''}</div>
+  <div class="card ls"><h2 style="padding:20px 0 6px">Season</h2>
+  ${tool('sq','Squads','The names in the tryscorer lists',`${ui.club==='WIG'?'<div class="note sm"><span>Wigan have not announced their 2027 squad, so check this one.</span></div>':''}<select data-c="club" id="sqC" aria-label="Club">${clubOpts(ui.club)}</select><label class="fl" for="sqT">One name per line</label><textarea id="sqT">${esc((S.sq[ui.club]||[]).join('\n'))}</textarea><button class="btn fw" style="margin-top:12px" data-a="sq">Save squad</button>`)}
+  ${tool('pts','Points values','What each correct pick is worth',`${Object.keys(PTSN).map(k=>`<div class="rw"><label class="x" for="pt_${k}">${PTSN[k]}</label><input type="number" min="0" max="50" id="pt_${k}" value="${S.pts[k]}" style="width:96px"></div>`).join('')}<p class="sm mu" style="margin:12px 0">Changing these recalculates every round already played.</p><button class="btn fw" data-a="pts">Save points</button>`)}
+  ${tool('sres','Season pick answers','Champions, bottom club, top tryscorer',SEF.map(([f,l])=>`<label class="fl" for="sr${f}">${l}</label><select id="sr${f}" data-c="sres" data-f="${f}"><option value="">Not decided</option>${f==='t'?allOpts((S.season.res||{})[f]):clubOpts((S.season.res||{})[f])}</select>`).join(''))}
+  ${tool('bk','Backups','Download or restore','<button class="btn q fw" data-a="bk">Download a backup</button><label class="fl" for="rsF">Restore from a backup file</label><input type="file" id="rsF" accept=".json" data-c="restore">')}</div>
+  </div></div>`;
+}
+
+/* ---------- Settling ---------- */
+let D=null,MD=null;// D = result being entered, MD = what the pop-up shows
+function openM(kind,x){MD={kind,...x};drawM();const m=$('modal');if(!m.open)m.showModal()}
+function closeM(){MD=null;D=null;const m=$('modal');if(m.open)m.close();m.innerHTML='';render(true)}
+async function openSettle(id){
+  const g=G(id);if(!locked(id)||!started(g))return toast('You can enter the result once it has kicked off');
+  try{P[id]=await db.list('sl_games/'+id+'/picks')}catch(e){return fail(e)}
+  D={id,hs:'',as:'',first:'',last:'',sc:[],none:false};openM('settle',{});
+}
+function readD(){const v=i=>$(i)?$(i).value:'';D.hs=v('sH');D.as=v('sA');if($('sF')){D.first=v('sF');D.last=v('sL')}}
+function checkD(g){
+  const h=D.hs===''?NaN:+D.hs,a=D.as===''?NaN:+D.as;if(!(Number.isInteger(h)&&Number.isInteger(a)&&h>=0&&a>=0&&h<200&&a<200))return 'Enter both scores.';
+  if(!D.none){if(!D.first||!D.last)return 'Choose the first and last tryscorers, or tick “No tries in this game”.';
+    for(const k of [D.first,D.last,...D.sc]){const c=k.split('|')[0];if((c===g.h?h:c===g.a?a:99)<4)return sh(c)+' did not score enough points for a try. Check the score or the tryscorer.'}}
+  return '';
+}
+const result=()=>({hs:+D.hs,as:+D.as,first:D.none?'':D.first,last:D.none?'':D.last,sc:D.none?[]:[...new Set([D.first,D.last,...D.sc].filter(Boolean))]});
+const box=(t,b)=>`<div class="dh"><h2 id="mdT">${t}</h2><button class="close" data-a="mx" aria-label="Close">${ic('x')}</button></div><div class="db">${b}</div>`;
+function drawM(){
+  if(!MD)return;const m=$('modal'),back=FG.keep(m),y=m.scrollTop;m.innerHTML=mBody();m.scrollTop=y;back();
+}
+function mBody(){
+  if(MD.kind==='pick'){const p=PL(MD.pid),r=currentRound(S),gs=inRound(S,r).filter(g=>!g.st&&!locked(g.id));
+    return box(esc(p.name),`<p class="mu" style="margin-bottom:16px">${rname(r)}</p>${gs.length?`<div class="st flat">${jokerBox(r,p.id)}${gs.map(g=>gameCard(g,p.id)).join('')}</div>`:'<p>Nothing left to pick in this round.</p>'}`)}
+  if(MD.kind==='list'){const l=S.games.filter(g=>!g.st&&started(g)&&locked(g.id)).sort((a,b)=>ko(a)-ko(b)),d=S.games.filter(g=>g.st==='done'&&g.sa).sort((a,b)=>b.sa-a.sa)[0];
+    return box('Enter a result',`${l.length?l.map(g=>`<div class="rw"><span class="x"><b>${esc(nm(g.h))} v ${esc(nm(g.a))}</b><small>${whenL(g)}</small></span><button class="btn s" data-a="settle" data-g="${g.id}">Enter result</button></div>`).join(''):'<p class="mu">No games are waiting for a result.</p>'}${d?`<div class="rw"><span class="x"><b>${esc(sh(d.h))} ${+d.hs}–${+d.as} ${esc(sh(d.a))}</b><small>Last one settled</small></span><button class="btn q s" data-a="unsettle" data-g="${d.id}">Reopen</button></div>`:''}`)}
+  if(MD.kind==='edit'){const E=MD.E,g=E.id?G(E.id):null,f=(i,l,h)=>`<div><label class="fl" for="${i}">${l}</label>${h}</div>`;
+    return box(g?'Change a game':'Add a game',`<div class="fg2">${f('eH','Home',`<select id="eH" data-c="ed" data-f="h">${clubOpts(E.h)}</select>`)}${f('eA','Away',`<select id="eA" data-c="ed" data-f="a">${clubOpts(E.a)}</select>`)}${f('eD','Date',`<input type="date" id="eD" data-c="ed" data-f="d" value="${esc(E.d)}">`)}${f('eT','Kick-off (UK time)',`<input type="time" id="eT" data-c="ed" data-f="t" value="${esc(E.t)}">`)}${f('eR','Round',`<select id="eR" data-c="ed" data-f="r">${[...Array(32)].map((_,i)=>`<option value="${i+1}" ${+E.r===i+1?'selected':''}>${rname(i+1)}</option>`).join('')}</select>`)}${f('eN','Note (optional)',`<input id="eN" maxlength="60" data-c="ed" data-f="n" value="${esc(E.n)}" placeholder="Such as a different ground">`)}</div>
+    <label class="ck" style="margin-top:16px"><input type="checkbox" id="eC" data-c="edc" ${E.tbc?'':'checked'}>Kick-off time confirmed</label>
+    <p class="sm mu" style="margin:12px 0 18px">Changing the teams, or swapping home and away, clears any picks already made for this game.</p>
+    <button class="btn fw" data-a="saveg">${g?'Save changes':'Add game'}</button>${g?`<div style="display:flex;gap:10px;margin-top:10px"><button class="btn q" style="flex:1" data-a="off" data-g="${g.id}">${g.st==='off'?'Put back on':'Postpone'}</button><button class="btn q d" style="flex:1" data-a="delg" data-g="${g.id}">Remove game</button></div>`:''}`)}
+  const g=G(D.id),er=checkD(g);let pv='';
+  if(!er){const s=scoreGame(S,{...g,...result()},P[g.id]||{});pv=`<h3 style="margin:24px 0 8px">Points from this game</h3><div class="who">${act().map(p=>[p.name,(s[p.id]||{pts:0}).pts]).sort((a,b)=>b[1]-a[1]).map(x=>`<div><span>${esc(x[0])}</span><b class="${x[1]?'pos':'mu'}">${x[1]}</b></div>`).join('')}</div>`}
+  const pt=(v,c)=>`<option value="${c}|Penalty try or not listed" ${v===c+'|Penalty try or not listed'?'selected':''}>${esc(sh(c))}: penalty try or not listed</option>`;
+  return box('Enter result',`<div class="g2 sco"><div><label class="fl" for="sH">${esc(nm(g.h))}</label><input id="sH" type="number" inputmode="numeric" min="0" value="${esc(D.hs)}" data-c="sd"></div><div><label class="fl" for="sA">${esc(nm(g.a))}</label><input id="sA" type="number" inputmode="numeric" min="0" value="${esc(D.as)}" data-c="sd"></div></div>
+  <label class="ck" style="margin-top:14px"><input type="checkbox" data-c="snone" ${D.none?'checked':''}>No tries in this game</label>
+  ${D.none?'':`<div class="fg2">${[['sF','First tryscorer',D.first],['sL','Last tryscorer',D.last]].map(([i,l,v])=>`<div><label class="fl" for="${i}">${l}</label><select id="${i}" data-c="sd"><option value="">Choose a player</option>${squadOpts(g,v)}${pt(v,g.h)}${pt(v,g.a)}</select></div>`).join('')}</div><label class="fl" for="sO">Everyone else who scored a try</label><select id="sO" data-c="sadd"><option value="">Add a tryscorer</option>${squadOpts(g,'',[D.first,D.last,...D.sc])}</select>${D.sc.length?`<div class="chs">${D.sc.map(k=>`<button class="pill" data-a="sdel" data-v="${esc(k)}" aria-label="Remove ${esc(scName(k))}">${esc(scName(k))} ${ic('x')}</button>`).join('')}</div>`:''}`}
+  ${pv}<p class="mu" role="status" style="margin:18px 0 14px">${er}</p><button class="btn fw" data-a="dosettle" ${er?'disabled':''}>Settle game</button>`);
+}
+async function doSettle(){
+  readD();const g=G(D.id),er=checkD(g);if(er)return drawM();const r=result(),id=g.id;
+  try{
+    const pk=await db.list('sl_games/'+id+'/picks'),jk=await db.list('sl_games/J'+g.r+'/picks').catch(()=>null),se=locked('SEASON')?await db.list('sl_games/SEASON/picks').catch(()=>null):null;
+    const cl=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>{const {at,...x}=v;return [k,x]}));
+    await mutate(s=>{const x=s.games.find(q=>q.id===id);if(x.st==='done')return false;Object.assign(x,r,{st:'done',sa:Date.now(),pk:cl(pk)});
+      if(jk)s.jk[g.r]=Object.fromEntries(Object.keys(jk).filter(k=>jk[k].j).map(k=>[k,1]));if(se)s.season.pk=cl(se)});
+    toast('Settled: '+sh(g.h)+' '+r.hs+'–'+r.as+' '+sh(g.a));closeM();
+  }catch(e){fail(e)}
+}
+/* ---------- Wallboard ---------- */
+function vWall(){
+  const C=compute(S),r=currentRound(S),gs=inRound(S,r),nx=gs.filter(g=>!g.st&&!locked(g.id))[0],hero=gs.find(g=>!g.st)||gs[gs.length-1],lk=locked(hero.id),un=gs.filter(g=>!g.st&&!locked(g.id));
+  const tot=un.reduce((a,g)=>a+need(g),0),sc=hero.st==='done'?scoreGame(S,hero):null;
+  const tiles=act().map(p=>{let a,b;if(lk){const k=pickOf(hero,p.id);a=`<b>${pickMain(hero,k).replace('No winner picked','No pick')}${sc?' +'+(sc[p.id]||{pts:0}).pts:''}</b>`;b=`<small>${typeof k.t==='number'?k.t+' points in total':'&nbsp;'}</small><small>${k.f?'First '+esc(scName(k.f)):'&nbsp;'}</small><small>${k.l?'Last '+esc(scName(k.l)):'&nbsp;'}</small>`}
+    else{const n=un.reduce((q,g)=>q+filled(g,p.id),0);a=n>=tot?`<b class="ok">${ic('check')}All in</b>`:`<b class="${n?'':'mu'}">${n?n+' of '+tot:'To pick'}</b>`;b=''}
+    const c=`<span>${esc(p.name)}</span>${a}${b}`;return me.admin&&un.length?`<button class="tile" data-a="wpick" data-p="${p.id}">${c}</button>`:`<div class="tile">${c}</div>`}).join('');
+  const rec=S.games.filter(g=>g.st==='done').sort((a,b)=>ko(b)-ko(a)).slice(0,8);
+  return `<div class="wall"><div class="wt"><b>Super League</b><span class="mu">${rname(r)}</span><span class="sp"></span><span class="mu">${DL(new Date(now()).toISOString().slice(0,10))}</span><b id="wC" class="num"></b><button class="btn q s" data-a="full">Full screen</button><button class="btn q s" data-a="unwall">Close</button></div>
+  <div class="wg"><section class="wp" id="hero"><div class="wh"><span class="mu">${hero.st?'Last game':'Next game'}, ${whenL(hero)}${hero.n?', '+esc(hero.n):''}</span><span class="sp"></span>${nx?`<span class="mu">${rname(r)} picks close in <b class="num pos" data-cd="${lockAt(nx.id)}"></b></span>`:''}${me.admin?'<button class="btn s" data-a="wsettle">Enter a result</button>':''}</div>
+  <div class="wv"><span style="--c:${col(hero.h)}">${esc(nm(hero.h))}</span><em>${hero.st==='done'?`<b>${+hero.hs}–${+hero.as}</b>`:'v'}</em><span style="--c:${col(hero.a)}">${esc(nm(hero.a))}</span></div>
+  <div class="wgr">${tiles||'<div class="tile mu">No players yet</div>'}</div>
+  <div class="strip" style="--k:${gs.length}">${gs.map(g=>{const l=locked(g.id)&&!g.st,c=k=>act().filter(p=>pickOf(g,p.id).w===k).length;return `<div class="${g.id===hero.id?'on':''}"><b>${esc(sh(g.h))}</b><b>${esc(sh(g.a))}</b><small>${g.st==='done'?`<span class="pos">${+g.hs}–${+g.as}</span>`:g.st==='off'?'Postponed':l?(started(g)?'':fD(g.d).slice(0,3)+' '+(g.tbc?'TBC':T12(g.t))+', ')+`picks ${c('h')}–${c('a')}`:fD(g.d).slice(0,3)+' '+(g.tbc?'TBC':T12(g.t))}</small></div>`}).join('')}</div></section>
+  <section class="wp"><h2>Table</h2><div class="wl" id="plist">${C.table.map(t=>`<div class="pr"><span class="rk">${t.rank}</span><b>${esc(t.name)}</b><small class="mu">${[mvT(t),C.last?C.R[C.last].p[t.id].pts+' last round':'',`${t.win} of ${t.played} right`].filter(Boolean).join(', ')}</small><span class="v">${t.pts}</span></div>`).join('')}</div></section></div>
+  <div class="tick"><div>${rec.length?rec.map(g=>{const s=scoreGame(S,g),b=Math.max(0,...act().map(p=>(s[p.id]||{pts:0}).pts));return `<span><b>${esc(sh(g.h))} ${+g.hs}–${+g.as} ${esc(sh(g.a))}</b>${b?' Top score '+b+': '+act().filter(p=>(s[p.id]||{pts:0}).pts===b).map(p=>esc(p.name)).join(', '):''}</span>`}).join(''):`<span>${rname(r)} starts ${whenL(gs[0])}</span>`}</div></div></div>`;
+}
+function fit(e,hi){if(!e)return;e.style.fontSize='';if(innerWidth<=1000||!e.clientHeight)return;const ov=()=>e.scrollHeight>e.clientHeight+1||[...e.querySelectorAll('.pr>b')].some(b=>b.scrollWidth>b.clientWidth+1);let lo=.3;e.style.fontSize=hi+'em';if(!ov())return;for(let i=0;i<9;i++){const m=(lo+hi)/2;e.style.fontSize=m+'em';if(ov())hi=m;else lo=m}e.style.fontSize=lo+'em'}
+/* ---------- Page ---------- */
+const TABS=[['picks','Picks'],['results','Results'],['table','Table'],['season','Season']],PAGES=['picks','results','table','season','guide','admin'],HP=DEMO?'demo-':'';
+let anim=false;
+function demoBar(){return DEMO?`<div class="note sm" style="margin:12px auto 0;max-width:1036px"><span>Demo with made-up players and results. Nothing is saved.</span><label for="dv">View as</label><select id="dv" data-c="demo" style="width:auto"><option value="" ${me.super?'selected':''}>Admin</option>${act().map(p=>`<option value="${p.id}" ${me.pid===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`:''}
+const setHash=(h,rep)=>{h='#'+HP+h;if(location.hash!==h)history[rep?'replaceState':'pushState'](null,'',h)};
+function goTab(t,noPush){if(t==='wall')return A.wall();if(t==='pin')return A.pin();if(t==='out')return A.out();if(t==='admin'&&!me.admin)t='picks';ui.tab=t;anim=true;if(!noPush)setHash(t);render(true);scrollTo(0,0);if(!noPush){const h=document.querySelector('#app h1');if(h)h.focus({preventScroll:true})}}
+// Addresses such as #results/3 or #picks/3/r3-WIG-HKR open that round, and that game
+function route(){
+  const [t,r,g]=location.hash.slice(1).replace(/^demo-?/,'').split('/');WALL=t==='wall';if(!PAGES.includes(t)){if(S&&me.in)render(true);return}
+  if(+r){if(t==='picks')ui.r=+r;if(t==='results')ui.rr=+r}
+  if(!S||!me.in){ui.tab=t;return}resub();if(g)ui.open[g]=true;goTab(t,true);if(g){const e=$('g-'+g);if(e)e.scrollIntoView({block:'center'})}
+}
+addEventListener('hashchange',route);addEventListener('popstate',route);
+function render(force){
+  if(!S||!me.in)return;const a=document.activeElement;
+  if(!force&&a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&$('app').contains(a)){dirty=true;return}
+  dirty=false;document.body.classList.toggle('wallon',WALL);
+  const el=$('app'),back=FG.keep(el);
+  if(WALL){el.innerHTML=vWall();if(MD&&MD.kind==='pick'&&!($('modal').contains(a)&&/INPUT|SELECT/.test(a.tagName)&&!force))drawM();tick();fit($('plist'),1.12);fit($('hero'),1);back();return}
+  if(ui.tab==='admin'&&!me.admin)ui.tab='picks';
+  const o={g:'sl',tabs:TABS,cur:ui.tab,name:me.name,role:'Super League '+(me.admin?'admin':'player'),go:goTab,redraw:()=>render(true),items:[...(me.admin?[['admin','gear','Manage Super League']]:[]),['wall','tv','Wallboard'],['guide','book','How to play']],end:DEMO?[]:[[''],['pin','key','Change Super League PIN'],['out','out','Sign out of Super League']]},keepX=[...el.querySelectorAll('.scr')].map(e=>e.scrollLeft);
+  el.innerHTML=FG.nav(o)+demoBar()+(conn?`<div class="note bad sm" role="status" style="margin:12px auto 0;max-width:1036px"><span>${conn}. Changes can’t be saved until the connection is back.</span></div>`:'')+`<main class="${anim?'in':''}">${({picks:vPicks,results:vResults,table:vTable,season:vSeason,guide:vGuide,admin:vAdmin}[ui.tab])()}</main>`+FG.bot(o);anim=false;
+  el.querySelectorAll('.scr').forEach((e,i)=>{if(keepX[i])e.scrollLeft=keepX[i]});back();tick();if(!DEMO)FG.sum('sl',summary);
+}
+// What the shared home page and search show about this game
+function summary(){
+  const C=compute(S),r=currentRound(S),gs=inRound(S,r),un=gs.filter(g=>!g.st&&!locked(g.id)),t=me.pid?C.T[me.pid]:null,left=me.pid?un.reduce((a,g)=>a+5-filled(g,me.pid),0):0,dn=S.games.filter(g=>g.st==='done').sort((a,b)=>ko(b)-ko(a)).slice(0,3),f=S.games.find(g=>g.id===dn[0]?.id);
+  return {in:true,name:me.name,admin:me.admin,sub:'Points only',when:un.length?rname(r)+', picks close '+closes('J'+r):rname(r)+(gs.some(g=>!g.st)?', picks are closed':' is finished'),left,by:un.length?closes('J'+r):'',at:un.length?lockAt('J'+r):0,
+    todo:me.admin?todo().length:0,stats:t?[[t.rank+'',' of '+C.table.length,'Your position'],[t.pts+'','','Points']]:[[C.table.length+'','','Players']],
+    res:dn.map(g=>{const p=me.pid?(scoreGame(S,g)[me.pid]||{pts:0}).pts:null;return [nm(g.h)+' '+g.hs+'–'+g.as+' '+nm(g.a),rname(g.r)+', '+DL(g.d),p===null?'':p?'+'+p:'0',p?'pos':'mu','results/'+g.r+'/'+g.id]}),
+    idx:[...C.table.map(x=>[x.name,'Super League table, '+plu(x.pts,'point'),'table']),...S.games.slice().sort((a,b)=>Math.abs(ko(a)-now())-Math.abs(ko(b)-now())).map(g=>g.st==='done'?[nm(g.h)+' '+g.hs+'–'+g.as+' '+nm(g.a),rname(g.r)+' result','results/'+g.r+'/'+g.id]:[nm(g.h)+' v '+nm(g.a),rname(g.r)+', '+fD(g.d)+(g.st==='off'?', postponed':''),'picks/'+g.r+'/'+g.id])]};
+}
+
+let lkSeen='';
+function tick(){
+  if(!S)return;document.querySelectorAll('[data-cd]').forEach(e=>e.textContent=left(+e.dataset.cd-now()));
+  const c=$('wC');if(c)c.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit'}).format(now());
+  const k=Object.keys(S.lk).filter(locked).length+'';if(lkSeen&&lkSeen!==k){lkSeen=k;resub();render()}lkSeen=k;
+}
+setInterval(()=>{tick();const a=document.activeElement;if(dirty&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))render()},1000);
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(WALL)render(true)},200)});
+/* ---------- Clicks and changes ---------- */
+const A={
+  tab:d=>goTab(d.v),tv:d=>{ui.tv=d.v;render(true)},rr:d=>{ui.rr=+d.v;render(true)},
+  rnav:d=>{if(d.v){ui[d.k]=+d.v;resub();render(true)}},
+  pk:async d=>{const v=d.f==='m'?+d.v:d.v;await savePick(d.p,d.g,{[d.f]:v});if(MD)drawM()},
+  tp:async d=>{const c=(P[d.g]||{})[d.p]||{},n=Math.max(0,Math.min(200,(typeof c.t==='number'?c.t:40)+(typeof c.t==='number'?+d.v:0)));await savePick(d.p,d.g,{t:n});if(MD)drawM()},
+  joker:async d=>{const on=jokerOf(d.r,d.p);if(!on&&jokersUsed(d.p)>=S.pts.jokers)return toast('No jokers left');await savePick(d.p,'J'+d.r,{j:on?0:1});if(MD)drawM()},
+    wall:()=>{WALL=true;setHash('wall');render(true)},unwall:()=>{WALL=false;setHash(ui.tab);render(true)},
+  full:()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()},
+  wpick:d=>openM('pick',{pid:d.p}),wsettle:()=>openM('list',{}),mx:closeM,settle:d=>openSettle(d.g),dosettle:doSettle,sdel:d=>{readD();D.sc=D.sc.filter(k=>k!==d.v);drawM()},
+  unsettle:async d=>{const g=G(d.g);if(!confirm('Reopen '+nm(g.h)+' v '+nm(g.a)+'?\n\nIts points come off the table until you settle it again. The picks are kept.'))return;await adm(s=>{const x=s.games.find(q=>q.id===d.g);x.st='';delete x.sa},'Reopened');if(MD)closeM()},
+  editg:d=>{const g=d.g?G(d.g):null,l=g?[]:inRound(S,+d.r),z=l[l.length-1];openM('edit',{E:g?{id:g.id,h:g.h,a:g.a,d:g.d,t:g.t,r:g.r,n:g.n||'',tbc:g.tbc}:{id:'',h:'BRA',a:'CAS',d:z?z.d:'2027-09-18',t:'20:00',r:+d.r,n:'',tbc:0}})},
+  saveg:saveGame,
+  off:async d=>{const g=G(d.g);if(g.st==='off'&&!okTime(g.r,g.d,g.t))return;await adm(s=>{const x=s.games.find(q=>q.id===d.g);if(!x||x.st==='done')return false;x.st=x.st==='off'?'':'off'},g.st==='off'?'Back on':'Postponed');if(MD)closeM()},
+  delg:async d=>{const g=G(d.g);if(!confirm('Remove '+nm(g.h)+' v '+nm(g.a)+' from '+rname(g.r)+'?\n\nAny picks made for it will no longer count.'))return;await adm(s=>{const x=s.games.find(q=>q.id===d.g);if(!x||x.st==='done')return false;s.games=s.games.filter(q=>q.id!==d.g)},'Game removed');if(MD)closeM()},
+  addp:()=>{const n=$('npN').value.trim().replace(/\s+/g,' ');if(!n)return;if(/^admin$/i.test(n)||S.players.some(p=>p.name.toLowerCase()===n.toLowerCase()))return toast('That name is already used');let id=slug(n),k=2;while(S.players.some(p=>p.id===id)||id==='admin')id=slug(n)+'-'+k++;$('npN').value='';adm(s=>{s.players.push({id,name:n})},n+' added')},
+  mklog:d=>makeLogin(d.p),rmp:d=>removePlayer(d.p),back:d=>adm(s=>{delete s.players.find(x=>x.id===d.p).out},'Put back. Create a new login for them.'),
+  sq:()=>{const l=[...new Set($('sqT').value.split('\n').map(x=>x.replace(/^\s*\d+[.)]?\s*/,'').replace(/\|/g,' ').trim()).filter(Boolean))],c=ui.club;adm(s=>{s.sq[c]=l},nm(c)+': '+l.length+' players saved')},
+  pts:()=>{const o={};for(const k in PTSN){const v=+$('pt_'+k).value;if(!Number.isInteger(v)||v<0)return toast('Use whole numbers');o[k]=v}if(confirm('Save these points?\n\nEvery round already played is recalculated.'))adm(s=>{s.pts=o},'Points saved')},
+  bk:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'super-league-picks',at:new Date().toISOString(),state:S})],{type:'application/json'}));a.download='super-league-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()},
+  out:async()=>{await db.signOut();ls('fg-sl',JSON.stringify({in:false}));location.reload()},
+  pin:async()=>{const o=prompt('Your current PIN');if(!o)return;const n=prompt('Your new 6-digit PIN');if(n===null)return;if(!/^\d{6}$/.test(n))return alert('The PIN must be exactly 6 digits');if(prompt('Type the new PIN again')!==n)return alert('Those didn\'t match. Nothing was changed.');try{await db.changePin(o,n);toast('PIN changed')}catch(e){alert('Could not change it. Check your current PIN.')}}
+};
+const okTime=(r,d,t)=>locked('J'+r)||ukMs(d,t)>now()||confirm('That time has already passed, so it closes every pick in '+rname(r)+' now. This can\'t be undone.\n\nCarry on?');
+// A game with different teams gets a new id, so picks made for the old teams can never count for the new ones
+const newId=(s,r,h,a)=>{const b='r'+r+'-'+h+'-'+a;let id=b,k=2;while(s.games.some(q=>q.id===id))id=b+'-'+k++;return id};
+async function saveGame(){
+  const E=MD.E,g=E.id?G(E.id):null,r=+E.r,n=E.n.trim();if(E.id&&!g)return closeM();
+  if(E.h===E.a)return toast('Choose two different clubs');if(!E.d||!E.t)return toast('Enter the date and time');
+  const moved=g&&g.r!==r,teams=g&&(g.h!==E.h||g.a!==E.a),shut=locked('J'+(g?g.r:r));
+  if(moved&&shut)return toast(rname(g.r)+' has closed, so this game has to stay in it. Change its date instead');
+  if((!g||moved)&&locked('J'+r))return toast(rname(r)+' has already closed, so nobody could pick this game');
+  if(teams&&!confirm('Change the teams to '+nm(E.h)+' v '+nm(E.a)+'?\n\n'+(shut?'This round has closed, so players can\'t pick the new game. Only an admin can add picks for them.':'Any picks already made for this game are cleared, and everyone needs to pick it again.')))return;
+  const two=inRound(S,r).filter(x=>x.id!==E.id).flatMap(x=>[x.h,x.a]).filter(x=>x===E.h||x===E.a);
+  if(two.length&&(!g||moved||teams)&&!confirm(two.map(nm).join(' and ')+' already '+(two.length>1?'have games':'has a game')+' in '+rname(r)+'.\n\nCarry on?'))return;
+  if((!g||g.st!=='off')&&!okTime(r,E.d,E.t))return;
+  let gone=0;await adm(s=>{
+    const v={r,h:E.h,a:E.a,d:E.d,t:E.t,n,tbc:E.tbc?1:0};
+    if(!g){s.games.push({id:newId(s,r,E.h,E.a),...v,st:'',pk:{},x:1});return}
+    const x=s.games.find(q=>q.id===E.id);if(!x||x.st==='done'){gone=1;return false}
+    if(teams){x.id='';x.id=newId(s,r,E.h,E.a);x.pk={}}Object.assign(x,v);
+  },g?'Game changed':'Game added');
+  if(gone)toast('That game has just been settled or removed');closeM();
+}
+const CH={
+  as:e=>{ui.as=e.value;render(true)},rsel:(e,d)=>{ui[d.k]=+e.value;resub();render(true)},tr:e=>{ui.tr=+e.value;render(true)},mo:e=>{ui.mo=+e.value;render(true)},
+  tot:async(e,d)=>{const v=e.value.trim();if(v!==''&&!(Number.isInteger(+v)&&+v>=0&&+v<=200)){toast('Enter a whole number');return}await savePick(d.p,d.g,{t:v===''?'':+v});if(MD)drawM()},
+  sc:async(e,d)=>{await savePick(d.p,d.g,{[d.f]:e.value});if(MD)drawM()},sea:(e,d)=>savePick(d.p,'SEASON',{[d.f]:e.value}),
+  ed:(e,d)=>{MD.E[d.f]=e.value;if(d.f==='t'&&e.value){MD.E.tbc=0;$('eC').checked=true}},edc:e=>{MD.E.tbc=e.checked?0:1},
+  club:e=>{ui.club=e.value;render(true)},sres:(e,d)=>adm(s=>{s.season.res=s.season.res||{};if(e.value)s.season.res[d.f]=e.value;else delete s.season.res[d.f]},'Saved'),
+  adm:async(e,d)=>{const u=priv.uids[d.p];try{if(e.checked){await db.set('sl_admins/'+u,{pid:d.p});priv.admins[d.p]=1}else{await db.del('sl_admins/'+u);delete priv.admins[d.p]}await savePub();toast('Saved')}catch(x){fail(x)}render(true)},
+  restore:async e=>{let b;try{b=JSON.parse(await e.files[0].text())}catch(x){}if(!b||b.app!=='super-league-picks'||!b.state||!b.state.games)return alert('That is not a backup from this game.');if((prompt('This replaces the online data for everyone with the backup from '+new Date(b.at).toLocaleString('en-GB')+'.\n\nType REPLACE to go ahead.')||'').trim().toUpperCase()!=='REPLACE')return toast('Nothing was changed');adm(s=>{const lk=s.lk;Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,b.state,{lk})},'Backup restored')},
+  sd:()=>{readD();drawM()},sadd:e=>{readD();if(e.value)D.sc.push(e.value);drawM()},snone:e=>{readD();D.none=e.checked;drawM()},
+  demo:e=>demoAs(e.value)
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&A[b.dataset.a])A[b.dataset.a](b.dataset,b);else if(e.target.id==='modal'&&MD&&MD.kind!=='settle'&&MD.kind!=='edit')closeM()});
+$('modal').addEventListener('cancel',e=>{e.preventDefault();closeM()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='lf')doLogin()});
+document.addEventListener('change',e=>{const c=e.target.dataset&&e.target.dataset.c;if(c&&CH[c])CH[c](e.target,e.target.dataset)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='npN')A.addp();});
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.o;if(k)ui.open[k]=e.target.open},true);
+/* ---------- Demo ---------- */
+async function demoAs(pid){Object.keys(W).forEach(drop);P={};ui.as='';db.as(pid?{uid:'u:'+pid,email:pid+'@x'}:{uid:'admin',email:ADMIN_EMAIL});await start(db.user())}
+async function demoStart(){
+  db=memDb();skew=Date.parse('2027-02-10T18:40:00Z')-Date.now();let q=7;const rnd=n=>{q=(q*16807)%2147483647;return q%n};
+  const N=['Alex','Bea','Charlie','Dev','Ella','Frank','Gina','Harry','Isla','Jack','Kim','Leo'];const s=newState();s.players=N.map(n=>({id:slug(n),name:n}));
+  const mk=g=>{const o={w:rnd(5)<3?'h':'a'};const f=c=>c+'|'+s.sq[c][rnd(7)];o.m=rnd(4);o.t=30+rnd(26);o.f=f(rnd(2)?g.h:g.a);o.l=f(rnd(2)?g.h:g.a);return o};
+  s.season.pk={};s.players.forEach(p=>{const c=Object.keys(CL);s.season.pk[p.id]={c:c[rnd(15)],b:c[rnd(15)],t:'WIG|Liam Marshall'}});
+  s.games.forEach(g=>{const past=now()>=ko(g)+72e5;if(g.r>3)return;const pk={};s.players.forEach((p,i)=>{if(past||(i+g.id.length+rnd(3))%4)pk[p.id]=mk(g)});
+    if(past){let a=(1+rnd(6))*6,b=rnd(6)*4+2;const f=c=>c+'|'+s.sq[c][rnd(7)];Object.assign(g,{st:'done',sa:ko(g)+72e5,hs:a,as:b,pk});g.first=f(g.h);g.last=f(g.h);g.sc=[...new Set([g.first,g.last,f(g.a)])]}
+    else Object.keys(pk).forEach(p=>{db.M['sl_games/'+g.id+'/picks/'+p]=pk[p];const z=db.M['sl_status/'+p]=db.M['sl_status/'+p]||{};z[g.id]=Object.fromEntries(Object.keys(pk[p]).map(k=>[k,1]))})});
+  s.jk={2:{bea:1,harry:1}};s.players.forEach(p=>{db.M['sl_roster/u:'+p.id]={pid:p.id,name:p.name}});
+  db.as({uid:'admin',email:ADMIN_EMAIL});await db.set('sl/main',{rev:1,json:JSON.stringify(s)});rev=0;await demoAs('');await mutate(()=>{});
+}
+/* ---------- Start ---------- */
+(async()=>{
+  try{
+    route();if(DEMO)return await demoStart();
+    db=window.TESTDB||await fbDb();pub={list:[],...(await db.get('sl/public').catch(()=>null)||{})};
+    const u=db.user();if(u){await start(u);if(S)route()}else showLogin();
+  }catch(e){console.error(e);$('app').innerHTML='<main><div class="card empty"><h2>Could not connect</h2><p class="mu" style="margin-bottom:20px">Check your internet connection, then reload the page.</p><button class="btn" onclick="location.reload()">Reload</button></div></main>'}
+})();
+</script>
+</body>
+</html>
