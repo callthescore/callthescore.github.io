@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.47 -apple-sy
 h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.022em;text-wrap:balance}
 h1{font-size:clamp(34px,5vw,52px);line-height:1.07;font-weight:650}h1:focus{outline:0}
 h2{font-size:26px;line-height:1.15;font-weight:620}h3{font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-.012em}
-.lead{font-size:clamp(18px,2vw,21px);line-height:1.4;color:var(--ink2);max-width:40em;margin-top:10px}.mu{color:var(--ink2)}.sm{font-size:14px;line-height:1.43}.num{font-variant-numeric:tabular-nums}.pos{color:var(--gd)}.neg{color:var(--neg)}
+.lead{font-size:clamp(18px,2vw,21px);line-height:1.4;color:var(--ink2);max-width:60em;margin-top:10px}.mu{color:var(--ink2)}.sm{font-size:14px;line-height:1.43}.num{font-variant-numeric:tabular-nums}.pos{color:var(--gd)}.neg{color:var(--neg)}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px;border-radius:10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:99px;background:var(--ac);color:var(--acT);font-weight:560;font-size:16px;transition:filter .18s,transform .12s,background .18s;text-decoration:none}
@@ -31,7 +31,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* navigation */
 .nav{position:sticky;top:0;z-index:20;background:var(--nav);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
-.nav>div{max-width:1080px;margin:auto;height:56px;padding:0 22px;display:flex;align-items:center;gap:6px}
+.nav>div{height:56px;padding:0 var(--pg);display:flex;align-items:center;gap:6px}
 .nb{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;color:var(--ink2);transition:color .15s,background .15s;white-space:nowrap}.nb:hover{color:var(--ink)}
 .nb.on{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 -0px transparent;position:relative}.nb.on::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;border-radius:2px;background:var(--ac)}
 .brand{font-weight:650;font-size:17px;color:var(--ink);letter-spacing:-.02em;margin-left:-12px}.brand svg.lg{width:26px;height:26px;border-radius:6px;flex:none;margin:0 2px 0 0;position:static;transform:none;align-self:center;box-shadow:0 0 0 1px rgba(255,255,255,.22)}.brand svg.c{width:14px;height:14px}
@@ -39,7 +39,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .mwrap{position:relative}.menu{position:absolute;top:50px;min-width:270px;background:var(--sf);border-radius:18px;box-shadow:0 0 0 1px var(--line),0 18px 50px rgba(0,0,0,.16);padding:8px;z-index:30;animation:pop .16s ease-out}.menu.r{right:0}.menu.l{left:-12px}
 .menu button{display:flex;width:100%;gap:12px;align-items:center;min-height:46px;padding:8px 12px;border-radius:12px;font-size:16px}.menu button:hover{background:var(--fill)}.menu hr{border:0;border-top:1px solid var(--line);margin:6px 12px}.menu .h{padding:8px 12px 6px}
 .bot{display:none}
-main{max-width:1080px;margin:auto;padding:56px 22px 90px}.in{animation:in .32s cubic-bezier(.2,.7,.3,1)}
+main{padding:56px var(--pg) 90px}.in{animation:in .32s cubic-bezier(.2,.7,.3,1)}
 .hd{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:32px}.hd>div:first-child{flex:1;min-width:min(100%,380px)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}.st>*+*{margin-top:20px}
 .stat{display:flex;gap:28px;margin-top:22px}.stat b{display:block;font-size:26px;letter-spacing:-.02em;font-weight:620;line-height:1.2}
@@ -98,6 +98,9 @@ details.rwd{margin:0;padding:0;border:0;border-bottom:1px solid var(--line)}deta
 @media(max-width:760px){.note{padding:14px 16px}.bar select{flex:1}.stat{flex-wrap:wrap}h2{font-size:23px}.menu{max-width:calc(100vw - 32px)}.menu.l{left:0}.brand{margin-left:-12px}}
 @media(max-width:360px){.team{font-size:15px}.pk{font-size:15px}}
 @media print{.nav,.bot,#toast{display:none!important}}
+
+/* full width: the side gap grows a little with the screen */
+:root{--pg:clamp(22px,3vw,64px)}
 /* names the older panels use for the same colours */
 :root{--accent:var(--ac);--text:var(--ink);--muted:var(--ink2);--p1:var(--fill);--bad:var(--neg);--good:var(--gd);--card:var(--sf);--board-green:var(--gd)}
 #ngNav,#ngBot,#ngBody{display:contents}
@@ -2571,7 +2574,7 @@ async function ngPick(mid,k,v){
 function ngWhoBox(){return isAdm()&&S.names.length?`<div class="bar"><label for="ngAs" class="mu">Picking for</label><select id="ngAs" onchange="S.ui.mine=this.value;saveUI();render()">${S.names.map(n=>`<option ${n===mobWho()?'selected':''}>${esc(n)}</option>`).join('')}</select></div>`:''}
 const nk=n=>nickH(n,'nk');
 function ngBtns(m,cur,k,dis,fn,lab){const [a,b]=colsOf(m);
-  return `<div class="mt">${[[m.pa,a],[m.pb,b]].map(([p,l],i)=>`<div><h3><span>${esc(p)}${!i&&m.seed?` <small class="mu">Seed ${m.seed}</small>`:''}${lab?nk(p):''}</span></h3><div class="sc" style="--n:${m.ft};--np:${m.ft>5?Math.ceil(m.ft/2):m.ft}" role="group" aria-label="${esc(p)} to win">${l.map(v=>{const [x,y]=v.split('-').map(Number),t=Math.max(x,y)+'–'+Math.min(x,y);return `<button class="pk ${cur===v?'on':''}" ${dis?'disabled':''} aria-pressed="${cur===v}" aria-label="${esc(p)} to win ${t}" onclick="${fn(k,v)}">${t}</button>`}).join('')}</div></div>`).join('')}</div>`}
+  return `<div class="mt">${[[m.pa,a],[m.pb,b]].map(([p,l],i)=>`<div><h3><span>${esc(p)}${!i&&m.seed?` <small class="mu">Seed ${m.seed}</small>`:''}${lab?nk(p):''}</span></h3><div class="sc" style="--n:${m.ft};--np:${m.ft>5?Math.ceil(m.ft/2):m.ft}" role="group" aria-label="${esc(p)} to win">${l.map(v=>{const t=v.replace('-','–');return `<button class="pk ${cur===v?'on':''}" ${dis?'disabled':''} aria-pressed="${cur===v}" aria-label="${esc(p)} to win ${t}" onclick="${fn(k,v)}">${t}</button>`}).join('')}</div></div>`).join('')}</div>`}
 function ngEvery(m,o){
   const free=n=>isFreeFor(m,n);
   return `<div class="who">${[...S.names.filter(n=>m.entrants[n]||(o.excluded||[]).includes(n)),...namedIn(m)].map(n=>{const ps=S.names.includes(n)?picksOf(m,n):picksOfO(m,n),w=m.done&&!m.void&&ps.includes(m.result)&&!rlOf(o,n),t=m.pt&&m.pt[n];
@@ -2791,7 +2794,7 @@ function renderWall(order,info,tot,carry,locked){
     const m=cur.m,x=cur.x,o=info[m.id],es=estStart(m,x),pm=pickMap(m,o),cnt=c=>pm.by[c].f.length+pm.by[c].o.length,mx=Math.max(1,...pm.cols.map(cnt)),n=o.ents.length+othersOf(m);
     let aW=0,bW=0;pm.cols.forEach(c=>{const q=c.split('-').map(Number);if(q[0]>q[1])aW+=cnt(c);else bW+=cnt(c)});const pa=aW+bW?Math.round(aW/(aW+bW)*100):0,noP=n-S.names.filter(q=>o.ents.includes(q)&&picksOf(m,q).length).length-namedIn(m).filter(q=>picksOfO(m,q).length).length;
     const tl=S.names.filter(q=>!(S.inactive||[]).includes(q)||m.entrants[q]).map(q=>{const rl=rlOf(o,q),ps=rl||!m.entrants[q]?[]:picksOf(m,q),t=can?'button':'div';return `<${t} class="ftl ${ps.length?'':'none'}" ${can?`onclick="wallPick1('${jq(m.id)}','${jq(q)}')" aria-label="Pick for ${esc(q)}"`:''}><span>${esc(q)}</span><b>${rl?'Sitting out':!m.entrants[q]?'Not playing':ps.length?ps.map(v=>esc(say(m,v))).join(' and '):'To pick'}</b></${t}>`}).join('');
-    const ch=pm.cols.map(c=>{const t=cnt(c),q=c.split('-').map(Number);return `<div class="col"><div class="cnt">${t||''}</div><div class="bw"><div class="bar" style="height:${t?Math.max(8,Math.round(t/mx*100)):0}%"></div></div><div class="s2">${Math.max(...q)}–${Math.min(...q)}</div><div class="nm">${[...pm.by[c].f,...pm.by[c].o].map(esc).join(', ')}</div></div>`}).join('');
+    const ch=pm.cols.map(c=>{const t=cnt(c),q=c.split('-').map(Number);return `<div class="col"><div class="cnt">${t||''}</div><div class="bw"><div class="bar" style="height:${t?Math.max(8,Math.round(t/mx*100)):0}%"></div></div><div class="s2">${q[0]}–${q[1]}</div><div class="nm">${[...pm.by[c].f,...pm.by[c].o].map(esc).join(', ')}</div></div>`}).join('');
     hero=`<section class="hero"><div class="wh"><span>${esc(m.round)}, ${dayName(x.date)} ${T12(x.time)}${es.first?'':', about '+T12(ukTime(es.t))}</span><span>First to ${m.ft}</span><span class="sp"></span><div class="cd" data-first="${es.first?1:0}" data-cd="${new Date(es.t).toISOString()}"><small></small><b></b></div></div>
     <div class="wv"><div><b>${esc(m.pa)}</b>${nk(m.pa)}</div><div class="p"><b>${gbp(o.pot)}</b>${carry>0?`plus ${gbp(carry)} rollover`:stakeTbd(m)?'pot, stake to be set':'pot, '+gbp(stakeOf(m))+' each'}</div><div><b>${esc(m.pb)}</b>${nk(m.pb)}</div></div>
     <div class="wh"><span>${n} players</span>${carry>0?`<span>Winner takes ${gbp(round2(o.pot+carry))}</span>`:''}${noP>0?`<span>${noP} still to pick</span>`:'<span>Everyone has picked</span>'}${m.note?`<span>${esc(m.note)}</span>`:''}</div>

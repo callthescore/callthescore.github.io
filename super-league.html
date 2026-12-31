@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.47 -apple-sy
 h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.022em;text-wrap:balance}
 h1{font-size:clamp(34px,5vw,52px);line-height:1.07;font-weight:650}h1:focus{outline:0}
 h2{font-size:26px;line-height:1.15;font-weight:620}h3{font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-.012em}
-.lead{font-size:clamp(18px,2vw,21px);line-height:1.4;color:var(--ink2);max-width:40em;margin-top:10px}.mu{color:var(--ink2)}.sm{font-size:14px;line-height:1.43}.num{font-variant-numeric:tabular-nums}.pos{color:var(--gd)}.neg{color:var(--neg)}
+.lead{font-size:clamp(18px,2vw,21px);line-height:1.4;color:var(--ink2);max-width:60em;margin-top:10px}.mu{color:var(--ink2)}.sm{font-size:14px;line-height:1.43}.num{font-variant-numeric:tabular-nums}.pos{color:var(--gd)}.neg{color:var(--neg)}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px;border-radius:10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:99px;background:var(--ac);color:var(--acT);font-weight:560;font-size:16px;transition:filter .18s,transform .12s,background .18s;text-decoration:none}
@@ -31,7 +31,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* navigation */
 .nav{position:sticky;top:0;z-index:20;background:var(--nav);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
-.nav>div{max-width:1080px;margin:auto;height:56px;padding:0 22px;display:flex;align-items:center;gap:6px}
+.nav>div{height:56px;padding:0 var(--pg);display:flex;align-items:center;gap:6px}
 .nb{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;color:var(--ink2);transition:color .15s,background .15s;white-space:nowrap}.nb:hover{color:var(--ink)}
 .nb.on{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 -0px transparent;position:relative}.nb.on::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;border-radius:2px;background:var(--ac)}
 .brand{font-weight:650;font-size:17px;color:var(--ink);letter-spacing:-.02em;margin-left:-12px}.brand svg.lg{width:26px;height:26px;border-radius:6px;flex:none;margin:0 2px 0 0;position:static;transform:none;align-self:center;box-shadow:0 0 0 1px rgba(255,255,255,.22)}.brand svg.c{width:14px;height:14px}
@@ -39,7 +39,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .mwrap{position:relative}.menu{position:absolute;top:50px;min-width:270px;background:var(--sf);border-radius:18px;box-shadow:0 0 0 1px var(--line),0 18px 50px rgba(0,0,0,.16);padding:8px;z-index:30;animation:pop .16s ease-out}.menu.r{right:0}.menu.l{left:-12px}
 .menu button{display:flex;width:100%;gap:12px;align-items:center;min-height:46px;padding:8px 12px;border-radius:12px;font-size:16px}.menu button:hover{background:var(--fill)}.menu hr{border:0;border-top:1px solid var(--line);margin:6px 12px}.menu .h{padding:8px 12px 6px}
 .bot{display:none}
-main{max-width:1080px;margin:auto;padding:56px 22px 90px}.in{animation:in .32s cubic-bezier(.2,.7,.3,1)}
+main{padding:56px var(--pg) 90px}.in{animation:in .32s cubic-bezier(.2,.7,.3,1)}
 .hd{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:32px}.hd>div:first-child{flex:1;min-width:min(100%,380px)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}.st>*+*{margin-top:20px}
 .stat{display:flex;gap:28px;margin-top:22px}.stat b{display:block;font-size:26px;letter-spacing:-.02em;font-weight:620;line-height:1.2}
@@ -98,6 +98,9 @@ details.rwd{margin:0;padding:0;border:0;border-bottom:1px solid var(--line)}deta
 @media(max-width:760px){.note{padding:14px 16px}.bar select{flex:1}.stat{flex-wrap:wrap}h2{font-size:23px}.menu{max-width:calc(100vw - 32px)}.menu.l{left:0}.brand{margin-left:-12px}}
 @media(max-width:360px){.team{font-size:15px}.pk{font-size:15px}}
 @media print{.nav,.bot,#toast{display:none!important}}
+
+/* full width: the side gap grows a little with the screen */
+:root{--pg:clamp(22px,3vw,64px)}
 /* Super League only */
 .who.w2{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.who.w2 div{gap:16px;align-items:flex-start;padding:9px 0}
 .jk{display:flex;align-items:center;gap:16px;padding-block:16px}.jk .x{flex:1}
@@ -835,7 +838,7 @@ function fit(e,hi){if(!e)return;e.style.fontSize='';if(innerWidth<=1000||!e.clie
 /* ---------- Page ---------- */
 const TABS=[['picks','Picks'],['results','Results'],['table','Table'],['season','Season']],PAGES=['picks','results','table','season','guide','admin'],HP=DEMO?'demo-':'';
 let anim=false;
-function demoBar(){return DEMO?`<div class="note sm" style="margin:12px auto 0;max-width:1036px"><span>Demo with made-up players and results. Nothing is saved.</span><label for="dv">View as</label><select id="dv" data-c="demo" style="width:auto"><option value="" ${me.super?'selected':''}>Admin</option>${act().map(p=>`<option value="${p.id}" ${me.pid===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`:''}
+function demoBar(){return DEMO?`<div class="note sm" style="margin:12px var(--pg) 0"><span>Demo with made-up players and results. Nothing is saved.</span><label for="dv">View as</label><select id="dv" data-c="demo" style="width:auto"><option value="" ${me.super?'selected':''}>Admin</option>${act().map(p=>`<option value="${p.id}" ${me.pid===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`:''}
 const setHash=(h,rep)=>{h='#'+HP+h;if(location.hash!==h)history[rep?'replaceState':'pushState'](null,'',h)};
 function goTab(t,noPush){if(t==='wall')return A.wall();if(t==='pin')return A.pin();if(t==='out')return A.out();if(t==='admin'&&!me.admin)t='picks';ui.tab=t;anim=true;if(!noPush)setHash(t);render(true);scrollTo(0,0);if(!noPush){const h=document.querySelector('#app h1');if(h)h.focus({preventScroll:true})}}
 // Addresses such as #results/3 or #picks/3/r3-WIG-HKR open that round, and that game
@@ -853,7 +856,7 @@ function render(force){
   if(WALL){el.innerHTML=vWall();if(MD&&MD.kind==='pick'&&!($('modal').contains(a)&&/INPUT|SELECT/.test(a.tagName)&&!force))drawM();tick();fit($('plist'),1.12);fit($('hero'),1);back();return}
   if(ui.tab==='admin'&&!me.admin)ui.tab='picks';
   const o={g:'sl',tabs:TABS,cur:ui.tab,name:me.name,role:'Super League '+(me.admin?'admin':'player'),go:goTab,redraw:()=>render(true),items:[...(me.admin?[['admin','gear','Manage Super League']]:[]),['wall','tv','Wallboard'],['guide','book','How to play']],end:DEMO?[]:[[''],['pin','key','Change PIN'],['out','out','Sign out']]},keepX=[...el.querySelectorAll('.scr')].map(e=>e.scrollLeft);
-  el.innerHTML=FG.nav(o)+demoBar()+(conn?`<div class="note bad sm" role="status" style="margin:12px auto 0;max-width:1036px"><span>${conn}. Changes can’t be saved until the connection is back.</span></div>`:'')+`<main class="${anim?'in':''}">${({picks:vPicks,results:vResults,table:vTable,season:vSeason,guide:vGuide,admin:vAdmin}[ui.tab])()}</main>`+FG.bot(o);anim=false;
+  el.innerHTML=FG.nav(o)+demoBar()+(conn?`<div class="note bad sm" role="status" style="margin:12px var(--pg) 0"><span>${conn}. Changes can’t be saved until the connection is back.</span></div>`:'')+`<main class="${anim?'in':''}">${({picks:vPicks,results:vResults,table:vTable,season:vSeason,guide:vGuide,admin:vAdmin}[ui.tab])()}</main>`+FG.bot(o);anim=false;
   el.querySelectorAll('.scr').forEach((e,i)=>{if(keepX[i])e.scrollLeft=keepX[i]});back();tick();if(!DEMO)FG.sum('sl',summary);
 }
 // What the shared home page and search show about this game
