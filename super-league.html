@@ -861,8 +861,9 @@ function render(force){
 }
 // What the shared home page and search show about this game
 function summary(){
-  const C=compute(S),r=currentRound(S),gs=inRound(S,r),un=gs.filter(g=>!g.st&&!locked(g.id)),t=me.pid?C.T[me.pid]:null,left=me.pid?un.reduce((a,g)=>a+5-filled(g,me.pid),0):0,dn=S.games.filter(g=>g.st==='done').sort((a,b)=>ko(b)-ko(a)).slice(0,3),f=S.games.find(g=>g.id===dn[0]?.id);
+  const C=compute(S),r=currentRound(S),gs=inRound(S,r),un=gs.filter(g=>!g.st&&!locked(g.id)),t=me.pid?C.T[me.pid]:null,left=me.pid?un.reduce((a,g)=>a+5-filled(g,me.pid),0):0,dn=S.games.filter(g=>g.st==='done').sort((a,b)=>ko(b)-ko(a)).slice(0,3),f=S.games.find(g=>g.id===dn[0]?.id),nx=S.games.filter(g=>!g.st&&ko(g)>now()).sort((a,b)=>ko(a)-ko(b))[0];
   return {in:true,name:me.name,admin:me.admin,sub:'Points only',when:un.length?rname(r)+', picks close '+closes('J'+r):rname(r)+(gs.some(g=>!g.st)?', picks are closed':' is finished'),left,by:un.length?closes('J'+r):'',at:un.length?lockAt('J'+r):0,
+    next:nx?{a:nm(nx.h),b:nm(nx.a),r:rname(nx.r),t:ko(nx),d:fD(nx.d)+' at '+T12(nx.t),go:'picks/'+nx.r+'/'+nx.id,c:[col(nx.h),col(nx.a)]}:null,top:C.last?C.table.slice(0,3).map(x=>[x.rank+'',x.name,x.pts+' pts',x.id===me.pid?1:0]):[],
     todo:me.admin?todo().length:0,stats:t?[[t.rank+'',' of '+C.table.length,'Your position'],[t.pts+'','','Points']]:[[C.table.length+'','','Players']],
     res:dn.map(g=>{const p=me.pid?(scoreGame(S,g)[me.pid]||{pts:0}).pts:null;return [nm(g.h)+' '+g.hs+'–'+g.as+' '+nm(g.a),rname(g.r)+', '+DL(g.d),p===null?'':p?'+'+p:'0',p?'pos':'mu','results/'+g.r+'/'+g.id]}),
     idx:[...C.table.map(x=>[x.name,'Super League table, '+plu(x.pts,'point'),'table']),...S.games.slice().sort((a,b)=>Math.abs(ko(a)-now())-Math.abs(ko(b)-now())).map(g=>g.st==='done'?[nm(g.h)+' '+g.hs+'–'+g.as+' '+nm(g.a),rname(g.r)+' result','results/'+g.r+'/'+g.id]:[nm(g.h)+' v '+nm(g.a),rname(g.r)+', '+fD(g.d)+(g.st==='off'?', postponed':''),'picks/'+g.r+'/'+g.id])]};
