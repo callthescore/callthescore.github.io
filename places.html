@@ -298,7 +298,7 @@ function mapInit(tap){
 const setPins=(l,seen)=>{MP.pts=l;MP.seen=seen;MP.ck=0;mDraw()};
 /* ---------- Places: where everyone has been, for sport, concerts, holidays and work ----------
    One record each, places/{uid} = {name, v:[visits], p:{places that are not in the starting list}}
-   A visit: i id, p place, k kind (s sport, c concert, h holiday, w work), d start date or year, e end date, t what, r result, h hotel, n note, g people tagged (their uids)
+   A visit: i id, p place, k kind (s sport, c concert, h holiday, w work), d start date or year, e end date, t what, r result, h hotel, n note, g people tagged (their uids), o names of anyone else who was there but has no sign-in
    f set when it has a photo, which is kept on its own in places/{uid}/photos/{visit id} = {j: small jpeg} and only fetched when the place is opened
    A tagged visit shows on that person's map too. {i, x:visit id} in someone's own list means they took themselves off that visit */
 const E=FG.esc,$=i=>document.getElementById(i),cnt=(n,w,p)=>n+' '+(n===1?w:p||w+'s');
@@ -320,12 +320,13 @@ const people=()=>Object.keys({...WHO,...DOC}).map(u=>({u,n:(DOC[u]&&DOC[u].name)
 const nameOf=u=>(DOC[u]&&DOC[u].name)||WHO[u]||'';
 /* who is tagged on a visit, leaving out anyone who took themselves off it */
 const tags=(v,u)=>(Array.isArray(v.g)?v.g:[]).filter((x,i,l)=>x!==u&&l.indexOf(x)===i&&nameOf(x)&&!(DOC[x]&&DOC[x].x.has(v.i)));
+const guests=v=>(Array.isArray(v.o)?v.o:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,20);
 const alike=(a,b)=>a.p===b.p&&a.d===b.d&&plain(a.t)===plain(b.t);
-const visits=(w,k)=>{const P=places(),l=Object.entries(DOC||{}).flatMap(([u,d])=>(d.v||[]).filter(v=>P[v.p]&&(!k||v.k===k)).map(v=>({...v,u,w:d.name,g:tags(v,u)})));
+const visits=(w,k)=>{const P=places(),l=Object.entries(DOC||{}).flatMap(([u,d])=>(d.v||[]).filter(v=>P[v.p]&&(!k||v.k===k)).map(v=>({...v,u,w:d.name,g:tags(v,u),o:guests(v)})));
   if(!w)return l;const own=l.filter(v=>v.u===w);return [...own,...l.filter(v=>v.u!==w&&v.g.includes(w)&&!own.some(o=>alike(o,v)))]};
 const list=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
 /* the people line: everyone on it, or who they were with when looking at one person */
-const crowd=(v,w)=>{const g=v.g.map(nameOf);if(!w)return v.w+(g.length?' with '+list(g):'');const o=[v.u,...v.g].filter(x=>x!==w).map(nameOf);return o.length?'With '+list(o):''};
+const crowd=(v,w)=>{const g=[...v.g.map(nameOf),...v.o];if(!w)return v.w+(g.length?' with '+list(g):'');const o=[...[v.u,...v.g].filter(x=>x!==w).map(nameOf),...v.o];return o.length?'With '+list(o):''};
 const newest=(a,b)=>(b.d||'').localeCompare(a.d||'')||b.i.localeCompare(a.i);
 const isA=()=>!!AC&&!!AC.a,mine=u=>isA()||u===U.uid,home=p=>countryAt(p.la,p.lo)==='United Kingdom';
 /* a hotel is asked for on every holiday and work trip, and for sport and concerts outside the UK */
@@ -391,7 +392,7 @@ function sheet(i,tmp){
 /* ---------- add or change a visit ---------- */
 let F=null;
 function form(v,u){
-  const p=sheet.t||places()[SH];if(!p)return;F={i:SH,p,t:sheet.t,v:v||{k:kind||(p.g?'s':'h'),d:'',e:'',t:'',r:'',h:'',n:'',g:[]},u:u||(isA()?who:U.uid),old:!!v};F.k=F.v.k;F.yr=F.v.d.length===4;
+  const p=sheet.t||places()[SH];if(!p)return;F={i:SH,p,t:sheet.t,v:v||{k:kind||(p.g?'s':'h'),d:'',e:'',t:'',r:'',h:'',n:'',g:[],o:[]},u:u||(isA()?who:U.uid),old:!!v};F.k=F.v.k;F.yr=F.v.d.length===4;
   const f=F.v,ps=people();
   const d=FG.dlg(E(p.n),`<form id="vf">${isA()&&!F.old?`<label class="fl" for="vW">Whose visit?</label><select id="vW"><option value="">Choose a person</option>${ps.map(x=>`<option value="${E(x.u)}" ${x.u===F.u?'selected':''}>${E(x.n)}</option>`).join('')}</select>`:''}
   <div id="vK" style="margin-top:14px"></div><label class="fl" for="vT" id="vTl"></label><input id="vT" maxlength="100" autocomplete="off" value="${E(f.t)}">
@@ -399,18 +400,23 @@ function form(v,u){
   <label class="ck"><input type="checkbox" id="vY" ${F.yr?'checked':''}>I only know the year</label>
   <div id="vRb"><label class="fl" for="vR">Result</label><input id="vR" maxlength="60" autocomplete="off" placeholder="Wigan 24–18 Leeds" value="${E(f.r)}"></div>
   <div id="vHb"><label class="fl" for="vH">Hotel</label><input id="vH" maxlength="80" autocomplete="off" placeholder="Where you stayed" value="${E(f.h)}"></div>
-  <span class="fl" id="vPl">Photo</span><div id="vPb" role="group" aria-labelledby="vPl"></div><input type="file" id="vP" accept="image/*" hidden><div id="vGb"></div><label class="fl" for="vN">Note</label><input id="vN" maxlength="200" autocomplete="off" placeholder="Anything to remember" value="${E(f.n)}">
+  <span class="fl" id="vPl">Photo</span><div id="vPb" role="group" aria-labelledby="vPl"></div><input type="file" id="vP" accept="image/*" hidden><div id="vGb"></div><div class="fq" style="margin-top:10px"><input id="vO" maxlength="40" autocomplete="off" aria-label="Name of someone who isn’t a player" placeholder="Someone else’s name"><button type="button" class="btn q" data-a="guest">Add</button></div><label class="fl" for="vN">Note</label><input id="vN" maxlength="200" autocomplete="off" placeholder="Anything to remember" value="${E(f.n)}">
   <p class="neg" id="fE" role="alert" style="min-height:1.5em;margin-top:10px"></p><div class="dbt" style="margin-top:6px"><button class="btn fw">Save</button>${F.old?'<button type="button" class="btn t d fw" data-a="del">Delete this visit</button>':''}</div></form>`);
-  gone(d,()=>{F=null;SH=''});F.g=new Set(tags(f,F.u));kinds();dateBox(f.d);tagBox();picBox();
+  gone(d,()=>{F=null;SH=''});F.g=new Set(tags(f,F.u));F.o=guests(f);kinds();dateBox(f.d);tagBox();picBox();
 }
 function kinds(){const k=F.k,s=stays(k,F.p);$('vK').innerHTML=FG.seg(Object.keys(KD).map(x=>[x,KD[x].n]),k,x=>`type="button" data-a="fk" data-k="${x}"`);$('vTl').textContent=KD[k].t;$('vT').placeholder=KD[k].x;$('vRb').hidden=k!=='s';$('vHb').hidden=!s;$('vEb').hidden=F.yr;$('vDl').textContent=F.yr?'Year':'Start date'}
 /* F.ph: undefined leaves the photo alone, '' takes it off, anything else is the new one */
 function picBox(m){const has=F.ph||F.ph===undefined&&F.v.f;$('vPb').innerHTML=`${F.ph?`<div class="ph"><img src="${F.ph}" alt="Your new photo"></div>`:has?frame(F.u,F.v):''}<div class="pb"><button type="button" class="btn q s" data-a="pic">${has?'Change photo':'Add a photo'}</button>${has?'<button type="button" class="btn t s" data-a="nopic">Remove photo</button>':''}</div><p class="neg sm" role="alert">${m||''}</p>`;if(!F.ph&&has)photos()}
-function tagBox(){const l=people().filter(p=>p.u!==F.u);$('vGb').innerHTML=l.length?`<span class="fl" id="vGl">Who else was there?</span><div class="tg" role="group" aria-labelledby="vGl">${l.map(p=>`<button type="button" class="${F.g.has(p.u)?'on':''}" aria-pressed="${F.g.has(p.u)}" data-a="tag" data-u="${E(p.u)}">${F.g.has(p.u)?FG.ic('check'):''}${E(p.n)}</button>`).join('')}</div>`:''}
+/* names typed before, by anyone, are offered again */
+function used(){const o={};visits().forEach(v=>v.o.forEach(n=>{o[plain(n)]=o[plain(n)]||n}));F.o.forEach(n=>{o[plain(n)]=n});people().forEach(p=>{if(!F.o.some(n=>plain(n)===plain(p.n)))delete o[plain(p.n)]});return Object.values(o).sort((a,b)=>a.localeCompare(b))}
+/* a typed name that matches a player tags the player */
+function addGuest(t){const n=clean(t,40);if(!n)return;const p=people().find(x=>plain(x.n)===plain(n));if(p){if(p.u!==F.u)F.g.add(p.u)}else if(!F.o.some(x=>plain(x)===plain(n))&&F.o.length<20)F.o.push(used().find(x=>plain(x)===plain(n))||n)}
+function tagBox(){const l=people().filter(p=>p.u!==F.u),gs=used(),on=n=>F.o.includes(n);$('vGb').innerHTML=l.length||gs.length?`<span class="fl" id="vGl">Who else was there?</span><div class="tg" role="group" aria-labelledby="vGl">${l.map(p=>`<button type="button" class="${F.g.has(p.u)?'on':''}" aria-pressed="${F.g.has(p.u)}" data-a="tag" data-u="${E(p.u)}">${F.g.has(p.u)?FG.ic('check'):''}${E(p.n)}</button>`).join('')}${gs.map(n=>`<button type="button" class="${on(n)?'on':''}" aria-pressed="${on(n)}" data-a="gst" data-n="${E(n)}">${on(n)?FG.ic('check'):''}${E(n)}</button>`).join('')}</div>`:'<span class="fl">Who else was there?</span>'}
 function dateBox(v){const e=$('vD');e.type=F.yr?'text':'date';e.inputMode=F.yr?'numeric':'';e.maxLength=F.yr?4:20;e.placeholder=F.yr?'2019':'';e.value=v||'';$('vEb').hidden=F.yr}
 async function saveVisit(){
+  addGuest($('vO').value);$('vO').value='';tagBox();
   const m=t=>{$('fE').textContent=t},g=i=>$(i).value,k=F.k,s=stays(k,F.p),u=isA()&&!F.old?g('vW'):F.u,bad=$('vD').validity.badInput||$('vE').validity.badInput;
-  const v={i:F.v.i||rid(),p:F.i,k,d:g('vD').trim(),e:F.yr?'':g('vE'),t:clean(g('vT'),100),r:k==='s'?clean(g('vR'),60):'',h:s?clean(g('vH'),80):'',n:clean(g('vN'),200),g:[...F.g].filter(x=>x!==u)};if(F.rd)return m('Wait a moment, the photo is still being read.');
+  const v={i:F.v.i||rid(),p:F.i,k,d:g('vD').trim(),e:F.yr?'':g('vE'),t:clean(g('vT'),100),r:k==='s'?clean(g('vR'),60):'',h:s?clean(g('vH'),80):'',n:clean(g('vN'),200),g:[...F.g].filter(x=>x!==u),o:F.o};if(F.rd)return m('Wait a moment, the photo is still being read.');
   const f=F.ph?Date.now():F.ph===''?0:F.v.f||0,pic=F.ph?{p:pPath(u,v.i),j:F.ph}:F.ph===''&&F.v.f?{p:pPath(u,v.i)}:null;if(f)v.f=f;
   if(!u)return m('Choose whose visit it is.');if(bad||v.d&&!(F.yr?/^(19|20)\d\d$/:/^(19|20)\d\d-\d\d-\d\d$/).test(v.d))return m(F.yr?'Enter the year as four numbers, like 2019.':'Check the date.');
   if(v.e&&!v.d)return m('Add the start date too.');if(v.e&&v.e<v.d)return m('The end date is before the start date.');if(v.e===v.d)v.e='';
@@ -444,16 +450,18 @@ const A={
   hit:d=>{const p=FR[d.n];sheet(p.i,places()[p.i]?undefined:{n:p.n,la:p.la,lo:p.lo})},
   tap:()=>{pick={n:clean($('fQ').value,80)};FG.shut();draw();mapEl.scrollIntoView({block:'center'})},unpick:()=>{pick=null;draw()},
   visit:()=>form(),edit:d=>{const v=(DOC[d.u]||{v:[]}).v.find(x=>x.i===d.i);if(v){if(!SH)sheet(v.p);form(v,d.u)}},pic:()=>$('vP').click(),nopic:()=>{F.ph='';picBox();const b=document.querySelector('#vPb button');b&&b.focus()},
+  guest:()=>{addGuest($('vO').value);$('vO').value='';tagBox();$('vO').focus()},gst:d=>{F.o=F.o.includes(d.n)?F.o.filter(x=>x!==d.n):[...F.o,d.n].slice(0,20);tagBox();const b=[...document.querySelectorAll('#vGb button')].find(x=>x.dataset.n===d.n);b&&b.focus()},
   tag:d=>{F.g.has(d.u)?F.g.delete(d.u):F.g.add(d.u);tagBox();const b=[...document.querySelectorAll('#vGb button')].find(x=>x.dataset.u===d.u);b&&b.focus()},
   off:async d=>{const i=SH;if(await save(U.uid,x=>{if(x.v.length>=500)throw new Error('The list is full at 500 visits.');if(!x.v.some(v=>v.x===d.i))x.v.push({i:rid(),x:d.i})},'You’re off that visit'))setTimeout(()=>{if(SH===i)sheet(i)},60)},
   fk:d=>{F.k=d.k;kinds();const b=document.querySelector(`#vK [data-k=${d.k}]`);b&&b.focus()},
   del:async(d,b)=>{if(!b._s){b._s=1;b.textContent='Tap again to delete it';return}const i=F.v.i,id=F.i;if(await save(F.u,x=>{x.v=x.v.filter(v=>v.i!==i);if(!x.v.some(v=>v.p===id))delete x.p[id]},'Visit deleted',F.v.f?{p:pPath(F.u,i)}:null))FG.shut()},
-  too:async d=>{const v=DOC[d.u]&&DOC[d.u].v.find(x=>x.i===d.i),p=places()[SH];if(!v)return;const i=SH;if(await save(U.uid,x=>{if(x.v.length>=500)throw new Error('The list is full at 500 visits.');x.v.push({...v,i:rid(),n:'',g:[],f:0});keepPlace(x,i,p)},'Added to your places'))setTimeout(()=>{if(SH===i)sheet(i)},60)},
+  too:async d=>{const v=DOC[d.u]&&DOC[d.u].v.find(x=>x.i===d.i),p=places()[SH];if(!v)return;const i=SH;if(await save(U.uid,x=>{if(x.v.length>=500)throw new Error('The list is full at 500 visits.');x.v.push({...v,i:rid(),n:'',g:[],o:[],f:0});keepPlace(x,i,p)},'Added to your places'))setTimeout(()=>{if(SH===i)sheet(i)},60)},
   later:async()=>{const i=SH,p=sheet.t||places()[i];if(await save(U.uid,d=>{if(Object.keys(d.p).length>=300)throw new Error('The list is full at 300 places.');keepPlace(d,i,p)},'Saved as not been yet')){FG.shut();goTo(MX(p.lo),MY(p.la),Math.max(MP.k,20000))}},
   drop:async()=>{const i=SH;if(await save(U.uid,d=>{delete d.p[i]},'Place removed'))FG.shut()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!busy&&A[b.dataset.a])A[b.dataset.a](b.dataset,b)});
 document.addEventListener('change',async e=>{if(e.target.id==='vP'&&F){const o=F,x=e.target.files[0];e.target.value='';if(!x)return;o.rd=true;$('vPb').innerHTML='<p class="mu" role="status">Reading the photo…</p>';let m='';try{o.ph=await shrink(x)}catch(z){m='That photo can’t be used. Try a JPEG or PNG.'}o.rd=false;if(F===o)picBox(m);return}if(e.target.id==='pw'){who=e.target.value;lim=25;draw()}if(e.target.id==='vW'&&F){F.u=e.target.value;tagBox()}if(e.target.id==='vY'){const o=$('vD').value;F.yr=e.target.checked;dateBox(F.yr?o.slice(0,4):'');kinds()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='vO'&&e.target.value.trim()){e.preventDefault();A.guest()}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target.id;if(f==='vf')saveVisit();if(f==='ff')seek();
   if(f==='nf'){const n=clean($('nN').value,80);if(!n){$('fE').textContent='Give it a name.';return}const t={n,la:pick.la,lo:pick.lo};pick=null;draw();sheet('m:'+rid(),t)}
   if(f==='fgl'){const u=await FG.signIn((m,p)=>db.signIn(m,p));if(u)try{await go(u)}catch(x){location.reload()}}});
