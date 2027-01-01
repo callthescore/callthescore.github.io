@@ -101,20 +101,22 @@ details.rwd{margin:0;padding:0;border:0;border-bottom:1px solid var(--line)}deta
 
 /* full width: the side gap grows a little with the screen */
 :root{--pg:clamp(22px,3vw,64px)}
-.map{--sea:#dfeaf1;--land:#fbfbf9;--landon:#ffdcc8;--edge:#b3bec6;--kc:#7a3fc4;--kh:#0b7a63;--ks:#c13a00;position:relative;height:min(66vh,640px);min-height:380px;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background:var(--sea)}
+.map{--sea:#dfeaf1;--land:#fbfbf9;--landon:#ffdcc8;--edge:#b3bec6;--kc:#7a3fc4;--kh:#0b7a63;--ks:#c13a00;--kw:#1d5fc2;position:relative;height:min(66vh,640px);min-height:380px;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background:var(--sea)}
 :root[data-theme="dark"] .map{--sea:#15222b;--land:#2c3137;--landon:#5a3320;--edge:#50595f}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .map{--sea:#15222b;--land:#2c3137;--landon:#5a3320;--edge:#50595f}}
 .map.dr{cursor:grabbing}.map.pk1{cursor:crosshair;outline:3px solid var(--ac);outline-offset:3px}.map canvas{position:absolute;inset:0;width:100%;height:100%}.pins{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.pin,.clu{position:absolute;left:0;top:0;pointer-events:auto;touch-action:none}.pin{width:44px;height:44px;margin:-40px 0 0 -22px;display:grid;place-items:center}.pin svg{width:28px;height:36px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}.pin svg>path:first-child{fill:var(--p);stroke:#fff;stroke-width:1.5}.pin.ks{--p:var(--ks);z-index:2}.pin.kc{--p:var(--kc);z-index:2}.pin.kh{--p:var(--kh);z-index:2}.pin.no svg>path:first-child{fill:#fff;stroke:#5d666d;stroke-width:2.2}.pin.no circle{fill:none;stroke:#5d666d;stroke-width:2}.pin:hover,.pin:focus-visible{z-index:5}
+.pin,.clu{position:absolute;left:0;top:0;pointer-events:auto;touch-action:none}.pin{width:44px;height:44px;margin:-40px 0 0 -22px;display:grid;place-items:center}.pin svg{width:28px;height:36px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}.pin svg>path:first-child{fill:var(--p);stroke:#fff;stroke-width:1.5}.pin.ks{--p:var(--ks);z-index:2}.pin.kc{--p:var(--kc);z-index:2}.pin.kh{--p:var(--kh);z-index:2}.pin.kw{--p:var(--kw);z-index:2}.pin.no svg>path:first-child{fill:#fff;stroke:#5d666d;stroke-width:2.2}.pin.no circle{fill:none;stroke:#5d666d;stroke-width:2}.pin:hover,.pin:focus-visible{z-index:5}
 .gl{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.gf{fill:#fff}
 .pin span{position:absolute;left:38px;top:10px;white-space:nowrap;font-size:13px;font-weight:600;background:var(--sf);color:var(--ink);border-radius:8px;padding:2px 8px;box-shadow:0 1px 4px rgba(0,0,0,.25);display:none;pointer-events:none}.nm .pin span,.pin:focus-visible span{display:block}@media(hover:hover){.pin:hover span{display:block}}
 .clu{width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:conic-gradient(#c13a00 var(--p),#7c868d 0);display:grid;place-items:center;box-shadow:0 1px 5px rgba(0,0,0,.35);z-index:3}.clu b{width:34px;height:34px;border-radius:50%;background:var(--sf);color:var(--ink);display:grid;place-items:center;font-size:14px;font-weight:680}
 .mz{position:absolute;right:12px;bottom:12px;display:grid;gap:8px}.mz button,.mq button{background:var(--sf);color:var(--ink);box-shadow:0 1px 5px rgba(0,0,0,.25);min-height:44px;min-width:44px;border-radius:12px;display:grid;place-items:center;font-size:15px;font-weight:560}.mq{position:absolute;left:12px;bottom:12px;display:flex;gap:8px}.mq button{padding:0 14px}
 .bar .seg{flex:none}.ps{margin:0 0 22px;gap:36px}.un{font-size:16px;font-weight:400;letter-spacing:0}.ps b{font-size:34px}.key{display:flex;flex-wrap:wrap;gap:6px 20px;margin:14px 0 40px}.key span{display:inline-flex;gap:7px;align-items:center}
-.kd{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--c)}.kd svg{width:24px;height:24px}.kd.ks{--c:#c13a00}.kd.kc{--c:#7a3fc4}.kd.kh{--c:#0b7a63}.key .kd{width:14px;height:14px}.kd.ko{background:#fff;border:2px solid #5d666d}
+.kd{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--c)}.kd svg{width:24px;height:24px}.kd.ks{--c:#c13a00}.kd.kc{--c:#7a3fc4}.kd.kh{--c:#0b7a63}.kd.kw{--c:#1d5fc2}.key .kd{width:14px;height:14px}.kd.ko{background:#fff;border:2px solid #5d666d}
 section>h2{margin-bottom:16px}.vs b{font-weight:600}.vx{display:block;font-size:15px;margin-top:3px;overflow-wrap:anywhere}.vs .x b,.vs small{overflow-wrap:anywhere}.rw>svg.i{width:18px;color:var(--ink2)}.vo{border-bottom:1px solid var(--line);padding-bottom:6px}.vo .rw{border:0}.vo .btn{margin-left:40px}.vl{margin:8px 0 4px}
 .nb2{margin-top:24px!important;padding:6px 26px!important;border:0!important}.dbt{display:grid;gap:10px;margin-top:16px}.fq{display:flex;gap:10px}.fq input{min-width:0;flex:1}
-@media(max-width:760px){.map{height:62vh;min-height:340px;margin:0 -16px;border-radius:0}.hd .btn{width:100%}.bar .seg{width:100%}.bar .seg button{flex:1;padding:0 8px}.bar select{flex:1 0 100%}.ps{gap:10px 26px}.ps b{font-size:28px}.nb2{padding:4px 20px!important}}
+@media(max-width:760px){.map{height:62vh;min-height:340px;margin:0 -16px;border-radius:0}.hd .btn{width:100%}.bar .seg{width:100%}.bar .seg button,#vK .seg button{flex:1 1 auto;padding:0 5px;font-size:14px;text-align:center}#vK .seg{display:flex}.bar select{flex:1 0 100%}.ps{gap:10px 26px}.ps b{font-size:28px}.nb2{padding:4px 20px!important}}
 #toast{top:auto;margin:0;width:max-content}.bar .seg button{text-align:center}
+.tg{display:flex;flex-wrap:wrap;gap:8px}.tg button{min-height:44px;padding:0 16px;border-radius:99px;background:var(--fill);font-size:15px;display:inline-flex;align-items:center;gap:6px}.tg button.on{background:var(--ac);color:var(--acT);font-weight:560}.tg svg{width:17px;height:17px}
+.ph{margin:10px 0 12px}.ph img{display:block;max-width:100%;max-height:56vh;border-radius:14px}.pb{display:flex;gap:10px;flex-wrap:wrap}.rw>svg.cam{width:20px;height:20px}.vl>.vo:last-child{border:0}
 </style>
 </head>
 <body>
@@ -294,12 +296,14 @@ function mapInit(tap){
   return e;
 }
 const setPins=(l,seen)=>{MP.pts=l;MP.seen=seen;MP.ck=0;mDraw()};
-/* ---------- Places: where everyone has been, for sport, concerts and holidays ----------
+/* ---------- Places: where everyone has been, for sport, concerts, holidays and work ----------
    One record each, places/{uid} = {name, v:[visits], p:{places that are not in the starting list}}
-   A visit: i id, p place, k kind (s sport, c concert, h holiday), d date or year, e last day, t what, r result, h hotel, n note */
+   A visit: i id, p place, k kind (s sport, c concert, h holiday, w work), d start date or year, e end date, t what, r result, h hotel, n note, g people tagged (their uids)
+   f set when it has a photo, which is kept on its own in places/{uid}/photos/{visit id} = {j: small jpeg} and only fetched when the place is opened
+   A tagged visit shows on that person's map too. {i, x:visit id} in someone's own list means they took themselves off that visit */
 const E=FG.esc,$=i=>document.getElementById(i),cnt=(n,w,p)=>n+' '+(n===1?w:p||w+'s');
-const KD={s:{n:'Sport',t:'What did you watch?',x:'Wigan Warriors v Leeds Rhinos',g:'<path class="gl" d="M9 9h10M9 18h10M14 9v9"/>'},c:{n:'Concert',t:'Who did you see?',x:'Artist or show',g:'<path class="gl" d="M12 17.500V9l6-1.500V16"/><circle class="gf" cx="10.500" cy="17.500" r="1.800"/><circle class="gf" cx="16.500" cy="16" r="1.800"/>'},h:{n:'Holiday',t:'What was the trip?',x:'Summer holiday, city break',g:'<circle class="gf" cx="14" cy="13.500" r="2.600"/><path class="gl" d="M14 7.500v1.200M14 18.300v1.200M8 13.500h1.200M18.800 13.500H20M9.800 9.300l.8.8M17.400 16.900l.8.8M18.200 9.300l-.8.8M10.600 16.900l-.8.8"/>'}};
-const KP={s:'Sport',c:'Concerts',h:'Holidays'};
+const KD={s:{n:'Sport',t:'What did you watch?',x:'Wigan Warriors v Leeds Rhinos',g:'<path class="gl" d="M9 9h10M9 18h10M14 9v9"/>'},c:{n:'Concert',t:'Who did you see?',x:'Artist or show',g:'<path class="gl" d="M12 17.500V9l6-1.500V16"/><circle class="gf" cx="10.500" cy="17.500" r="1.800"/><circle class="gf" cx="16.500" cy="16" r="1.800"/>'},h:{n:'Holiday',t:'What was the trip?',x:'Summer holiday, city break',g:'<circle class="gf" cx="14" cy="13.500" r="2.600"/><path class="gl" d="M14 7.500v1.200M14 18.300v1.200M8 13.500h1.200M18.800 13.500H20M9.800 9.300l.8.8M17.400 16.900l.8.8M18.200 9.300l-.8.8M10.600 16.900l-.8.8"/>'},w:{n:'Work',t:'What was the trip for?',x:'Conference, client visit',g:'<path class="gl" d="M8.500 11h11v7.500h-11zM12 11V8.800h4V11M8.500 14.500h11"/>'}};
+const KP={s:'Sport',c:'Concerts',h:'Holidays',w:'Work'};
 let db=null,U=null,AC=null,DOC=null,WHO={},who='',kind='',lim=25,busy=false,pick=null,err='';
 const mapEl=mapInit((x,y)=>{if(pick)pinAt(x,y)});
 const day=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].map((n,i)=>String(n).padStart(i?2:4,'0')).join('-')};
@@ -313,26 +317,47 @@ const clean=(s,n)=>String(s||'').replace(/\s+/g,' ').trim().slice(0,n);
 const BASE={};PRE.forEach(([g,n,w,la,lo])=>BASE['w:'+w]={n,la,lo,g});
 const places=()=>{const o={};Object.values(DOC||{}).forEach(d=>Object.entries(d.p||{}).forEach(([i,p])=>{if(p&&isFinite(p.la)&&isFinite(p.lo))o[i]=p}));return Object.assign(o,BASE)};
 const people=()=>Object.keys({...WHO,...DOC}).map(u=>({u,n:(DOC[u]&&DOC[u].name)||WHO[u]||'Someone'})).filter(p=>p.u!=='admin').sort((a,b)=>a.n.localeCompare(b.n));
-const visits=(w,k)=>{const P=places();return Object.entries(DOC||{}).filter(([u])=>!w||u===w).flatMap(([u,d])=>(d.v||[]).filter(v=>P[v.p]&&(!k||v.k===k)).map(v=>({...v,u,w:d.name})))};
+const nameOf=u=>(DOC[u]&&DOC[u].name)||WHO[u]||'';
+/* who is tagged on a visit, leaving out anyone who took themselves off it */
+const tags=(v,u)=>(Array.isArray(v.g)?v.g:[]).filter((x,i,l)=>x!==u&&l.indexOf(x)===i&&nameOf(x)&&!(DOC[x]&&DOC[x].x.has(v.i)));
+const alike=(a,b)=>a.p===b.p&&a.d===b.d&&plain(a.t)===plain(b.t);
+const visits=(w,k)=>{const P=places(),l=Object.entries(DOC||{}).flatMap(([u,d])=>(d.v||[]).filter(v=>P[v.p]&&(!k||v.k===k)).map(v=>({...v,u,w:d.name,g:tags(v,u)})));
+  if(!w)return l;const own=l.filter(v=>v.u===w);return [...own,...l.filter(v=>v.u!==w&&v.g.includes(w)&&!own.some(o=>alike(o,v)))]};
+const list=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
+/* the people line: everyone on it, or who they were with when looking at one person */
+const crowd=(v,w)=>{const g=v.g.map(nameOf);if(!w)return v.w+(g.length?' with '+list(g):'');const o=[v.u,...v.g].filter(x=>x!==w).map(nameOf);return o.length?'With '+list(o):''};
 const newest=(a,b)=>(b.d||'').localeCompare(a.d||'')||b.i.localeCompare(a.i);
 const isA=()=>!!AC&&!!AC.a,mine=u=>isA()||u===U.uid,home=p=>countryAt(p.la,p.lo)==='United Kingdom';
-/* a hotel is asked for on every holiday, and for sport and concerts outside the UK */
-const stays=(k,p)=>k==='h'||!home(p);
+/* a hotel is asked for on every holiday and work trip, and for sport and concerts outside the UK */
+const stays=(k,p)=>k==='h'||k==='w'||!home(p);
 
 /* ---------- saving: always on top of the newest online copy ---------- */
-async function save(u,fn,ok){
+async function save(u,fn,ok,pic){
   if(busy)return false;busy=true;document.querySelectorAll('#fgd .btn').forEach(b=>b.disabled=true);let r=true;
-  try{await db.tx(async(get,set)=>{const o=await get('places/'+u)||{},d={name:clean(o.name||(u===U.uid?AC.n:WHO[u])||'Player',40),v:o.v||[],p:o.p||{}};fn(d);
-    set('places/'+u,d)});FG.toast(ok)}
+  try{await db.tx(async(get,set,del)=>{const o=await get('places/'+u)||{},d={name:clean(o.name||(u===U.uid?AC.n:WHO[u])||'Player',40),v:o.v||[],p:o.p||{}};fn(d);
+    set('places/'+u,d);if(pic)pic.j?set(pic.p,{j:pic.j}):del(pic.p)});FG.toast(ok)}
   catch(e){console.warn(e);r=false;const m=$('fE');const t=/permission/.test(e.code||'')?'You can’t change that.':/long|full/.test(e.message||'')?e.message:'Not saved. Check your connection and try again.';m?m.textContent=t:FG.toast(t)}
   busy=false;document.querySelectorAll('#fgd .btn').forEach(b=>b.disabled=false);return r;
 }
 const keepPlace=(d,i,p)=>{if(!BASE[i])d.p[i]={n:p.n,la:p.la,lo:p.lo}};
 
+/* ---------- photos: made small on this device first, which also removes the location a phone stores in them ---------- */
+const CAM='<svg class="i cam" viewBox="0 0 24 24" role="img" aria-label="Has a photo"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/></svg>',PH={},okPic=j=>typeof j==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(j),pPath=(u,i)=>'places/'+u+'/photos/'+i;
+async function shrink(file){
+  let b;try{b=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){b=await new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const m=new Image();m.onload=()=>ok(m);m.onerror=no;m.src=r.result};r.readAsDataURL(file)})}
+  const w=b.width,h=b.height;if(!w||!h)throw new Error('empty');
+  for(const [max,q] of [[1400,.8],[1200,.72],[1000,.65],[800,.55],[600,.5]]){const s=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);const j=c.toDataURL('image/jpeg',q);if(j.length<=350000&&okPic(j))return j}
+  throw new Error('big');
+}
+async function photo(u,v){const k=u+'/'+v.i+'/'+v.f;if(!PH[k]){const d=await db.get(pPath(u,v.i));if(!d||!okPic(d.j))throw new Error('none');PH[k]=d.j}return PH[k]}
+/* fill in the photos shown in the pop-up */
+function photos(){document.querySelectorAll('#fgd [data-ph]').forEach(async e=>{const [u,i]=e.dataset.ph.split('|'),v=DOC[u]&&DOC[u].v.find(x=>x.i===i);if(!v)return;try{const j=await photo(u,v);if(e.isConnected)e.innerHTML=`<img src="${j}" alt="${E('Photo from '+(v.t||KD[v.k].n))}">`}catch(x){if(e.isConnected)e.innerHTML='<p class="sm mu">The photo could not be loaded.</p>'}})}
+const frame=(u,v)=>v.f?`<div class="ph" data-ph="${E(u)}|${E(v.i)}"><div class="sk" style="height:180px"></div></div>`:'';
+
 /* ---------- the page ---------- */
 const NAV=()=>FG.nav({g:'',page:'places',tabs:[],items:[],redraw:draw,...(U&&AC?{name:AC.n,role:isA()?'Main admin':'Player',go:()=>location.assign('players.html#out'),end:[[''],['out','out','Sign out']]}:{})});
-function row(v,P,one){const p=P[v.p],ex=[v.r,v.h&&'Stayed at '+v.h,v.n].filter(Boolean);
-  return `<button class="rw vs" data-a="${one?'edit':'pin'}" data-id="${E(v.p)}" data-i="${E(v.i)}" data-u="${E(v.u)}"><i class="kd k${v.k}"><svg viewBox="7 6.500 14 14" aria-hidden="true">${KD[v.k].g}</svg></i><span class="x"><b>${E(v.t||KD[v.k].n)}</b><small>${one?'':E(p.n)+', '}${E(when(v))}${!who||one?', '+E(v.w):''}</small>${ex.length?`<span class="vx">${ex.map(E).join('<br>')}</span>`:''}</span>${later(v)?'<span class="pill a">Coming up</span>':''}${one?'':FG.ic('right')}</button>`}
+function row(v,P,one){const p=P[v.p],ex=[one||!who?'':crowd(v,who),v.r,v.h&&'Stayed at '+v.h,v.n].filter(Boolean);
+  return `<button class="rw vs" data-a="${one?'edit':'pin'}" data-id="${E(v.p)}" data-i="${E(v.i)}" data-u="${E(v.u)}"><i class="kd k${v.k}"><svg viewBox="7 6.500 14 14" aria-hidden="true">${KD[v.k].g}</svg></i><span class="x"><b>${E(v.t||KD[v.k].n)}</b><small>${one?'':E(p.n)+', '}${E(when(v))}${!who||one?', '+E(crowd(v)):''}</small>${ex.length?`<span class="vx">${ex.map(E).join('<br>')}</span>`:''}</span>${v.f&&!one?CAM:''}${later(v)?'<span class="pill a">Coming up</span>':''}${one?'':FG.ic('right')}</button>`}
 function draw(){
   const m=$('app');if(!DOC){m.innerHTML=NAV()+(err||'<main><div class="sk" style="height:52px;width:40%"></div><div class="sk" style="height:420px;margin-top:28px;border-radius:20px"></div></main>');return}
   const back=FG.keep(m),P=places(),V=visits(who,kind).sort(newest),been={};V.forEach(v=>{if(!later(v)&&!been[v.p])been[v.p]=v.k});
@@ -340,12 +365,12 @@ function draw(){
   const sl=Object.keys(BASE).filter(i=>BASE[i].g==='s'),no=show.filter(i=>!been[i]).sort((a,b)=>P[a].n.localeCompare(P[b].n)),nP=Object.keys(been).length,ps=people(),me=who===U.uid,wn=who&&(ps.find(p=>p.u===who)||{}).n;
   if(me&&!kind){FG.ls('fg-places',JSON.stringify({n:AC.n,p:nP,c:cs.size}))}
   const st=[[nP,'',nP===1?'place':'places'],[cs.size,'',cs.size===1?'country':'countries'],...(kind===''||kind==='s'?[[sl.filter(i=>been[i]).length,' of '+sl.length,'Super League grounds']]:[])];
-  m.innerHTML=NAV()+`<main><div class="hd"><div><h1 tabindex="-1">Places</h1><p class="lead">${me?'Everywhere you have been':wn?'Everywhere '+E(wn)+' has been':'Everywhere everyone has been'} for sport, concerts and holidays.</p></div><button class="btn" data-a="add">${FG.ic('plus')}Add a place</button></div>
+  m.innerHTML=NAV()+`<main><div class="hd"><div><h1 tabindex="-1">Places</h1><p class="lead">${me?'Everywhere you have been':wn?'Everywhere '+E(wn)+' has been':'Everywhere everyone has been'} for sport, concerts, holidays and work.</p></div><button class="btn" data-a="add">${FG.ic('plus')}Add a place</button></div>
   <div class="bar"><select id="pw" aria-label="Whose places">${isA()?'':`<option value="${E(U.uid)}" ${me?'selected':''}>My places</option>`}<option value="" ${who?'':'selected'}>Everyone</option>${ps.filter(p=>isA()||p.u!==U.uid).map(p=>`<option value="${E(p.u)}" ${p.u===who?'selected':''}>${E(p.n)}</option>`).join('')}</select>${FG.seg([['','All'],...Object.entries(KP)],kind,k=>`data-a="kind" data-k="${k}"`)}</div>
   <div class="stat ps">${st.map(x=>`<div><b class="num">${x[0]}${x[1]?`<span class="mu un">${x[1]}</span>`:''}</b><span class="sm mu">${x[2]}</span></div>`).join('')}</div>
   ${pick?`<div class="note" id="pkN"><span>Move the map, then tap where ${pick.n?'<b>'+E(pick.n)+'</b>':'the place'} is. Zoom in first to get it closer.</span><button class="btn q s" data-a="unpick">Cancel</button></div>`:''}
   <div id="mapbox"></div>
-  <p class="key sm mu"><span><i class="kd ks"></i>Sport</span><span><i class="kd kc"></i>Concert</span><span><i class="kd kh"></i>Holiday</span><span><i class="kd ko"></i>Not been yet</span></p>
+  <p class="key sm mu"><span><i class="kd ks"></i>Sport</span><span><i class="kd kc"></i>Concert</span><span><i class="kd kh"></i>Holiday</span><span><i class="kd kw"></i>Work</span><span><i class="kd ko"></i>Not been yet</span></p>
   <section><h2>Visits</h2><div class="card ls">${V.length?V.slice(0,lim).map(v=>row(v,P)).join('')+(V.length>lim?`<button class="btn t fw" data-a="more">Show ${V.length-lim} more</button>`:''):`<div class="empty"><h3>No visits here yet</h3><p class="mu">${me||isA()?'Tap a pin on the map, or add a place.':'They will show here once added.'}</p></div>`}</div></section>
   ${no.length?`<details class="card nb2"><summary>${FG.ic('chev')}${cnt(no.length,'place')} not been to yet</summary><div>${no.map(i=>`<button class="rw" data-a="pin" data-id="${E(i)}"><span class="x">${E(P[i].n)}<small>${E(countryAt(P[i].la,P[i].lo))}</small></span>${FG.ic('right')}</button>`).join('')}</div></details>`:''}</main>`;
   $('mapbox').replaceWith(mapEl);mapEl.classList.toggle('pk1',!!pick);
@@ -353,36 +378,43 @@ function draw(){
   const dt=m.querySelector('.nb2');if(dt){dt.open=draw.o;dt.ontoggle=()=>{draw.o=dt.open}}back();
 }
 
+/* tidy up when the pop-up closes, unless it has already been opened again */
+const gone=(d,f)=>{d._f=()=>{if(d.open)gone(d,f);else f()}};
+
 /* ---------- one place ---------- */
 let SH='';
 function sheet(i,tmp){
-  const p=tmp||places()[i];if(!p)return FG.shut();SH=i;sheet.t=tmp;const P={...places(),[i]:p},l=visits().filter(v=>v.p===i).sort(newest),saved=!BASE[i]&&DOC[U.uid]&&DOC[U.uid].p[i],me=!isA()&&l.some(v=>v.u===U.uid);
-  const d=FG.dlg(E(p.n),`<p class="mu">${E(countryAt(p.la,p.lo)||'At sea')}${l.length?'':'. Nobody has added a visit yet.'}</p>${l.length?`<div class="vl">${l.map(v=>mine(v.u)?row(v,P,1):`<div class="vo">${row(v,P,1).replace('<button','<div').replace('</button>','</div>').replace(/ data-a="[^"]*"/,'')}${l.some(x=>x.u===U.uid&&x.t===v.t&&x.d===v.d)?'':`<button class="btn t s" data-a="too" data-u="${E(v.u)}" data-i="${E(v.i)}">I was there too</button>`}</div>`).join('')}</div>`:''}<p class="neg" id="fE" role="alert"></p><div class="dbt"><button class="btn fw" data-a="visit">${me?'Add another visit':'Add a visit'}</button>${!BASE[i]&&!saved&&!me&&!isA()&&!l.length?'<button class="btn q fw" data-a="later">Save it as not been yet</button>':''}${saved&&!me?'<button class="btn q fw" data-a="drop">Remove this place</button>':''}</div>`);d._f=()=>{SH=''};
+  const p=tmp||places()[i];if(!p)return FG.shut();SH=i;sheet.t=tmp;const P={...places(),[i]:p},l=visits().filter(v=>v.p===i).sort(newest),saved=!BASE[i]&&DOC[U.uid]&&DOC[U.uid].p[i],me=!isA()&&l.some(v=>v.u===U.uid),on=v=>!isA()&&v.g.includes(U.uid);
+  const d=FG.dlg(E(p.n),`<p class="mu">${E(countryAt(p.la,p.lo)||'At sea')}${l.length?'':'. Nobody has added a visit yet.'}</p>${l.length?`<div class="vl">${l.map(v=>mine(v.u)?`<div class="vo">${row(v,P,1)}${frame(v.u,v)}</div>`:`<div class="vo">${row(v,P,1).replace('<button','<div').replace('</button>','</div>').replace(/ data-a="[^"]*"/,'')}${frame(v.u,v)}${on(v)?`<button class="btn t s" data-a="off" data-i="${E(v.i)}">Take me off this</button>`:l.some(x=>x.u===U.uid&&alike(x,v))?'':`<button class="btn t s" data-a="too" data-u="${E(v.u)}" data-i="${E(v.i)}">I was there too</button>`}</div>`).join('')}</div>`:''}<p class="neg" id="fE" role="alert"></p><div class="dbt"><button class="btn fw" data-a="visit">${me?'Add another visit':'Add a visit'}</button>${!BASE[i]&&!saved&&!me&&!isA()&&!l.length?'<button class="btn q fw" data-a="later">Save it as not been yet</button>':''}${saved&&!me?'<button class="btn q fw" data-a="drop">Remove this place</button>':''}</div>`);F=null;gone(d,()=>{SH=''});photos();
 }
 
 /* ---------- add or change a visit ---------- */
 let F=null;
 function form(v,u){
-  const p=sheet.t||places()[SH];if(!p)return;F={i:SH,p,t:sheet.t,v:v||{k:kind||(p.g?'s':'h'),d:'',e:'',t:'',r:'',h:'',n:''},u:u||(isA()?who:U.uid),old:!!v};F.k=F.v.k;F.yr=F.v.d.length===4;
+  const p=sheet.t||places()[SH];if(!p)return;F={i:SH,p,t:sheet.t,v:v||{k:kind||(p.g?'s':'h'),d:'',e:'',t:'',r:'',h:'',n:'',g:[]},u:u||(isA()?who:U.uid),old:!!v};F.k=F.v.k;F.yr=F.v.d.length===4;
   const f=F.v,ps=people();
   const d=FG.dlg(E(p.n),`<form id="vf">${isA()&&!F.old?`<label class="fl" for="vW">Whose visit?</label><select id="vW"><option value="">Choose a person</option>${ps.map(x=>`<option value="${E(x.u)}" ${x.u===F.u?'selected':''}>${E(x.n)}</option>`).join('')}</select>`:''}
   <div id="vK" style="margin-top:14px"></div><label class="fl" for="vT" id="vTl"></label><input id="vT" maxlength="100" autocomplete="off" value="${E(f.t)}">
-  <div class="fg2"><div><label class="fl" for="vD" id="vDl"></label><input id="vD"></div><div id="vEb"><label class="fl" for="vE">Last day</label><input id="vE" type="date" value="${E(f.e)}"></div></div>
+  <div class="fg2"><div><label class="fl" for="vD" id="vDl"></label><input id="vD"></div><div id="vEb"><label class="fl" for="vE">End date</label><input id="vE" type="date" value="${E(f.e)}"></div></div>
   <label class="ck"><input type="checkbox" id="vY" ${F.yr?'checked':''}>I only know the year</label>
   <div id="vRb"><label class="fl" for="vR">Result</label><input id="vR" maxlength="60" autocomplete="off" placeholder="Wigan 24–18 Leeds" value="${E(f.r)}"></div>
   <div id="vHb"><label class="fl" for="vH">Hotel</label><input id="vH" maxlength="80" autocomplete="off" placeholder="Where you stayed" value="${E(f.h)}"></div>
-  <label class="fl" for="vN">Note</label><input id="vN" maxlength="200" autocomplete="off" placeholder="Anything to remember" value="${E(f.n)}">
+  <span class="fl" id="vPl">Photo</span><div id="vPb" role="group" aria-labelledby="vPl"></div><input type="file" id="vP" accept="image/*" hidden><div id="vGb"></div><label class="fl" for="vN">Note</label><input id="vN" maxlength="200" autocomplete="off" placeholder="Anything to remember" value="${E(f.n)}">
   <p class="neg" id="fE" role="alert" style="min-height:1.5em;margin-top:10px"></p><div class="dbt" style="margin-top:6px"><button class="btn fw">Save</button>${F.old?'<button type="button" class="btn t d fw" data-a="del">Delete this visit</button>':''}</div></form>`);
-  d._f=()=>{F=null;SH=''};kinds();dateBox(f.d);
+  gone(d,()=>{F=null;SH=''});F.g=new Set(tags(f,F.u));kinds();dateBox(f.d);tagBox();picBox();
 }
-function kinds(){const k=F.k,s=stays(k,F.p);$('vK').innerHTML=FG.seg(Object.keys(KD).map(x=>[x,KD[x].n]),k,x=>`type="button" data-a="fk" data-k="${x}"`);$('vTl').textContent=KD[k].t;$('vT').placeholder=KD[k].x;$('vRb').hidden=k!=='s';$('vHb').hidden=!s;$('vEb').hidden=!s||F.yr;$('vDl').textContent=F.yr?'Year':s?'First day':'Date'}
-function dateBox(v){const e=$('vD');e.type=F.yr?'text':'date';e.inputMode=F.yr?'numeric':'';e.maxLength=F.yr?4:20;e.placeholder=F.yr?'2019':'';e.value=v||'';$('vEb').hidden=!stays(F.k,F.p)||F.yr}
+function kinds(){const k=F.k,s=stays(k,F.p);$('vK').innerHTML=FG.seg(Object.keys(KD).map(x=>[x,KD[x].n]),k,x=>`type="button" data-a="fk" data-k="${x}"`);$('vTl').textContent=KD[k].t;$('vT').placeholder=KD[k].x;$('vRb').hidden=k!=='s';$('vHb').hidden=!s;$('vEb').hidden=F.yr;$('vDl').textContent=F.yr?'Year':'Start date'}
+/* F.ph: undefined leaves the photo alone, '' takes it off, anything else is the new one */
+function picBox(m){const has=F.ph||F.ph===undefined&&F.v.f;$('vPb').innerHTML=`${F.ph?`<div class="ph"><img src="${F.ph}" alt="Your new photo"></div>`:has?frame(F.u,F.v):''}<div class="pb"><button type="button" class="btn q s" data-a="pic">${has?'Change photo':'Add a photo'}</button>${has?'<button type="button" class="btn t s" data-a="nopic">Remove photo</button>':''}</div><p class="neg sm" role="alert">${m||''}</p>`;if(!F.ph&&has)photos()}
+function tagBox(){const l=people().filter(p=>p.u!==F.u);$('vGb').innerHTML=l.length?`<span class="fl" id="vGl">Who else was there?</span><div class="tg" role="group" aria-labelledby="vGl">${l.map(p=>`<button type="button" class="${F.g.has(p.u)?'on':''}" aria-pressed="${F.g.has(p.u)}" data-a="tag" data-u="${E(p.u)}">${F.g.has(p.u)?FG.ic('check'):''}${E(p.n)}</button>`).join('')}</div>`:''}
+function dateBox(v){const e=$('vD');e.type=F.yr?'text':'date';e.inputMode=F.yr?'numeric':'';e.maxLength=F.yr?4:20;e.placeholder=F.yr?'2019':'';e.value=v||'';$('vEb').hidden=F.yr}
 async function saveVisit(){
   const m=t=>{$('fE').textContent=t},g=i=>$(i).value,k=F.k,s=stays(k,F.p),u=isA()&&!F.old?g('vW'):F.u,bad=$('vD').validity.badInput||$('vE').validity.badInput;
-  const v={i:F.v.i||rid(),p:F.i,k,d:g('vD').trim(),e:s&&!F.yr?g('vE'):'',t:clean(g('vT'),100),r:k==='s'?clean(g('vR'),60):'',h:s?clean(g('vH'),80):'',n:clean(g('vN'),200)};
+  const v={i:F.v.i||rid(),p:F.i,k,d:g('vD').trim(),e:F.yr?'':g('vE'),t:clean(g('vT'),100),r:k==='s'?clean(g('vR'),60):'',h:s?clean(g('vH'),80):'',n:clean(g('vN'),200),g:[...F.g].filter(x=>x!==u)};if(F.rd)return m('Wait a moment, the photo is still being read.');
+  const f=F.ph?Date.now():F.ph===''?0:F.v.f||0,pic=F.ph?{p:pPath(u,v.i),j:F.ph}:F.ph===''&&F.v.f?{p:pPath(u,v.i)}:null;if(f)v.f=f;
   if(!u)return m('Choose whose visit it is.');if(bad||v.d&&!(F.yr?/^(19|20)\d\d$/:/^(19|20)\d\d-\d\d-\d\d$/).test(v.d))return m(F.yr?'Enter the year as four numbers, like 2019.':'Check the date.');
-  if(v.e&&!v.d)return m('Add the first day too.');if(v.e&&v.e<v.d)return m('The last day is before the first day.');if(v.e===v.d)v.e='';
-  const i=F.i,p=F.p,ok=await save(u,d=>{const n=d.v.findIndex(x=>x.i===v.i);if(n>-1)d.v[n]=v;else{if(d.v.length>=500)throw new Error('The list is full at 500 visits.');d.v.push(v)}keepPlace(d,i,p)},later(v)?'Saved as coming up':'Visit saved');
+  if(v.e&&!v.d)return m('Add the start date too.');if(v.e&&v.e<v.d)return m('The end date is before the start date.');if(v.e===v.d)v.e='';
+  const i=F.i,p=F.p,ok=await save(u,d=>{const n=d.v.findIndex(x=>x.i===v.i);if(n>-1)d.v[n]=v;else{if(d.v.length>=500)throw new Error('The list is full at 500 visits.');d.v.push(v)}keepPlace(d,i,p)},later(v)?'Saved as coming up':'Visit saved',pic);
   if(ok){FG.shut();if(who&&who!==u){who=u}if(kind&&kind!==k)kind='';draw();goTo(MX(p.lo),MY(p.la),Math.max(MP.k,20000))}
 }
 
@@ -411,14 +443,17 @@ const A={
     if(s*KX<40||MP.k>KX*.9)FG.dlg('Places here',l.map(p=>`<button class="rw" data-a="pin" data-id="${E(p.id)}"><span class="x"><b>${E(p.n)}</b><small>${p.k?'Been':'Not been yet'}</small></span>${FG.ic('right')}</button>`).join(''));else fit(l,KX)},
   hit:d=>{const p=FR[d.n];sheet(p.i,places()[p.i]?undefined:{n:p.n,la:p.la,lo:p.lo})},
   tap:()=>{pick={n:clean($('fQ').value,80)};FG.shut();draw();mapEl.scrollIntoView({block:'center'})},unpick:()=>{pick=null;draw()},
-  visit:()=>form(),edit:d=>{const v=(DOC[d.u]||{v:[]}).v.find(x=>x.i===d.i);if(v){if(!SH)sheet(v.p);form(v,d.u)}},fk:d=>{F.k=d.k;kinds();const b=document.querySelector(`#vK [data-k=${d.k}]`);b&&b.focus()},
-  del:async(d,b)=>{if(!b._s){b._s=1;b.textContent='Tap again to delete it';return}const i=F.v.i,id=F.i;if(await save(F.u,x=>{x.v=x.v.filter(v=>v.i!==i);if(!x.v.some(v=>v.p===id))delete x.p[id]},'Visit deleted'))FG.shut()},
-  too:async d=>{const v=DOC[d.u]&&DOC[d.u].v.find(x=>x.i===d.i),p=places()[SH];if(!v)return;const i=SH;if(await save(U.uid,x=>{if(x.v.length>=500)throw new Error('The list is full at 500 visits.');x.v.push({...v,i:rid(),n:''});keepPlace(x,i,p)},'Added to your places'))setTimeout(()=>{if(SH===i)sheet(i)},60)},
+  visit:()=>form(),edit:d=>{const v=(DOC[d.u]||{v:[]}).v.find(x=>x.i===d.i);if(v){if(!SH)sheet(v.p);form(v,d.u)}},pic:()=>$('vP').click(),nopic:()=>{F.ph='';picBox();const b=document.querySelector('#vPb button');b&&b.focus()},
+  tag:d=>{F.g.has(d.u)?F.g.delete(d.u):F.g.add(d.u);tagBox();const b=[...document.querySelectorAll('#vGb button')].find(x=>x.dataset.u===d.u);b&&b.focus()},
+  off:async d=>{const i=SH;if(await save(U.uid,x=>{if(x.v.length>=500)throw new Error('The list is full at 500 visits.');if(!x.v.some(v=>v.x===d.i))x.v.push({i:rid(),x:d.i})},'You’re off that visit'))setTimeout(()=>{if(SH===i)sheet(i)},60)},
+  fk:d=>{F.k=d.k;kinds();const b=document.querySelector(`#vK [data-k=${d.k}]`);b&&b.focus()},
+  del:async(d,b)=>{if(!b._s){b._s=1;b.textContent='Tap again to delete it';return}const i=F.v.i,id=F.i;if(await save(F.u,x=>{x.v=x.v.filter(v=>v.i!==i);if(!x.v.some(v=>v.p===id))delete x.p[id]},'Visit deleted',F.v.f?{p:pPath(F.u,i)}:null))FG.shut()},
+  too:async d=>{const v=DOC[d.u]&&DOC[d.u].v.find(x=>x.i===d.i),p=places()[SH];if(!v)return;const i=SH;if(await save(U.uid,x=>{if(x.v.length>=500)throw new Error('The list is full at 500 visits.');x.v.push({...v,i:rid(),n:'',g:[],f:0});keepPlace(x,i,p)},'Added to your places'))setTimeout(()=>{if(SH===i)sheet(i)},60)},
   later:async()=>{const i=SH,p=sheet.t||places()[i];if(await save(U.uid,d=>{if(Object.keys(d.p).length>=300)throw new Error('The list is full at 300 places.');keepPlace(d,i,p)},'Saved as not been yet')){FG.shut();goTo(MX(p.lo),MY(p.la),Math.max(MP.k,20000))}},
   drop:async()=>{const i=SH;if(await save(U.uid,d=>{delete d.p[i]},'Place removed'))FG.shut()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!busy&&A[b.dataset.a])A[b.dataset.a](b.dataset,b)});
-document.addEventListener('change',e=>{if(e.target.id==='pw'){who=e.target.value;lim=25;draw()}if(e.target.id==='vY'){const o=$('vD').value;F.yr=e.target.checked;dateBox(F.yr?o.slice(0,4):'');kinds()}});
+document.addEventListener('change',async e=>{if(e.target.id==='vP'&&F){const o=F,x=e.target.files[0];e.target.value='';if(!x)return;o.rd=true;$('vPb').innerHTML='<p class="mu" role="status">Reading the photo…</p>';let m='';try{o.ph=await shrink(x)}catch(z){m='That photo can’t be used. Try a JPEG or PNG.'}o.rd=false;if(F===o)picBox(m);return}if(e.target.id==='pw'){who=e.target.value;lim=25;draw()}if(e.target.id==='vW'&&F){F.u=e.target.value;tagBox()}if(e.target.id==='vY'){const o=$('vD').value;F.yr=e.target.checked;dateBox(F.yr?o.slice(0,4):'');kinds()}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target.id;if(f==='vf')saveVisit();if(f==='ff')seek();
   if(f==='nf'){const n=clean($('nN').value,80);if(!n){$('fE').textContent='Give it a name.';return}const t={n,la:pick.la,lo:pick.lo};pick=null;draw();sheet('m:'+rid(),t)}
   if(f==='fgl'){const u=await FG.signIn((m,p)=>db.signIn(m,p));if(u)try{await go(u)}catch(x){location.reload()}}});
@@ -429,9 +464,9 @@ const oops=(h,t)=>{err=`<main><div class="card empty"><h2>${h}</h2><p class="mu"
 async function go(u){
   const a=await FG.access(u,db.get);if(!a.a&&!a.d&&!a.s){await db.signOut();FG.ls('fg-acc',null);return login('You can’t open this yet. Ask the admin.')}
   U=u;AC=a;who=a.a?'':u.uid;
-  if(a.a){const [p,s,v]=await Promise.all(['pot/public','sl/public','sl/private'].map(x=>db.get(x).catch(()=>null))),on=(i,n)=>{if(i&&!WHO[i])WHO[i]=n};((p||{}).people||[]).forEach(x=>on(x.uid,x.n));Object.entries((p||{}).uids||{}).forEach(([n,i])=>on(i,n));((s||{}).list||[]).forEach(x=>on(((v||{}).uids||{})[x.id],x.n))}
+  {const [p,s,v]=await Promise.all(['pot/public','sl/public',a.a?'sl/private':''].map(x=>x?db.get(x).catch(()=>null):null)),on=(i,n)=>{if(i&&!WHO[i])WHO[i]=n};((p||{}).people||[]).forEach(x=>on(x.uid,x.n));Object.entries((p||{}).uids||{}).forEach(([n,i])=>on(i,n));((s||{}).list||[]).forEach(x=>on(((v||{}).uids||{})[x.id],x.n))}
   db.onUser&&db.onUser(z=>{if((z?z.uid:'')!==u.uid)location.reload()});
-  db.watchList('places',o=>{DOC={};Object.keys(o).forEach(k=>DOC[k]={name:o[k].name||WHO[k]||'Someone',v:(o[k].v||[]).filter(v=>v&&KD[v.k]&&v.i&&v.p),p:o[k].p||{}});draw();if(SH&&!F)sheet(SH,sheet.t&&!places()[SH]?sheet.t:undefined);},
+  db.watchList('places',o=>{DOC={};Object.keys(o).forEach(k=>DOC[k]={name:o[k].name||WHO[k]||'Someone',x:new Set((o[k].v||[]).filter(v=>v&&v.x).map(v=>v.x)),v:(o[k].v||[]).filter(v=>v&&KD[v.k]&&v.i&&v.p),p:o[k].p||{}});draw();if(SH&&!F)sheet(SH,sheet.t&&!places()[SH]?sheet.t:undefined);},
     e=>{console.warn(e);if(!FG.kicked(e))oops('Places can’t be opened','Try again in a minute. If it keeps happening, tell the admin.')});
 }
 (async()=>{draw();try{db=await fbDb();const u=db.user();if(u)await go(u);else await login()}catch(e){console.error(e);oops('Could not connect','Check your internet connection, then reload the page.')}})();

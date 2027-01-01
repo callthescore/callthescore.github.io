@@ -245,7 +245,7 @@ function askGame(){
   FG.dlg('Which game?',l.map(g=>`<a class="rw" href="${FG.GA[g].f}#picks"><span class="x"><b>${FG.GA[g].n}</b><small>${s[g].left?cnt(s[g].left,'pick')+' to make'+(s[g].by?', close'+(s[g].left===1?'s ':' ')+(/^\w+day/.test(s[g].by)?'on ':'')+E(s[g].by):''):'Nothing left to pick'}</small></span>${FG.ic('right')}</a>`).join(''));
 }
 /* places: the figures come from the last time this person opened the page on this device */
-function plc(A){const p=FG.get('places'),k=A&&p.n===A.n&&p.p;return `<a class="card go plc" href="places.html">${FG.ic('pinm')}<span class="x"><h2>Places</h2><span class="mu">${k?`You have been to ${cnt(p.p,'place')} in ${p.c===1?'1 country':p.c+' countries'}`:'A map of where everyone has been for sport, concerts and holidays'}</span></span>${FG.ic('right')}</a>`}
+function plc(A){const p=FG.get('places'),k=A&&p.n===A.n&&p.p;return `<a class="card go plc" href="places.html">${FG.ic('pinm')}<span class="x"><h2>Places</h2><span class="mu">${k?`You have been to ${cnt(p.p,'place')} in ${p.c===1?'1 country':p.c+' countries'}`:'A map of where everyone has been for sport, concerts, holidays and work'}</span></span>${FG.ic('right')}</a>`}
 function home(){
   if(FG.one())return location.replace(FG.GA[FG.one()].f);
   const s={darts:FG.get('darts'),sl:FG.get('sl')},m=document.getElementById('app'),back=FG.keep(m),A=FG.acc(),on=['darts','sl'].filter(g=>s[g].in),nm=on.map(g=>s[g].name).find(n=>n&&n!=='Admin'),pr=on.filter(g=>s[g].left).sort((a,b)=>(s[a].at||9e15)-(s[b].at||9e15));
