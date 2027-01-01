@@ -108,7 +108,11 @@ details.rwd{margin:0;padding:0;border:0;border-bottom:1px solid var(--line)}deta
 .sc{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.pk:disabled:not(.on){opacity:.55}
 .sh{display:flex;align-items:center;gap:8px;min-height:44px}.sh svg{width:18px;height:18px;color:var(--ink2);transition:transform .2s;transform:rotate(180deg)}.sh svg.sd{transform:none}
 .who{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.who div{gap:14px}
-.spl{display:grid;gap:8px;padding:8px 0 16px;border-bottom:1px solid var(--line);margin-bottom:10px;max-width:560px}.spl div{display:grid;grid-template-columns:150px 1fr 26px;gap:12px;align-items:center;font-size:15px}.spl i{height:8px;border-radius:9px;background:var(--fill);overflow:hidden}.spl b{display:block;height:100%;border-radius:9px;background:var(--ac)}.spl .num{text-align:right;color:var(--ink2)}
+.pgs{padding-top:6px}.pgs>p{margin-bottom:6px}.pg{display:grid;grid-template-columns:150px 104px minmax(0,1fr) 28px;gap:4px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.pg:last-child{border-bottom:0}
+.pg h4{margin:0;font-size:15px;font-weight:560;line-height:1.25}.pg h4 small{font-size:14px;margin-right:2px;font-weight:400;color:var(--ink2)}.pg h4 .num{font-size:18px;font-weight:650;letter-spacing:-.01em}.pg h4 em{font-style:normal;white-space:nowrap;font-size:14px;display:inline-flex;gap:3px;align-items:center;color:var(--gd)}.pg h4 em svg{width:16px;height:16px}
+.pg ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.pg li{display:inline-flex;align-items:baseline;gap:6px;padding:3px 10px;border-radius:14px;background:var(--fill);font-size:14px;line-height:1.4}.pg li b{font-weight:560}.pg li small{font-size:12px;color:var(--ink2);white-space:nowrap}
+.pg li.me{background:var(--acS)}.pg li.me b{color:var(--ac)}.pg.win h4 .num{color:var(--gd)}.pg.win li{background:var(--gdS)}.pg.win li b{color:var(--gd)}.pg .pgw{font-size:15px;font-weight:600;color:var(--gd);white-space:nowrap}.pg .pgw.mu{color:var(--ink2);font-weight:400}.pg .ct{text-align:right;color:var(--ink2);font-size:15px}.pg .ct b{font-weight:600}
+.pg.no h4{color:var(--ink2)}.pg.no li{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink2)}.pg.no li b{font-weight:400}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 .dt{display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--ink2);vertical-align:middle;margin:0 5px}
 .todo{margin:12px 0 0;padding:0;list-style:none}.todo li{padding:12px 0;border-top:1px solid var(--line)}.todo li:first-child{border:0}.todo button{margin-top:8px}
@@ -167,7 +171,7 @@ body.wallmode{background:#0f0f11;overflow:hidden}
 .ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:grid;place-items:center;text-align:center;cursor:pointer;overflow:hidden;font-size:clamp(14px,.9vw + .7vh,30px);color:#f5f5f7}.ov .box{background:#1a1a1d;border-radius:1.6em;padding:2em 3.4em;max-width:84vw;animation:pop .3s ease-out;z-index:1}.ov h1{font-size:1.5em;color:#ff8a4a}.ov .vs{font-size:1.3em;margin-top:.5em;color:#a8a8ae}.ov .big{font-size:4.6em;font-weight:660;letter-spacing:-.03em;line-height:1.1}.ov .wn{font-size:2em;font-weight:620;margin-top:.3em}.ov .pay{font-size:1.25em;color:#a8a8ae;margin-top:.3em}.ov .cf i{position:absolute;top:-6vh;width:.7vw;height:.7vw;border-radius:50%;animation:cfall 5s linear infinite;opacity:.8}@keyframes cfall{to{transform:translateY(112vh)}}
 @media(prefers-reduced-motion:reduce){.ticker>div{padding-left:0}.ov .cf{display:none}}
 @media(max-width:1000px){body.wallmode{overflow:auto}.wall{height:auto;min-height:100vh;display:block;padding:16px;font-size:15px;overflow:visible}.wall>*{margin-bottom:16px}.wbar{flex-wrap:wrap}.wst{grid-template-columns:repeat(3,minmax(0,1fr))}.wst div:nth-child(4){border:0;padding-left:.2em}.wmain{grid-template-columns:minmax(0,1fr)}.chart{min-height:190px}.prow{padding:7px 0}.wv>div>b{font-size:1.7em}}
-@media(max-width:760px){.grp{padding:2px 20px}.sc{grid-template-columns:repeat(var(--np),minmax(0,1fr))}.spl div{grid-template-columns:128px 1fr 22px}.who{grid-template-columns:1fr}.mscore{padding:14px;gap:10px}.mscore .mp b{font-size:16px}.mact,.msec,.fh,.fb{padding-left:14px;padding-right:14px}.heat,.mchips,.mnote{padding-left:14px;padding-right:14px}.prow .n small{white-space:normal}.ow select{flex:1}#manage .row>div{flex:1 1 140px}.ov .box{padding:1.6em}.ov .big{font-size:3em}.col .nm{display:none}.ordbtn{margin-left:0}}
+@media(max-width:760px){.grp{padding:2px 20px}.sc{grid-template-columns:repeat(var(--np),minmax(0,1fr))}.pg{grid-template-columns:auto minmax(0,1fr) auto;gap:5px 12px;padding:9px 0}.pg ul{grid-column:1/-1;grid-row:2}.who{grid-template-columns:1fr}.mscore{padding:14px;gap:10px}.mscore .mp b{font-size:16px}.mact,.msec,.fh,.fb{padding-left:14px;padding-right:14px}.heat,.mchips,.mnote{padding-left:14px;padding-right:14px}.prow .n small{white-space:normal}.ow select{flex:1}#manage .row>div{flex:1 1 140px}.ov .box{padding:1.6em}.ov .big{font-size:3em}.col .nm{display:none}.ordbtn{margin-left:0}}
 
 .nb{white-space:nowrap}@media(max-width:760px){.sep{display:block;height:0;overflow:hidden}.wn button{width:100%}}
 
@@ -2594,13 +2598,23 @@ function ngWhoBox(){return isAdm()&&S.names.length?`<div class="bar"><label for=
 const nk=n=>nickH(n,'nk');
 function ngBtns(m,cur,k,dis,fn,lab){const [a,b]=colsOf(m);
   return `<div class="mt">${[[m.pa,a],[m.pb,b]].map(([p,l],i)=>`<div><h3><span>${esc(p)}${!i&&m.seed?` <small class="mu">Seed ${m.seed}</small>`:''}${lab?nk(p):''}</span></h3><div class="sc" style="--n:${m.ft};--np:${m.ft>5?Math.ceil(m.ft/2):m.ft}" role="group" aria-label="${esc(p)} to win">${l.map(v=>{const t=v.replace('-','–');return `<button class="pk ${cur===v?'on':''}" ${dis?'disabled':''} aria-pressed="${cur===v}" aria-label="${esc(p)} to win ${t}" onclick="${fn(k,v)}">${t}</button>`}).join('')}</div></div>`).join('')}</div>`}
-function ngEvery(m,o){
-  const free=n=>isFreeFor(m,n);
-  return `<div class="who">${[...S.names.filter(n=>m.entrants[n]||(o.excluded||[]).includes(n)),...namedIn(m)].map(n=>{const ps=S.names.includes(n)?picksOf(m,n):picksOfO(m,n),w=m.done&&!m.void&&ps.includes(m.result)&&!rlOf(o,n),t=m.pt&&m.pt[n];
-    return `<div><span>${esc(n)}${free(n)?' <small class="mu">no stake</small>':''}</span><span style="text-align:right" class="${ps.length?(w?'pos':''):'mu'}">${rlOf(o,n)?'Sitting out':ps.length?ps.map(v=>esc(say(m,v))).join(' and '):m.done?'No pick':'To pick'}${ps.length&&t?`<br><small class="mu">${isLk(m,n)?'Lucky dip, ':''}${ptShort(t)}</small>`:''}</span></div>`}).join('')}</div>`;
+// Everyone's picks, grouped by score: most backed first, or the right score first once it is settled
+// What a score would pay each winner, worked out as compute() does when the match is settled. roll is any rollover waiting for this match
+function ngWin(m,o,v,roll){
+  const k=o.ents.filter(n=>picksOf(m,n).includes(v)&&!isFreeFor(m,n)).length+new Set([...namedIn(m).filter(n=>picksOfO(m,n).includes(v)),...(m.otherWinners||[])]).size,pot=round2(o.pot+roll);
+  return {k,each:k&&pot>0?round2(pot/k):0};
 }
-function ngSplit(m,o){const pm=pickMap(m,o),c=pm.cols.map(v=>[v,pm.by[v].f.length+pm.by[v].o.length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),mx=c.length?c[0][1]:1;
-  return c.length?`<div class="spl" aria-label="How the picks are split">${c.map(([v,n])=>`<div><span>${esc(say(m,v))}</span><i><b style="width:${n/mx*100}%"></b></i><span class="num">${n}</span></div>`).join('')}</div>`:''}
+function ngEvery(m,o,roll){
+  roll=roll||0;
+  const pay=v=>{if(m.void)return '';if(m.done)return v!==m.result?'':o.rolled?'Rolled over':gbp(o.share)+(o.winners.length+(o.otherWinners||[]).length>1?' each':'');if(!(o.pot+roll>0))return '';const w=ngWin(m,o,v,roll);return w.each?gbp(w.each)+(w.k>1?' each':''):'Rolls over'};
+  const by={},none=[],out=[],all=[...new Set([...S.names.filter(n=>m.entrants[n]||(o.excluded||[]).includes(n)),...namedIn(m)])].sort((a,b)=>a.localeCompare(b)),end=m.done&&!m.void;
+  all.forEach(n=>{if(rlOf(o,n))return out.push(n);const ps=S.names.includes(n)?picksOf(m,n):picksOfO(m,n);if(!ps.length)none.push(n);[...new Set(ps)].forEach(v=>(by[v]=by[v]||[]).push(n))});
+  const chip=(n,t)=>`<li class="${n===me.name?'me':''}"><b>${esc(n)}</b>${t.length?`<small>${t.join(', ')}</small>`:''}</li>`,fr=n=>isFreeFor(m,n)?['no stake']:[];
+  const row=(c,h,l,f,w)=>l.length?`<section class="pg ${c}"><h4>${h}</h4><span class="pgw num${/^£/.test(w||'')?'':' mu'}">${w||''}</span><ul>${l.map(n=>chip(n,f(n))).join('')}</ul><span class="ct"><b class="num">${l.length}</b></span></section>`:'';
+  const ks=Object.keys(by).sort((x,y)=>(end?(y===m.result)-(x===m.result):0)||by[y].length-by[x].length||say(m,x).localeCompare(say(m,y)));
+  const cap=!m.done&&!m.void&&ks.length&&o.pot+roll>0?`<p class="sm mu">What each person would win, on the picks so far${roll?', including the '+gbp(roll)+' rollover':''}.</p>`:'';
+  return `<div class="pgs">${cap}${ks.map(v=>{const t=say(m,v),i=t.lastIndexOf(' '),w=end&&v===m.result;return row(w?'win':'',`<small>${esc(t.slice(0,i))}</small> <span class="num">${t.slice(i+1)}</span>${w?` <em>${I('check')}Right</em>`:''}`,by[v],n=>[...fr(n),...(isLk(m,n)?['lucky dip']:[]),...(m.pt&&m.pt[n]?[ptShort(m.pt[n])]:[])],pay(v))}).join('')}${row('no',m.done?'No pick':'Still to pick',none,fr)}${row('no','Sitting out',out,()=>[])}</div>`;
+}
 function ngCard(m,x,o,who,carry,first){
   const inn=isIn(m,who),rl=rlOf(o,who),lk=lockedPicks(m),dis=!canPick(m,o,who),cur=mobCur(m,who),got=cur.some(Boolean),g=goesOf(m),es=estStart(m,x),free=isFreeFor(m,who),adm=isAdm();
   const cnt=o.ents.filter(n=>picksOf(m,n).length).length+namedIn(m).filter(n=>picksOfO(m,n).length).length,tot=o.ents.length+othersOf(m),whose=who===me.name?'You':who;
@@ -2610,7 +2624,7 @@ function ngCard(m,x,o,who,carry,first){
   ${cur.map((v,k)=>`${g>1?`<span class="fl" ${k?'':'style="margin-top:0"'}>Go ${k+1} of ${g}</span>`:''}${ngBtns(m,v,k,dis,(a,b)=>`ngPick('${jq(m.id)}',${a},'${b}')`,!k)}`).join('')}
   ${m.note?`<p class="mu" style="margin-top:16px">${esc(m.note)}</p>`:''}
   ${dis?'':`<button class="btn t" style="margin:10px 0 -6px -8px" onclick="autoPickOne('${jq(m.id)}')">${I('dice')}${got?'Pick another at random':'Pick one at random'}</button>`}
-  <details data-o="${esc(m.id)}" ${ngOpen[m.id]?'open':''}><summary>Everyone’s picks, ${cnt} of ${tot} in ${I('chev')}</summary>${ngSplit(m,o)}${ngEvery(m,o)}</details>
+  <details data-o="${esc(m.id)}" ${ngOpen[m.id]?'open':''}><summary>Everyone’s picks, ${cnt} of ${tot} in ${I('chev')}</summary>${ngEvery(m,o,first&&carry>0?carry:0)}</details>
   ${adm?`<details data-o="a:${esc(m.id)}" ${ngOpen['a:'+m.id]?'open':''} style="margin-top:12px"><summary>Admin ${I('chev')}</summary><div class="acts"><button class="btn s" onclick="wallPicks('${jq(m.id)}')">Picks and result</button>${m.closed?`<button class="btn q s" onclick="closeBetting('${jq(m.id)}',false)">Reopen picks</button>`:lk?`<button class="btn q s" onclick="upd('${jq(m.id)}',x=>x.unlock=true)">Allow late picks</button>`:`<button class="btn q s" onclick="closeBetting('${jq(m.id)}',true)">Close picks</button>`}${m.unlock&&!m.closed?`<button class="btn q s" onclick="upd('${jq(m.id)}',x=>x.unlock=false)">Lock again</button>`:''}<button class="btn q s" onclick="voidMatch('${jq(m.id)}')">Void match</button><button class="btn q s" onclick="withdrawPlayer('${jq(m.id)}')">Player withdrew</button></div></details>`:''}</article>`;
 }
 function ngPicks(info,carry){
