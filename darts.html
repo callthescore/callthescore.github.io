@@ -179,6 +179,9 @@ body.wallmode{background:#0f0f11;overflow:hidden}
 .nsk{color:var(--ink2);font-size:.8em;white-space:nowrap}
 .nxr label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}.nxr input{width:76px;min-height:44px}#nxL .ck.x{min-height:44px}#nxL .ck.x b{color:var(--ink)}
 @media(max-width:480px){.nxr{flex-wrap:wrap}.nxr>.x{flex-basis:100%}}
+
+.acts.top{margin:0 0 20px}html.ptr summary:focus-visible{outline:0}
+@media(max-width:760px){.acts.top .btn{flex:1;padding:0 12px;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -2620,12 +2623,13 @@ function ngCard(m,x,o,who,carry,first){
   const cnt=o.ents.filter(n=>picksOf(m,n).length).length+namedIn(m).filter(n=>picksOfO(m,n).length).length,tot=o.ents.length+othersOf(m),whose=who===me.name?'You':who;
   const st=!inn?!S.names.includes(who)?'':`${whose==='You'?'You are':esc(who)+' is'} not in this match.`:rl?`${whose==='You'?'You sit':esc(who)+' sits'} out until a rollover has been won.`:m.closed?'Picks are closed for this match.':lk?'Picks are locked because the session has started.':'';
   return `<article class="card" id="g-${esc(m.id)}"><div class="mm"><span>First to ${m.ft}</span><span>${free?'No stake':stakeTbd(m)?'Stake to be set':gbp(stakeOf(m))+' to play'}</span><span>${gbp(o.pot)} pot</span>${first&&carry>0?`<span class="pill a">Plus ${gbp(carry)} rollover</span>`:''}${es.first?'':`<span>Starts about ${T12(ukTime(es.t))}</span>`}<span class="sp"></span>${got?`<span class="ok">${I('check')}${whose==='You'?'You picked':esc(who)+' picked'} ${cur.filter(Boolean).map(v=>esc(say(m,v))).join(' and ')}</span>`:inn&&!dis?'<span>Not picked yet</span>':''}</div>
+  ${adm?`<div class="acts top" role="group" aria-label="Admin, ${esc(m.pa)} v ${esc(m.pb)}"><button class="btn s" onclick="wallPicks('${jq(m.id)}')">Picks and result</button>${m.closed?`<button class="btn q s" onclick="closeBetting('${jq(m.id)}',false)">Reopen picks</button>`:lk?`<button class="btn q s" onclick="upd('${jq(m.id)}',x=>x.unlock=true)">Allow late picks</button>`:`<button class="btn q s" onclick="closeBetting('${jq(m.id)}',true)">Close picks</button>`}${m.unlock&&!m.closed?`<button class="btn q s" onclick="upd('${jq(m.id)}',x=>x.unlock=false)">Lock again</button>`:''}</div>`:''}
   ${st?`<div class="note sm"><span>${st}</span></div>`:''}
   ${cur.map((v,k)=>`${g>1?`<span class="fl" ${k?'':'style="margin-top:0"'}>Go ${k+1} of ${g}</span>`:''}${ngBtns(m,v,k,dis,(a,b)=>`ngPick('${jq(m.id)}',${a},'${b}')`,!k)}`).join('')}
   ${m.note?`<p class="mu" style="margin-top:16px">${esc(m.note)}</p>`:''}
   ${dis?'':`<button class="btn t" style="margin:10px 0 -6px -8px" onclick="autoPickOne('${jq(m.id)}')">${I('dice')}${got?'Pick another at random':'Pick one at random'}</button>`}
   <details data-o="${esc(m.id)}" ${ngOpen[m.id]?'open':''}><summary>Everyone’s picks, ${cnt} of ${tot} in ${I('chev')}</summary>${ngEvery(m,o,first&&carry>0?carry:0)}</details>
-  ${adm?`<details data-o="a:${esc(m.id)}" ${ngOpen['a:'+m.id]?'open':''} style="margin-top:12px"><summary>Admin ${I('chev')}</summary><div class="acts"><button class="btn s" onclick="wallPicks('${jq(m.id)}')">Picks and result</button>${m.closed?`<button class="btn q s" onclick="closeBetting('${jq(m.id)}',false)">Reopen picks</button>`:lk?`<button class="btn q s" onclick="upd('${jq(m.id)}',x=>x.unlock=true)">Allow late picks</button>`:`<button class="btn q s" onclick="closeBetting('${jq(m.id)}',true)">Close picks</button>`}${m.unlock&&!m.closed?`<button class="btn q s" onclick="upd('${jq(m.id)}',x=>x.unlock=false)">Lock again</button>`:''}<button class="btn q s" onclick="voidMatch('${jq(m.id)}')">Void match</button><button class="btn q s" onclick="withdrawPlayer('${jq(m.id)}')">Player withdrew</button></div></details>`:''}</article>`;
+  ${adm?`<details data-o="a:${esc(m.id)}" ${ngOpen['a:'+m.id]?'open':''} style="margin-top:12px"><summary>More admin ${I('chev')}</summary><div class="acts"><button class="btn q s" onclick="voidMatch('${jq(m.id)}')">Void match</button><button class="btn q s" onclick="withdrawPlayer('${jq(m.id)}')">Player withdrew</button></div></details>`:''}</article>`;
 }
 function ngPicks(info,carry){
   const who=mobWho(),list=openKnown(),sess=[];list.forEach(q=>{let s=sess.find(z=>z.x.id===q.x.id);if(!s)sess.push(s={x:q.x,l:[]});s.l.push(q.m)});
@@ -2851,6 +2855,9 @@ function renderWall(order,info,tot,carry,locked){
   el.innerHTML=`<div class="wall">${bar}<div class="wst">${s(gbp(cur?info[cur.m.id].pot:0),'This match')}${s(gbp(round2(T.reduce((a,t)=>a+t.staked,0))),'Put in so far')}${s(gbp(round2(T.reduce((a,t)=>a+t.won,0))),'Paid out')}${s(gbp(carry),'Rolling over')}${s(order.length+' of '+sched,'Matches settled')}${s(nine+' and '+t170N(),'9-darters and 170s')}</div><div class="wmain">${hero}${side}</div>${tick}</div>${ov}`;
   tickCd();
 }
+// After a click or tap, a section that was just opened doesn't need the keyboard outline
+addEventListener('pointerdown',()=>document.documentElement.classList.add('ptr'),true);
+addEventListener('keydown',()=>document.documentElement.classList.remove('ptr'),true);
 /* ---------- tournaments being got ready: kept beside the live one, which carries on untouched ---------- */
 // Seed order for a 128-player draw, from the 2027 PDC rules (3.3). Seed s always meets seed 129 - s.
 const SEED128=[1,64,32,33,16,49,17,48,8,57,25,40,9,56,24,41,4,61,29,36,13,52,20,45,5,60,28,37,12,53,21,44,2,63,31,34,15,50,18,47,7,58,26,39,10,55,23,42,3,62,30,35,14,51,19,46,6,59,27,38,11,54,22,43];
