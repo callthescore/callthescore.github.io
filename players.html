@@ -149,7 +149,21 @@ let tT;function toast(t){const e=$('toast');if(!e)return;e.textContent=t;try{e.p
 let sT;function sum(g,f){clearTimeout(sT);sT=setTimeout(()=>{let o;try{o=f()}catch(e){console.warn(e);return}const s=JSON.stringify(o);if(ls('fg-'+g)!==s)ls('fg-'+g,s);if(parent!==window)try{parent.postMessage({fg:g},'*')}catch(e){}},250)}
 /* one sign-in for the whole site. fg-acc remembers which games this person can open; the database is what enforces it */
 const acc=()=>{try{return JSON.parse(ls('fg-acc'))}catch(e){return null}},one=()=>{const a=acc();return a&&!a.a&&a.d+a.s===1?(a.d?'darts':'sl'):''},has=g=>{const a=acc();return !a||!!(a.a||(g==='darts'?a.d:a.s))};
-async function access(u,g){let a;if(u.email==='admin@dartspot.example.com')a={n:'Admin',a:1,d:1,s:1};else{const [d,s]=await Promise.all([g('roster/'+u.uid),g('sl_roster/'+u.uid)]);a={n:(d||s||{}).name||'',a:0,d:d?1:0,s:s?1:0}}
+/* a PIN the admin handed out only gets someone in once: they choose their own before anything opens */
+let AU=null,typed='',own='';const auth=x=>{AU=x};
+function ownPin(u){return new Promise(ok=>{
+ const d=document.createElement('dialog'),old=typed;let done=false;d.className='own';d.setAttribute('aria-labelledby','owT');
+ const fl=(i,l)=>`<label class="fl" for="${i}">${l}</label><input id="${i}" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="6 digits">`;
+ d.innerHTML=`<form class="db" style="padding-top:28px" novalidate><h2 id="owT">Choose your own PIN</h2><p class="mu" style="margin-top:8px">The PIN you were given only works for your first sign-in. Pick one only you know.</p>${fl('owA','New PIN')}${fl('owB','New PIN again')}<p class="neg" id="owM" role="alert" style="min-height:1.5em;margin:12px 0"></p><div class="dbt"><button class="btn fw">Save my PIN</button><button type="button" class="btn q fw" id="owX" style="margin-top:10px">Sign out</button></div></form>`;
+ document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());d.addEventListener('close',()=>{if(!done&&d.isConnected)d.showModal()});d.showModal();$('owA').focus();
+ const m=t=>{$('owM').textContent=t},out=async()=>{done=true;try{await AU.U.signOut(AU.au)}catch(e){}ls('fg-acc',null);location.reload()};$('owX').onclick=out;
+ d.querySelector('form').onsubmit=async e=>{e.preventDefault();e.stopPropagation();const a=$('owA').value.trim(),b=d.querySelector('.btn');if(b.disabled)return;
+  if(!/^\d{6}$/.test(a))return m('Your PIN must be exactly 6 digits.');if(a!==$('owB').value.trim())return m('The two PINs don’t match.');if(a===old)return m('Choose a different PIN from the one you were given.');
+  b.disabled=true;m('Saving…');const c=AU.au.currentUser;
+  try{await AU.U.updatePassword(c,a)}catch(x){console.warn(x);if(/recent-login|token-expired|user-/.test(x.code||'')){m('Sign in again with the PIN you were given.');return setTimeout(out,1800)}b.disabled=false;return m(/network/.test(x.code||'')?'No connection. Try again.':'Could not save your PIN. Try again.')}
+  try{await AU.U.updateProfile(c,{displayName:''})}catch(x){console.warn(x)}
+  typed='';own=u.uid;done=true;d.close();d.remove();toast('Your PIN is saved');ok()}})}
+async function access(u,g){let a;if((u.given||u.displayName==='given-pin')&&own!==u.uid&&AU&&parent===window)await ownPin(u);if(u.email==='admin@dartspot.example.com')a={n:'Admin',a:1,d:1,s:1};else{const [d,s]=await Promise.all([g('roster/'+u.uid),g('sl_roster/'+u.uid)]);a={n:(d||s||{}).name||'',a:0,d:d?1:0,s:s?1:0}}
  ls('fg-acc',JSON.stringify(a));if(!a.d)ls('fg-darts',null);if(!a.s)ls('fg-sl',null);return a}
 /* everyone who can sign in: the joined list, plus any sign-in that isn't on it yet */
 function people(p,s){p=p||{};s=s||{};const l=(p.people||[]).filter(x=>x.e).map(x=>({n:x.n,e:x.e})),k=p.people||[];
@@ -157,7 +171,7 @@ function people(p,s){p=p||{};s=s||{};const l=(p.people||[]).filter(x=>x.e).map(x
  return [...l.sort((a,b)=>a.n.localeCompare(b.n)),{n:'Admin',e:'admin@dartspot.example.com'}]}
 const login=(h,t,l,m,x='')=>{const last=ls('cts-last')||ls('darts-lastname');return `<main class="login"><form id="fgl"><h1>${h}</h1><p class="lead">${t}</p><label for="lgN">Your name</label><select id="lgN">${l.map(p=>`<option value="${esc(p.e)}" ${p.n===last?'selected':''}>${esc(p.n)}</option>`).join('')}</select><label for="lgP">PIN</label><input id="lgP" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"><button class="btn fw" style="margin-top:26px">Sign in</button><p class="neg" id="lgM" role="alert" style="margin-top:16px;min-height:1.5em">${esc(m||'')}</p>${x}</form></main>`};
 async function signIn(f){const n=$('lgN'),p=$('lgP').value,m=$('lgM');if(!p){m.textContent='Enter your PIN';return null}m.textContent='Signing in…';
- try{const u=await f(n.value,p);ls('cts-last',n.selectedOptions[0].textContent);return u}catch(e){const c=e&&e.code||'';m.textContent=/network/.test(c)?'No connection. Try again.':/too-many/.test(c)?'Too many tries. Wait a few minutes.':/credential|password|user/.test(c)?'Wrong name or PIN':'Could not sign in. Try again.';return null}}
+ try{const u=await f(n.value,p);typed=p;ls('cts-last',n.selectedOptions[0].textContent);return u}catch(e){const c=e&&e.code||'';m.textContent=/network/.test(c)?'No connection. Try again.':/too-many/.test(c)?'Too many tries. Wait a few minutes.':/credential|password|user/.test(c)?'Wrong name or PIN':'Could not sign in. Try again.';return null}}
 /* access was changed while the page was open: start again, once */
 function kicked(e){if(!/permission/.test(e&&e.code||'')||parent!==window)return false;try{const k='fg-kick',t=+sessionStorage.getItem(k)||0;if(Date.now()-t<30000)return false;sessionStorage.setItem(k,Date.now())}catch(x){return false}location.reload();return true}
 const get=g=>{try{return JSON.parse(ls('fg-'+g))||{}}catch(e){return {}}};
@@ -180,7 +194,7 @@ document.addEventListener('keydown',e=>{
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint)}catch(e){}tint();
 const seg=(o,v,a)=>`<div class="seg">${o.map(x=>`<button class="${v===x[0]?'on':''}" aria-pressed="${v===x[0]}" ${a(x[0])}>${x[1]}</button>`).join('')}</div>`;
 const H=(h,l,r='')=>`<div class="hd"><div><h1 tabindex="-1">${h}</h1>${l?`<p class="lead">${l}</p>`:''}</div>${r}</div>`;
-return {acc,one,has,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
+return {acc,one,has,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
 })();
 /* ---------- Data: Firebase online, or a pretend copy in memory for #demo ---------- */
 const FBCFG={apiKey:"AIzaSyD3nbIu9S8aijCaQy5aQ02yZPwQ3tM1rwk",authDomain:"darts-81a9c.firebaseapp.com",projectId:"darts-81a9c",storageBucket:"darts-81a9c.firebasestorage.app",messagingSenderId:"987032782458",appId:"1:987032782458:web:d0ca04bb187c3553249dc3"};
@@ -191,13 +205,13 @@ async function fbDb(){
   // The same sign-in as Darts Pot and the Players page
   const app=A.initializeApp(FBCFG),au=U.getAuth(app),fs=F.getFirestore(app),D=p=>F.doc(fs,...p.split('/')),C=p=>F.collection(fs,...p.split('/'));
   await new Promise(r=>{const u=U.onAuthStateChanged(au,()=>{u();r()})});
-  const un=u=>u&&u.email?{uid:u.uid,email:u.email}:null;
+  const un=u=>u&&u.email?{uid:u.uid,email:u.email,given:u.displayName==='given-pin'}:null;FG.auth({U,au});
   return {
     user:()=>un(au.currentUser),
     signIn:async(e,p)=>un((await U.signInWithEmailAndPassword(au,e,p)).user),
     signOut:()=>U.signOut(au),onUser:f=>U.onAuthStateChanged(au,u=>f(un(u))),
     changePin:async(o,n)=>{const u=au.currentUser;await U.reauthenticateWithCredential(u,U.EmailAuthProvider.credential(u.email,o));await U.updatePassword(u,n)},
-    makeUser:async(e,p)=>{const s=A.initializeApp(FBCFG,'sec'+Date.now());try{const a=U.getAuth(s),c=await U.createUserWithEmailAndPassword(a,e,p);await U.signOut(a);return c.user.uid}finally{try{A.deleteApp(s)}catch(x){}}},
+    makeUser:async(e,p)=>{const s=A.initializeApp(FBCFG,'sec'+Date.now());try{const a=U.getAuth(s),c=await U.createUserWithEmailAndPassword(a,e,p);await U.updateProfile(c.user,{displayName:'given-pin'});await U.signOut(a);return c.user.uid}finally{try{A.deleteApp(s)}catch(x){}}},
     get:async p=>{const s=await F.getDoc(D(p));return s.exists()?s.data():null},
     list:async p=>{const q=await F.getDocs(C(p)),o={};q.forEach(d=>o[d.id]=d.data());return o},
     set:(p,v,merge)=>F.setDoc(D(p),v,merge?{merge:true}:{}),
@@ -252,7 +266,7 @@ async function change(fn,ok){
       // the lists each game reads are kept in step, so either page still works on its own
       const o={people:P.filter(p=>p.e||!(p.d&&!p.s||p.s&&!p.d)||!(inD(x,p)||inS(x,p))).map(({n,e,uid,d,s})=>({n,e,uid,d,s})),names:[],logins:{},uids:{},admins:{},vers:x.pot.vers,updated:new Date().toISOString()};
       P.forEach(p=>{if(p.e&&p.da){o.names.push(p.d);o.logins[p.d]=p.e;o.uids[p.d]=p.uid;if(p.dA)o.admins[p.d]=true}});o.names.sort();
-      const v={uids:{},vers:x.slv.vers,admins:{},...(x.slv.ren?{ren:x.slv.ren}:{})},l=[];
+      const v={uids:{},vers:x.slv.vers,admins:{},...(x.slv.ren?{ren:x.slv.ren}:{}),...(x.slv.mv?{mv:x.slv.mv}:{})},l=[];
       P.forEach(p=>{if(p.e&&p.s){v.uids[p.s]=p.uid;if(p.sa){l.push({id:p.s,n:p.n,e:p.e});if(p.sA)v.admins[p.s]=1}}});
       set('pot/public',o);set('sl/public',{list:l});set('sl/private',v);x.more.forEach(([k,d])=>d?set(k,d):del(k));
       const at=new Date().toISOString(),a=JSON.stringify(x.dm),b=JSON.stringify(x.sm);
@@ -313,6 +327,28 @@ async function rename(x,get,k,n){
   p.n=n;x.slv.ren=[...(x.slv.ren||[]),{a:od||old,b:n,t:Date.now()}].slice(-100); // so an older backup can still be put back under the new name
 }
 
+/* a new PIN is a new sign-in, and Places files everything under the sign-in, so visits, photos and tags have to move across too.
+   Photos are copied first because there can be too many for one save. Nothing is taken away until the new copy is in place */
+const four=async(l,f)=>{for(let i=0;i<l.length;i+=4)await Promise.all(l.slice(i,i+4).map(f))};
+async function carry(a,b){
+  const none={go:async()=>{},done:async()=>{},undo:async()=>{}};if(!a||!b||a===b)return none;
+  const all=await db.list('places'),src=all[a],ks=Object.keys(all).filter(u=>u!==a&&u!==b&&(all[u].v||[]).some(v=>(v.g||[]).includes(a))),ph=((src||{}).v||[]).filter(v=>v.f).map(v=>v.i+'|'+v.f),ids=ph.map(k=>k.split('|')[0]),put=[];
+  const clear=u=>four(u===a?ids:put,i=>db.del('places/'+u+'/photos/'+i).catch(e=>console.warn(e)));
+  try{await four(ids,async i=>{const d=await db.get('places/'+a+'/photos/'+i);if(d){put.push(i);await db.set('places/'+b+'/photos/'+i,d)}})}catch(e){await clear(b);throw e}
+  return {
+    go:async(x,get,n)=>{
+      const [s,t,...o]=await Promise.all([a,b,...ks].map(u=>get('places/'+u))),sw=l=>(l||[]).map(v=>v.g&&v.g.includes(a)?{...v,g:[...new Set(v.g.map(u=>u===a?b:u))]}:v);
+      if(((s||{}).v||[]).filter(v=>v.f).some(v=>!ph.includes(v.i+'|'+v.f)))stop('They have just added a photo. Try again');
+      if(s){const h=new Set(((t||{}).v||[]).map(v=>v.i)),v=sw([...((t||{}).v||[]),...(s.v||[]).filter(v=>!h.has(v.i))]),p={...(s.p||{}),...((t||{}).p||{})};
+        if(v.length>500||Object.keys(p).length>400)stop('They have too many places to move');x.more.push(['places/'+b,{name:n||s.name,v,p}],['places/'+a,null])}
+      ks.forEach((u,i)=>{if(o[i])x.more.push(['places/'+u,{...o[i],v:sw(o[i].v)}])});
+      x.slv.mv=[...(x.slv.mv||[]),{a,b,t:Date.now()}].slice(-200); // so an older backup goes back to the right person
+    },
+    done:()=>clear(a),undo:()=>clear(b)
+  };
+}
+const nowUid=(x,u)=>{(x.slv.mv||[]).forEach(m=>{if(m.a===u)u=m.b});return u};
+
 /* ---------- The page ---------- */
 const sw=(k,g,on,n)=>`<label class="gsw"><span>${g==='d'?'Darts':'Super League'}</span><input type="checkbox" role="switch" data-c="acc" data-k="${E(k)}" data-g="${g}" aria-label="${G2[g]} for ${E(n)}" ${on?'checked':''} ${busy?'disabled':''}></label>`;
 function pairs(x){ // Super League only and darts only people who look like the same person
@@ -337,7 +373,7 @@ const msg=t=>{const e=$('pnM');if(e)e.textContent=t};
 let C=null; // what the open pop-up is about
 function options(k){
   const p=X.P.find(q=>key(q)===k);if(!p)return;C={k,p};
-  if(!p.uid)return FG.dlg('Set a PIN for '+E(p.n),`<p class="mu">Tell them the PIN. They use it with their name to sign in${p.da&&p.sa?', for both games':''}.</p>${pinF()}${dlgB('pin','Save PIN')}<button class="btn q fw" data-a="name" style="margin-top:10px">Change name</button><button class="btn t d fw" data-a="rmq">Remove ${E(p.n)}</button>`);
+  if(!p.uid)return FG.dlg('Set a PIN for '+E(p.n),`<p class="mu">Tell them this PIN. The first time they sign in, they have to choose their own.</p>${pinF()}${dlgB('pin','Save PIN')}<button class="btn q fw" data-a="name" style="margin-top:10px">Change name</button><button class="btn t d fw" data-a="rmq">Remove ${E(p.n)}</button>`);
   const o=(g,on,a)=>on?`<label class="rw ck"><span class="x"><b>${G2[g]} admin</b><small>${g==='d'?'Can enter results and change the pot':'Can enter results and change games'}</small></span><input type="checkbox" role="switch" class="swi" data-c="adm" data-g="${g}" ${a?'checked':''}></label>`:'',can=p.d&&p.s?[]:X.P.filter(z=>p.d?z.s&&!z.d:z.d&&!z.s);
   FG.dlg(E(p.n),`${o('d',p.da,p.dA)}${o('s',p.sa,p.sA)}<div class="dbt" style="margin-top:20px"><button class="btn q fw" data-a="name">Change name</button><button class="btn q fw" data-a="newpin">Set a new PIN</button>${can.length&&(p.d||p.s)?'<button class="btn q fw" data-a="join">Combine with another player</button>':''}<button class="btn q d fw" data-a="rmq">Remove ${E(p.n)}</button></div>`);
 }
@@ -346,12 +382,13 @@ async function setPin(k,pin){
   for(let v=1;v<60&&!uid;v++){e=dSlug(p.n)+(v>1?'-'+v:'')+'@dartspot.example.com';if(p.e===e||X.P.some(z=>z.e===e))continue;try{uid=await db.makeUser(e,pin)}catch(x){if(!/already-in-use/.test(x.code||''))throw x}}
   if(!uid)throw new Error('no free sign-in');
   // the new sign-in only counts once this is saved, and the old one stops working in the same step
-  return change(x=>{const z=find(x,k);z.e=e;z.uid=uid},'PIN set for '+p.n);
+  const c=await carry(p.uid,uid),ok=await change(async(x,get)=>{const z=find(x,k);if(z.uid!==p.uid)stop('That player has just been changed. Try again');await c.go(x,get,z.n);z.e=e;z.uid=uid},'PIN set for '+p.n);
+  await (ok?c.done():c.undo());return ok;
 }
 const A={
   open:d=>options(d.k),
   pin:async(d,b)=>{const v=$('pnP').value.trim();if(!/^\d{6}$/.test(v))return msg('The PIN must be exactly 6 digits.');b.disabled=true;msg('');try{if(await setPin(C.k,v))FG.shut();else b.disabled=false}catch(e){console.warn(e);b.disabled=false;msg(/network/.test(e.code||'')?'No connection. Try again.':'Could not set the PIN. Try again.')}},
-  newpin:()=>FG.dlg('New PIN for '+E(C.p.n),`<p class="mu">Their old PIN stops working straight away${C.p.da&&C.p.sa?', for both games':''}.</p>${pinF('New 6-digit PIN')}${dlgB('pin','Save new PIN')}`),
+  newpin:()=>FG.dlg('New PIN for '+E(C.p.n),`<p class="mu">Their old PIN stops working straight away. When they sign in with this one, they have to choose their own.</p>${pinF('New 6-digit PIN')}${dlgB('pin','Save new PIN')}`),
   name:()=>FG.dlg('Change name',`<p class="mu">It changes everywhere, including past results. ${C.p.uid?'Their PIN, picks and results stay the same.':'Their picks and results stay the same.'}</p><label class="fl" for="nmN">Name</label><input id="nmN" maxlength="24" autocomplete="off" value="${E(C.p.n)}"><p id="pnM" class="neg" role="alert" style="min-height:1.5em;margin:12px 0"></p>${dlgB('namego','Save name')}`),
   namego:async(d,b)=>{
     const n=$('nmN').value.trim().replace(/\s+/g,' '),k=C.k,p=C.p;if(n===p.n)return FG.shut();
@@ -383,11 +420,16 @@ function pairD(l){
   FG.dlg('Combine players',`<p class="mu">Check that each pair is the same person. They keep their <b>darts name and darts PIN</b>, and all their picks and results in both games.</p>${l.map(({p,m},i)=>`<label class="fl" for="pr${i}">${E(p.n)} in Super League is</label><select id="pr${i}" data-pair="${E(key(p))}"><option value="">Someone else, keep separate</option>${D.map(d=>`<option value="${E(key(d))}" ${d===m?'selected':''}>${E(d.n)} in Darts Pot</option>`).join('')}</select>`).join('')}<p id="pnM" class="neg" role="alert" style="min-height:1.5em;margin:12px 0"></p>${dlgB('pairgo','Combine')}`);
 }
 // l = [Super League person, darts person]. The darts sign-in is kept if there is one
-const merge=l=>change(x=>{l.forEach(([a,b])=>{
+const merge=async l=>{
+  const u=k=>(X.P.find(p=>key(p)===k)||{}).uid,cs=[];
+  try{for(const [a,b] of l)if(u(a)&&u(b))cs.push([a,b,u(a),u(b),await carry(u(a),u(b))])}catch(e){console.warn(e);for(const c of cs)await c[4].undo();FG.toast('Could not combine them. Nothing was changed. Try again.');return false}
+  const ok=await change(async(x,get)=>{for(const [a,b,p,q,c] of cs){if(find(x,a).uid!==p||find(x,b).uid!==q)stop('Those players have just been changed. Try again');await c.go(x,get,find(x,b).n)}join2(x,l)},l.length===1?'Combined':cnt(l.length,'player')+' combined');
+  for(const c of cs)await (ok?c[4].done():c[4].undo());return ok};
+const join2=(x,l)=>{l.forEach(([a,b])=>{
   const s=find(x,a),d=find(x,b);if(d.s||s.d)stop('Those two can’t be combined');
   const sin=s.sa,had=d.uid;if(!d.uid){d.e=s.e;d.uid=s.uid}d.s=s.s;d.sa=sin;d.sA=s.sA;
   if(x.sm){const t=x.sm.players.find(q=>q.id===s.s);if(t)t.name=d.n}
-  x.P=x.P.filter(p=>p!==s)})},l.length===1?'Combined':cnt(l.length,'player')+' combined');
+  x.P=x.P.filter(p=>p!==s)})};
 const CH={
   acc:async(e,d)=>{
     const p=X.P.find(q=>key(q)===d.k),on=e.checked;if(!p)return;C={k:d.k,p};e.checked=!on; // it only moves once it is saved
@@ -491,11 +533,11 @@ async function bkSafe(){
 async function bkPlaces(u){ // adds what is missing and never takes anything away
   const P=BK.st==='ok'?await BK.dir.getDirectoryHandle('photos').catch(()=>null):null;let nv=0,np=0,miss=0;
   for(const k of Object.keys(RB.docs).filter(k=>k.startsWith('places/')&&(!u||k==='places/'+u))){
-    const o=RB.docs[k],now=await db.get(k)||{v:[],p:{}},has=new Map((now.v||[]).map(v=>[v.i,v])),lost=new Set();
-    for(const v of (o.v||[])){const n=phName(v),c=has.get(v.i);if(!n||c&&c.f!==v.f)continue;const pp=k+'/photos/'+v.i;if(await db.get(pp))continue;
+    const live='places/'+nowUid(X,k.slice(7)),o={...RB.docs[k],v:(RB.docs[k].v||[]).map(v=>v&&v.g?{...v,g:v.g.map(u=>nowUid(X,u))}:v)},now=await db.get(live)||{v:[],p:{}},has=new Map((now.v||[]).map(v=>[v.i,v])),lost=new Set();
+    for(const v of (o.v||[])){const n=phName(v),c=has.get(v.i);if(!n||c&&c.f!==v.f)continue;const pp=live+'/photos/'+v.i;if(await db.get(pp))continue;
       try{const f=await (await P.getFileHandle(n)).getFile(),b=new Uint8Array(await f.arrayBuffer());let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));await db.set(pp,{j:'data:image/jpeg;base64,'+btoa(s)});np++}catch(e){if(/permission|unavailable/.test(e.code||''))throw e;lost.add(v.i);miss++}}
-    let add=0;await db.tx(async(get,set)=>{const c=await get(k)||{name:o.name,v:[],p:{}},ids=new Set((c.v||[]).map(v=>v.i)),m=(o.v||[]).filter(v=>v&&!ids.has(v.i)).map(v=>{const x={...v};if(lost.has(v.i))delete x.f;return x}),p={...(o.p||{}),...(c.p||{})};add=m.filter(v=>v.p).length;
-      if(m.length||Object.keys(p).length!==Object.keys(c.p||{}).length){const v=[...(c.v||[]),...m];if(v.length>500)stop((c.name||'Someone')+' would have more than 500 visits');set(k,{name:c.name||o.name||'Player',v,p})}});nv+=add;
+    let add=0;await db.tx(async(get,set)=>{const c=await get(live)||{name:o.name,v:[],p:{}},ids=new Set((c.v||[]).map(v=>v.i)),m=(o.v||[]).filter(v=>v&&!ids.has(v.i)).map(v=>{const x={...v};if(lost.has(v.i))delete x.f;return x}),p={...(o.p||{}),...(c.p||{})};add=m.filter(v=>v.p).length;
+      if(m.length||Object.keys(p).length!==Object.keys(c.p||{}).length){const v=[...(c.v||[]),...m];if(v.length>500)stop((c.name||'Someone')+' would have more than 500 visits');set(live,{name:c.name||o.name||'Player',v,p})}});nv+=add;
   }
   return (nv||np?cnt(nv,'visit')+' and '+cnt(np,'photo')+' put back':'Nothing was missing')+(miss?'. '+cnt(miss,'photo')+' could not be found':'');
 }

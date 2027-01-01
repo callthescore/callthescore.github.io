@@ -160,7 +160,21 @@ let tT;function toast(t){const e=$('toast');if(!e)return;e.textContent=t;try{e.p
 let sT;function sum(g,f){clearTimeout(sT);sT=setTimeout(()=>{let o;try{o=f()}catch(e){console.warn(e);return}const s=JSON.stringify(o);if(ls('fg-'+g)!==s)ls('fg-'+g,s);if(parent!==window)try{parent.postMessage({fg:g},'*')}catch(e){}},250)}
 /* one sign-in for the whole site. fg-acc remembers which games this person can open; the database is what enforces it */
 const acc=()=>{try{return JSON.parse(ls('fg-acc'))}catch(e){return null}},one=()=>{const a=acc();return a&&!a.a&&a.d+a.s===1?(a.d?'darts':'sl'):''},has=g=>{const a=acc();return !a||!!(a.a||(g==='darts'?a.d:a.s))};
-async function access(u,g){let a;if(u.email==='admin@dartspot.example.com')a={n:'Admin',a:1,d:1,s:1};else{const [d,s]=await Promise.all([g('roster/'+u.uid),g('sl_roster/'+u.uid)]);a={n:(d||s||{}).name||'',a:0,d:d?1:0,s:s?1:0}}
+/* a PIN the admin handed out only gets someone in once: they choose their own before anything opens */
+let AU=null,typed='',own='';const auth=x=>{AU=x};
+function ownPin(u){return new Promise(ok=>{
+ const d=document.createElement('dialog'),old=typed;let done=false;d.className='own';d.setAttribute('aria-labelledby','owT');
+ const fl=(i,l)=>`<label class="fl" for="${i}">${l}</label><input id="${i}" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="6 digits">`;
+ d.innerHTML=`<form class="db" style="padding-top:28px" novalidate><h2 id="owT">Choose your own PIN</h2><p class="mu" style="margin-top:8px">The PIN you were given only works for your first sign-in. Pick one only you know.</p>${fl('owA','New PIN')}${fl('owB','New PIN again')}<p class="neg" id="owM" role="alert" style="min-height:1.5em;margin:12px 0"></p><div class="dbt"><button class="btn fw">Save my PIN</button><button type="button" class="btn q fw" id="owX" style="margin-top:10px">Sign out</button></div></form>`;
+ document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());d.addEventListener('close',()=>{if(!done&&d.isConnected)d.showModal()});d.showModal();$('owA').focus();
+ const m=t=>{$('owM').textContent=t},out=async()=>{done=true;try{await AU.U.signOut(AU.au)}catch(e){}ls('fg-acc',null);location.reload()};$('owX').onclick=out;
+ d.querySelector('form').onsubmit=async e=>{e.preventDefault();e.stopPropagation();const a=$('owA').value.trim(),b=d.querySelector('.btn');if(b.disabled)return;
+  if(!/^\d{6}$/.test(a))return m('Your PIN must be exactly 6 digits.');if(a!==$('owB').value.trim())return m('The two PINs don’t match.');if(a===old)return m('Choose a different PIN from the one you were given.');
+  b.disabled=true;m('Saving…');const c=AU.au.currentUser;
+  try{await AU.U.updatePassword(c,a)}catch(x){console.warn(x);if(/recent-login|token-expired|user-/.test(x.code||'')){m('Sign in again with the PIN you were given.');return setTimeout(out,1800)}b.disabled=false;return m(/network/.test(x.code||'')?'No connection. Try again.':'Could not save your PIN. Try again.')}
+  try{await AU.U.updateProfile(c,{displayName:''})}catch(x){console.warn(x)}
+  typed='';own=u.uid;done=true;d.close();d.remove();toast('Your PIN is saved');ok()}})}
+async function access(u,g){let a;if((u.given||u.displayName==='given-pin')&&own!==u.uid&&AU&&parent===window)await ownPin(u);if(u.email==='admin@dartspot.example.com')a={n:'Admin',a:1,d:1,s:1};else{const [d,s]=await Promise.all([g('roster/'+u.uid),g('sl_roster/'+u.uid)]);a={n:(d||s||{}).name||'',a:0,d:d?1:0,s:s?1:0}}
  ls('fg-acc',JSON.stringify(a));if(!a.d)ls('fg-darts',null);if(!a.s)ls('fg-sl',null);return a}
 /* everyone who can sign in: the joined list, plus any sign-in that isn't on it yet */
 function people(p,s){p=p||{};s=s||{};const l=(p.people||[]).filter(x=>x.e).map(x=>({n:x.n,e:x.e})),k=p.people||[];
@@ -168,7 +182,7 @@ function people(p,s){p=p||{};s=s||{};const l=(p.people||[]).filter(x=>x.e).map(x
  return [...l.sort((a,b)=>a.n.localeCompare(b.n)),{n:'Admin',e:'admin@dartspot.example.com'}]}
 const login=(h,t,l,m,x='')=>{const last=ls('cts-last')||ls('darts-lastname');return `<main class="login"><form id="fgl"><h1>${h}</h1><p class="lead">${t}</p><label for="lgN">Your name</label><select id="lgN">${l.map(p=>`<option value="${esc(p.e)}" ${p.n===last?'selected':''}>${esc(p.n)}</option>`).join('')}</select><label for="lgP">PIN</label><input id="lgP" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"><button class="btn fw" style="margin-top:26px">Sign in</button><p class="neg" id="lgM" role="alert" style="margin-top:16px;min-height:1.5em">${esc(m||'')}</p>${x}</form></main>`};
 async function signIn(f){const n=$('lgN'),p=$('lgP').value,m=$('lgM');if(!p){m.textContent='Enter your PIN';return null}m.textContent='Signing in…';
- try{const u=await f(n.value,p);ls('cts-last',n.selectedOptions[0].textContent);return u}catch(e){const c=e&&e.code||'';m.textContent=/network/.test(c)?'No connection. Try again.':/too-many/.test(c)?'Too many tries. Wait a few minutes.':/credential|password|user/.test(c)?'Wrong name or PIN':'Could not sign in. Try again.';return null}}
+ try{const u=await f(n.value,p);typed=p;ls('cts-last',n.selectedOptions[0].textContent);return u}catch(e){const c=e&&e.code||'';m.textContent=/network/.test(c)?'No connection. Try again.':/too-many/.test(c)?'Too many tries. Wait a few minutes.':/credential|password|user/.test(c)?'Wrong name or PIN':'Could not sign in. Try again.';return null}}
 /* access was changed while the page was open: start again, once */
 function kicked(e){if(!/permission/.test(e&&e.code||'')||parent!==window)return false;try{const k='fg-kick',t=+sessionStorage.getItem(k)||0;if(Date.now()-t<30000)return false;sessionStorage.setItem(k,Date.now())}catch(x){return false}location.reload();return true}
 const get=g=>{try{return JSON.parse(ls('fg-'+g))||{}}catch(e){return {}}};
@@ -191,7 +205,7 @@ document.addEventListener('keydown',e=>{
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint)}catch(e){}tint();
 const seg=(o,v,a)=>`<div class="seg">${o.map(x=>`<button class="${v===x[0]?'on':''}" aria-pressed="${v===x[0]}" ${a(x[0])}>${x[1]}</button>`).join('')}</div>`;
 const H=(h,l,r='')=>`<div class="hd"><div><h1 tabindex="-1">${h}</h1>${l?`<p class="lead">${l}</p>`:''}</div>${r}</div>`;
-return {acc,one,has,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
+return {acc,one,has,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
 })();
 /* ---------- Data: Firebase online, or a pretend copy in memory for #demo ---------- */
 const FBCFG={apiKey:"AIzaSyD3nbIu9S8aijCaQy5aQ02yZPwQ3tM1rwk",authDomain:"darts-81a9c.firebaseapp.com",projectId:"darts-81a9c",storageBucket:"darts-81a9c.firebasestorage.app",messagingSenderId:"987032782458",appId:"1:987032782458:web:d0ca04bb187c3553249dc3"};
@@ -202,13 +216,13 @@ async function fbDb(){
   // The same sign-in as Darts Pot and the Players page
   const app=A.initializeApp(FBCFG),au=U.getAuth(app),fs=F.getFirestore(app),D=p=>F.doc(fs,...p.split('/')),C=p=>F.collection(fs,...p.split('/'));
   await new Promise(r=>{const u=U.onAuthStateChanged(au,()=>{u();r()})});
-  const un=u=>u&&u.email?{uid:u.uid,email:u.email}:null;
+  const un=u=>u&&u.email?{uid:u.uid,email:u.email,given:u.displayName==='given-pin'}:null;FG.auth({U,au});
   return {
     user:()=>un(au.currentUser),
     signIn:async(e,p)=>un((await U.signInWithEmailAndPassword(au,e,p)).user),
     signOut:()=>U.signOut(au),onUser:f=>U.onAuthStateChanged(au,u=>f(un(u))),
     changePin:async(o,n)=>{const u=au.currentUser;await U.reauthenticateWithCredential(u,U.EmailAuthProvider.credential(u.email,o));await U.updatePassword(u,n)},
-    makeUser:async(e,p)=>{const s=A.initializeApp(FBCFG,'sec'+Date.now());try{const a=U.getAuth(s),c=await U.createUserWithEmailAndPassword(a,e,p);await U.signOut(a);return c.user.uid}finally{try{A.deleteApp(s)}catch(x){}}},
+    makeUser:async(e,p)=>{const s=A.initializeApp(FBCFG,'sec'+Date.now());try{const a=U.getAuth(s),c=await U.createUserWithEmailAndPassword(a,e,p);await U.updateProfile(c.user,{displayName:'given-pin'});await U.signOut(a);return c.user.uid}finally{try{A.deleteApp(s)}catch(x){}}},
     get:async p=>{const s=await F.getDoc(D(p));return s.exists()?s.data():null},
     list:async p=>{const q=await F.getDocs(C(p)),o={};q.forEach(d=>o[d.id]=d.data());return o},
     set:(p,v,merge)=>F.setDoc(D(p),v,merge?{merge:true}:{}),
