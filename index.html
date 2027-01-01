@@ -127,6 +127,8 @@ main.hmn{padding-top:0}
 .od{display:inline-block;font-style:normal;font-size:.5em;font-weight:680;letter-spacing:0;line-height:1;vertical-align:.22em;background:#fff;color:#190700;border-radius:99px;padding:.36em .7em;margin-left:.15em}.nd small{display:block;font-size:13px;font-weight:450;margin-top:3px}
 
 .plc{display:flex;align-items:center;gap:18px;margin-top:20px}.plc .x{flex:1;min-width:0}.plc h2{margin-bottom:3px}.plc>svg:first-child{width:34px;height:34px;color:var(--ac)}
+
+.cmg{margin-top:28px}.cmg h2{margin-bottom:14px}.cmg small{display:block}.cmg .pill{white-space:nowrap}.cmg .ls>a.rw{align-items:center}.g2.one{grid-template-columns:1fr}
 </style>
 </head>
 <body>
@@ -218,7 +220,7 @@ const H=(h,l,r='')=>`<div class="hd"><div><h1 tabindex="-1">${h}</h1>${l?`<p cla
 return {acc,one,has,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
 })();
 /* ---------- Home: reads the short summary each game leaves on this device, then asks each game for a fresh one ---------- */
-const E=FG.esc,NW=window.CLOCK||(()=>Date.now()),RD={darts:0,sl:0},SUBT={darts:'PDC World Championship',sl:'Points only'};
+const E=FG.esc,NW=window.CLOCK||(()=>Date.now()),RD={darts:0,sl:0,coming:0},SUBT={darts:'PDC World Championship',sl:'Points only'};
 const cnt=(n,w)=>n+' '+w+(n===1?'':'s');
 /* ---------- artwork, drawn here so nothing has to download ---------- */
 const BOARD=(()=>{const p=(r,a)=>{const t=(a-9)*Math.PI/180;return (Math.sin(t)*r).toFixed(1)+' '+(-Math.cos(t)*r).toFixed(1)},w=(r1,r2,k)=>`M${p(r1,k*18)}A${r1} ${r1} 0 0 1 ${p(r1,k*18+18)}L${p(r2,k*18+18)}A${r2} ${r2} 0 0 0 ${p(r2,k*18)}Z`,ev=[0,2,4,6,8,10,12,14,16,18],od=ev.map(k=>k+1),d=(l,a,b)=>l.map(k=>w(a,b,k)).join('');
@@ -260,19 +262,29 @@ function askGame(){
 }
 /* places: the figures come from the last time this person opened the page on this device */
 function plc(A){const p=FG.get('places'),k=A&&p.n===A.n&&p.p;return `<a class="card go plc" href="places.html">${FG.ic('pinm')}<span class="x"><h2>Places</h2><span class="mu">${k?`You have been to ${cnt(p.p,'place')} in ${p.c===1?'1 country':p.c+' countries'}`:'A map of where everyone has been for sport, concerts, holidays and work'}</span></span>${FG.ic('right')}</a>`}
+/* trips and events still to come, for whoever added them and everyone tagged. places.html works them out */
+const dy=t=>{const d=new Date(t);return [d.getFullYear(),d.getMonth()+1,d.getDate()].map((n,i)=>String(n).padStart(i?2:4,'0')).join('-')},noon=d=>new Date(d+'T12:00');
+const fdt=(d,y)=>d.length<5?d:noon(d).toLocaleDateString('en-GB',{weekday:y?undefined:'short',day:'numeric',month:'short',year:y||d.slice(0,4)!==dy(Date.now()).slice(0,4)?'numeric':undefined}).replace(',','');
+function soon(A){const c=FG.get('coming'),t=dy(Date.now());if(!A||c.n!==A.n){if(c.l)FG.ls('fg-coming',null);return null}return (c.l||[]).filter(v=>v.d.length<5?v.d>t.slice(0,4):(v.e||v.d)>=t)}
+function inDays(v){const t=dy(Date.now());if(v.d.length<5)return '';if(v.d<=t)return v.d===t?'Today':'On now';const n=Math.round((noon(v.d)-noon(t))/864e5);return n===1?'Tomorrow':n<15?'In '+n+' days':n<61?'In '+Math.round(n/7)+' weeks':''}
+function cmg(A){const l=soon(A)||[];if(!l.length)return '';const k=l.slice(0,5);
+  return `<section class="cmg"><h2>Coming up</h2><div class="card ls">${k.map(v=>{const n=inDays(v);return `<a class="rw" href="places.html#at=${E(encodeURIComponent(v.i))}"><span class="x"><b>${E(v.t)}</b><small>${E(v.p)}, ${E(fdt(v.d))}${v.e&&v.e!==v.d?' to '+E(fdt(v.e)):''}</small>${v.w||v.h?`<small>${[v.w,v.h&&'Staying at '+v.h].filter(Boolean).map(E).join('. ')}</small>`:''}</span>${n?`<span class="pill a">${n}</span>`:''}${FG.ic('right')}</a>`}).join('')}</div>${l.length>k.length?`<a class="btn q s" style="margin-top:14px" href="places.html">See ${l.length-k.length} more in Places</a>`:''}</section>`}
+/* someone with one game goes straight to it, unless they have something coming up */
+function straight(A){const g=FG.one(),l=soon(A);if(!g)return false;if(l&&l.length)return false;if(RD.coming||l&&Date.now()-(FG.get('coming').at||0)<6e5){location.replace(FG.GA[g].f);return true}
+  document.getElementById('app').innerHTML=FG.nav({g:'',tabs:[],items:[],redraw:home})+'<main><div class="sk" style="height:220px;border-radius:20px"></div></main>';return true}
 function home(){
-  if(FG.one())return location.replace(FG.GA[FG.one()].f);
+  if(straight(FG.acc()))return;const ONE=FG.one();
   const s={darts:FG.get('darts'),sl:FG.get('sl')},m=document.getElementById('app'),back=FG.keep(m),A=FG.acc(),on=['darts','sl'].filter(g=>s[g].in),nm=on.map(g=>s[g].name).find(n=>n&&n!=='Admin'),pr=on.filter(g=>s[g].left).sort((a,b)=>(s[a].at||9e15)-(s[b].at||9e15));
   let l,btn='';
   if(!on.length){if(RD.darts&&RD.sl||s.darts.in===false&&s.sl.in===false){l='Sign in with your name and PIN.';btn='<a class="btn" href="players.html#in">Sign in</a>'}else l=''}
   else if(pr.length){const w=pr.map(g=>cnt(s[g].left,(g==='darts'?'darts':'Super League')+' pick'));l=`You have ${w.join(' and ')} to make.${s[pr[0]].by?` ${pr.length>1?(pr[0]==='darts'?'Darts':'Super League')+' picks':'They'} close ${/^\w+day/.test(s[pr[0]].by)?'on ':''}${E(s[pr[0]].by)}.`:''}`;btn=on.length>1?'<button class="btn" aria-haspopup="dialog" onclick="askGame()">Make your picks</button>':a1(pr[0])}
   else l=on.some(g=>s[g].todo)?(nm?'Your picks are in. ':'')+'There are a few things to check as an admin.':!nm?'Nothing to do for now.':'Your picks are in. Nothing else to do for now.';
   const res=(g,t)=>s[g].in&&(s[g].res||[]).length?`<section><h2>${t}</h2><div class="card ls">${s[g].res.map(r=>`<a class="rw" href="${FG.GA[g].f}#${E(r[4])}"><span class="x"><b>${E(r[0])}</b><small>${E(r[1])}</small></span>${r[2]?`<span class="val ${r[3]||''}">${E(r[2])}</span>`:''}${FG.ic('right')}</a>`).join('')}</div></section>`:'',rs=res('darts','Latest darts results')+res('sl','Latest Super League results');
-  m.innerHTML=(window.REVIEWBAR||'')+FG.nav({g:'',tabs:[],items:[],redraw:home,...(on.length&&A?{name:A.n||nm||'Admin',role:A.a?'Main admin':'Player',go:()=>location.assign('players.html#out'),end:[[''],['out','out','Sign out']]}:{})})+`<main class="hmn"><section class="hero"><div class="hl"><h1 tabindex="-1">${nm?'Hello, '+E(nm)+'.':'Call the Score'}</h1><p class="lead">${l||(on.length?'':'Pick the scores. Beat the rest.')}</p>${btn?`<div class="hb">${btn}</div>`:''}</div><div class="hr">${nextUp(s,on)||`<div class="nx mk" aria-hidden="true">${BOARD}</div>`}</div></section>${bkWarn(A)}<div class="g2">${card('darts',s.darts)}${card('sl',s.sl)}</div>${on.length?plc(A):''}${rs?`<div class="rsl">${rs}</div>`:''}</main>`;hcd();back();
+  m.innerHTML=(window.REVIEWBAR||'')+FG.nav({g:'',tabs:[],items:[],redraw:home,...(on.length&&A?{name:A.n||nm||'Admin',role:A.a?'Main admin':'Player',go:()=>location.assign('players.html#out'),end:[[''],['out','out','Sign out']]}:{})})+`<main class="hmn"><section class="hero"><div class="hl"><h1 tabindex="-1">${nm?'Hello, '+E(nm)+'.':'Call the Score'}</h1><p class="lead">${l||(on.length?'':'Pick the scores. Beat the rest.')}</p>${btn?`<div class="hb">${btn}</div>`:''}</div><div class="hr">${nextUp(s,on)||`<div class="nx mk" aria-hidden="true">${BOARD}</div>`}</div></section>${bkWarn(A)}<div class="g2 ${ONE?'one':''}">${ONE==='sl'?'':card('darts',s.darts)}${ONE==='darts'?'':card('sl',s.sl)}</div>${on.length?cmg(A)+plc(A):''}${rs?`<div class="rsl">${rs}</div>`:''}</main>`;hcd();back();
 }
 /* a hidden copy of each game, which only reads */
-function fresh(){Object.keys(FG.GA).forEach(g=>{const o=document.getElementById('fr-'+g);if(o)o.remove();const f=document.createElement('iframe');f.id='fr-'+g;f.hidden=true;f.tabIndex=-1;f.title='';f.setAttribute('aria-hidden','true');f.src=FG.GA[g].f+'#sum';document.body.append(f);setTimeout(()=>{if(f.isConnected){f.remove();if(!RD[g]){RD[g]=1;home()}}},20000)})}
-addEventListener('message',e=>{const g=e.data&&e.data.fg,f=g&&document.getElementById('fr-'+g);if(!FG.GA[g]||!f||e.source!==f.contentWindow)return;RD[g]=1;home();setTimeout(()=>f.remove(),0)});
+function fresh(){[...Object.keys(FG.GA),...(FG.acc()?['coming']:[])].forEach(g=>{const o=document.getElementById('fr-'+g);if(o)o.remove();const f=document.createElement('iframe');f.id='fr-'+g;f.hidden=true;f.tabIndex=-1;f.title='';f.setAttribute('aria-hidden','true');f.src=(g==='coming'?'places.html':FG.GA[g].f)+'#sum';document.body.append(f);setTimeout(()=>{if(f.isConnected){f.remove();if(!RD[g]){RD[g]=1;home()}}},g==='coming'&&FG.one()?6000:20000)})}
+addEventListener('message',e=>{const g=e.data&&e.data.fg,f=g&&document.getElementById('fr-'+g);if(!(g in RD)||!f||e.source!==f.contentWindow)return;RD[g]=1;home();setTimeout(()=>f.remove(),0)});
 let last=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden){home();backup();if(Date.now()-last>60000){last=Date.now();fresh()}}});
 addEventListener('pageshow',e=>{if(e.persisted){home();fresh()}});
 /* the main admin's daily backup runs out of sight from here, once a folder has been chosen on this computer */

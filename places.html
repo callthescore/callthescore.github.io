@@ -319,6 +319,7 @@ const E=FG.esc,$=i=>document.getElementById(i),cnt=(n,w,p)=>n+' '+(n===1?w:p||w+
 const KD={s:{n:'Sport',t:'What did you watch?',x:'Wigan Warriors v Leeds Rhinos',g:'<path class="gl" d="M9 9h10M9 18h10M14 9v9"/>'},c:{n:'Concert',t:'Who did you see?',x:'Artist or show',g:'<path class="gl" d="M12 17.500V9l6-1.500V16"/><circle class="gf" cx="10.500" cy="17.500" r="1.800"/><circle class="gf" cx="16.500" cy="16" r="1.800"/>'},h:{n:'Holiday',t:'What was the trip?',x:'Summer holiday, city break',g:'<circle class="gf" cx="14" cy="13.500" r="2.600"/><path class="gl" d="M14 7.500v1.200M14 18.300v1.200M8 13.500h1.200M18.800 13.500H20M9.800 9.300l.8.8M17.400 16.900l.8.8M18.200 9.300l-.8.8M10.600 16.900l-.8.8"/>'},w:{n:'Work',t:'What was the trip for?',x:'Conference, client visit',g:'<path class="gl" d="M8.500 11h11v7.500h-11zM12 11V8.800h4V11M8.500 14.500h11"/>'}};
 const KP={s:'Sport',c:'Concerts',h:'Holidays',w:'Work'};
 let db=null,U=null,AC=null,DOC=null,WHO={},who='',kind='',lim=25,busy=false,pick=null,err='';
+const SUM=location.hash==='#sum'&&parent!==window;let AT=/^#at=/.test(location.hash)?location.hash.slice(4):'';
 const mapEl=mapInit((x,y)=>{if(pick)pinAt(x,y)});
 const day=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].map((n,i)=>String(n).padStart(i?2:4,'0')).join('-')};
 const later=v=>!!v.d&&v.d>day().slice(0,v.d.length);
@@ -345,6 +346,9 @@ const newest=(a,b)=>(b.d||'').localeCompare(a.d||'')||b.i.localeCompare(a.i);
 const isA=()=>!!AC&&!!AC.a,mine=u=>isA()||u===U.uid,home=p=>countryAt(p.la,p.lo)==='United Kingdom';
 /* a hotel is asked for on every holiday and work trip, and for sport and concerts outside the UK */
 const stays=(k,p)=>k==='h'||k==='w'||!home(p);
+
+/* what the home page shows: everything still to come that this person added or is tagged on. The Admin gets everyone's */
+const coming=()=>{const P=places(),w=isA()?'':U.uid;return {n:AC.n,at:Date.now(),l:visits(w).filter(v=>later(v)||v.d&&v.d.length>4&&(v.e||v.d)>=day()).map(v=>({t:v.t||KD[v.k].n,p:P[v.p].n,i:v.p,d:v.d,e:v.e||'',w:crowd(v,w),h:v.h||''})).sort((a,b)=>(a.d+(a.d.length<5?'-99':'')).localeCompare(b.d+(b.d.length<5?'-99':''))).slice(0,30)}};
 
 /* ---------- saving: always on top of the newest online copy ---------- */
 async function save(u,fn,ok,pic){
@@ -481,17 +485,19 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   if(f==='fgl'){const u=await FG.signIn((m,p)=>db.signIn(m,p));if(u)try{await go(u)}catch(x){location.reload()}}});
 
 /* ---------- sign in and start ---------- */
-async function login(m){const l=FG.people(await db.get('pot/public').catch(()=>null),await db.get('sl/public').catch(()=>null)),d=()=>{$('app').innerHTML=FG.nav({g:'',page:'places',tabs:[],items:[],redraw:()=>login()})+FG.login('Sign in','Use your name and PIN.',l,m)};d()}
+async function login(m){if(SUM)return FG.sum('coming',()=>({l:[]}));const l=FG.people(await db.get('pot/public').catch(()=>null),await db.get('sl/public').catch(()=>null)),d=()=>{$('app').innerHTML=FG.nav({g:'',page:'places',tabs:[],items:[],redraw:()=>login()})+FG.login('Sign in','Use your name and PIN.',l,m)};d()}
 const oops=(h,t)=>{err=`<main><div class="card empty"><h2>${h}</h2><p class="mu" style="margin-bottom:20px">${t}</p><button class="btn" onclick="location.reload()">Reload</button></div></main>`;DOC=null;draw()};
 async function go(u){
   const a=await FG.access(u,db.get);if(!a.a&&!a.d&&!a.s){await db.signOut();FG.ls('fg-acc',null);return login('You can’t open this yet. Ask the admin.')}
   U=u;AC=a;who=a.a?'':u.uid;
   {const [p,s,v]=await Promise.all(['pot/public','sl/public',a.a?'sl/private':''].map(x=>x?db.get(x).catch(()=>null):null)),on=(i,n)=>{if(i&&!WHO[i])WHO[i]=n};((p||{}).people||[]).forEach(x=>on(x.uid,x.n));Object.entries((p||{}).uids||{}).forEach(([n,i])=>on(i,n));((s||{}).list||[]).forEach(x=>on(((v||{}).uids||{})[x.id],x.n))}
+  const take=o=>{DOC={};Object.keys(o).forEach(k=>DOC[k]={name:o[k].name||WHO[k]||'Someone',x:new Set((o[k].v||[]).filter(v=>v&&v.x).map(v=>v.x)),v:(o[k].v||[]).filter(v=>v&&KD[v.k]&&v.i&&v.p),p:o[k].p||{}})};
+  if(SUM){take(await db.list('places'));return FG.sum('coming',coming)}
   db.onUser&&db.onUser(z=>{if((z?z.uid:'')!==u.uid)location.reload()});
-  db.watchList('places',o=>{DOC={};Object.keys(o).forEach(k=>DOC[k]={name:o[k].name||WHO[k]||'Someone',x:new Set((o[k].v||[]).filter(v=>v&&v.x).map(v=>v.x)),v:(o[k].v||[]).filter(v=>v&&KD[v.k]&&v.i&&v.p),p:o[k].p||{}});draw();if(SH&&!F)sheet(SH,sheet.t&&!places()[SH]?sheet.t:undefined);},
+  db.watchList('places',o=>{take(o);FG.sum('coming',coming);draw();if(AT){let i='';try{i=decodeURIComponent(AT)}catch(e){}AT='';history.replaceState(null,'',location.pathname+location.search);if(places()[i])sheet(i)}if(SH&&!F)sheet(SH,sheet.t&&!places()[SH]?sheet.t:undefined);},
     e=>{console.warn(e);if(!FG.kicked(e))oops('Places can’t be opened','Try again in a minute. If it keeps happening, tell the admin.')});
 }
-(async()=>{draw();try{db=await fbDb();const u=db.user();if(u)await go(u);else await login()}catch(e){console.error(e);oops('Could not connect','Check your internet connection, then reload the page.')}})();
+(async()=>{if(!SUM)draw();try{db=await fbDb();const u=db.user();if(u)await go(u);else await login()}catch(e){console.error(e);if(SUM)return;oops('Could not connect','Check your internet connection, then reload the page.')}})();
 </script>
 </body>
 </html>

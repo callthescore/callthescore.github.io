@@ -573,7 +573,7 @@ async function go(u){
   const a=await FG.access(u,db.get);
   if(ADM(u)&&location.hash!=='#in'){X=await read(db.get);draw();if(location.hash==='#backup')$('backup').scrollIntoView();bkAuto();
     db.onUser&&db.onUser(z=>{if((z?z.uid:'')!==u.uid)location.reload()});return}
-  if(ADM(u)||a.d||a.s)return location.replace(ADM(u)||a.d&&a.s?'index.html':FG.GA[a.d?'darts':'sl'].f);
+  if(ADM(u)||a.d||a.s)return location.replace('index.html');
   await db.signOut();FG.ls('fg-acc',null);login('You don’t have a game yet. Ask the admin.');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!busy&&A[b.dataset.a])A[b.dataset.a](b.dataset,b)});
