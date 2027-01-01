@@ -254,14 +254,20 @@ function home(){
   else if(pr.length){const w=pr.map(g=>cnt(s[g].left,(g==='darts'?'darts':'Super League')+' pick'));l=`You have ${w.join(' and ')} to make.${s[pr[0]].by?` ${pr.length>1?(pr[0]==='darts'?'Darts':'Super League')+' picks':'They'} close ${/^\w+day/.test(s[pr[0]].by)?'on ':''}${E(s[pr[0]].by)}.`:''}`;btn=on.length>1?'<button class="btn" aria-haspopup="dialog" onclick="askGame()">Make your picks</button>':a1(pr[0])}
   else l=on.some(g=>s[g].todo)?(nm?'Your picks are in. ':'')+'There are a few things to check as an admin.':!nm?'Nothing to do for now.':'Your picks are in. Nothing else to do for now.';
   const res=(g,t)=>s[g].in&&(s[g].res||[]).length?`<section><h2>${t}</h2><div class="card ls">${s[g].res.map(r=>`<a class="rw" href="${FG.GA[g].f}#${E(r[4])}"><span class="x"><b>${E(r[0])}</b><small>${E(r[1])}</small></span>${r[2]?`<span class="val ${r[3]||''}">${E(r[2])}</span>`:''}${FG.ic('right')}</a>`).join('')}</div></section>`:'',rs=res('darts','Latest darts results')+res('sl','Latest Super League results');
-  m.innerHTML=(window.REVIEWBAR||'')+FG.nav({g:'',tabs:[],items:[],redraw:home,...(on.length&&A?{name:A.n||nm||'Admin',role:A.a?'Main admin':'Player',go:()=>location.assign('players.html#out'),end:[[''],['out','out','Sign out']]}:{})})+`<main class="hmn"><section class="hero"><div class="hl"><h1 tabindex="-1">${nm?'Hello, '+E(nm)+'.':'Call the Score'}</h1><p class="lead">${l||(on.length?'':'Pick the scores. Beat the rest.')}</p>${btn?`<div class="hb">${btn}</div>`:''}</div><div class="hr">${nextUp(s,on)||`<div class="nx mk" aria-hidden="true">${BOARD}</div>`}</div></section><div class="g2">${card('darts',s.darts)}${card('sl',s.sl)}</div>${on.length?plc(A):''}${rs?`<div class="rsl">${rs}</div>`:''}</main>`;hcd();back();
+  m.innerHTML=(window.REVIEWBAR||'')+FG.nav({g:'',tabs:[],items:[],redraw:home,...(on.length&&A?{name:A.n||nm||'Admin',role:A.a?'Main admin':'Player',go:()=>location.assign('players.html#out'),end:[[''],['out','out','Sign out']]}:{})})+`<main class="hmn"><section class="hero"><div class="hl"><h1 tabindex="-1">${nm?'Hello, '+E(nm)+'.':'Call the Score'}</h1><p class="lead">${l||(on.length?'':'Pick the scores. Beat the rest.')}</p>${btn?`<div class="hb">${btn}</div>`:''}</div><div class="hr">${nextUp(s,on)||`<div class="nx mk" aria-hidden="true">${BOARD}</div>`}</div></section>${bkWarn(A)}<div class="g2">${card('darts',s.darts)}${card('sl',s.sl)}</div>${on.length?plc(A):''}${rs?`<div class="rsl">${rs}</div>`:''}</main>`;hcd();back();
 }
 /* a hidden copy of each game, which only reads */
 function fresh(){Object.keys(FG.GA).forEach(g=>{const o=document.getElementById('fr-'+g);if(o)o.remove();const f=document.createElement('iframe');f.id='fr-'+g;f.hidden=true;f.tabIndex=-1;f.title='';f.setAttribute('aria-hidden','true');f.src=FG.GA[g].f+'#sum';document.body.append(f);setTimeout(()=>{if(f.isConnected){f.remove();if(!RD[g]){RD[g]=1;home()}}},20000)})}
 addEventListener('message',e=>{const g=e.data&&e.data.fg,f=g&&document.getElementById('fr-'+g);if(!FG.GA[g]||!f||e.source!==f.contentWindow)return;RD[g]=1;home();setTimeout(()=>f.remove(),0)});
-let last=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden){home();if(Date.now()-last>60000){last=Date.now();fresh()}}});
+let last=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden){home();backup();if(Date.now()-last>60000){last=Date.now();fresh()}}});
 addEventListener('pageshow',e=>{if(e.persisted){home();fresh()}});
-home();fresh();
+/* the main admin's daily backup runs out of sight from here, once a folder has been chosen on this computer */
+let bkAt=0;
+function backup(){const A=FG.acc();let i;try{i=JSON.parse(FG.ls('fg-bk'))}catch(e){}if(!A||!A.a||!i||i.at&&i.st==='ok'&&new Date(i.at).toDateString()===new Date().toDateString()||Date.now()-bkAt<6e5||document.getElementById('fr-bk'))return;bkAt=Date.now();
+ const f=document.createElement('iframe');f.id='fr-bk';f.hidden=true;f.tabIndex=-1;f.title='';f.setAttribute('aria-hidden','true');f.src='players.html#bk';document.body.append(f);setTimeout(()=>f.remove(),180000)}
+addEventListener('message',e=>{const f=document.getElementById('fr-bk');if(e.data&&e.data.bk&&f&&e.source===f.contentWindow){setTimeout(()=>f.remove(),0);home()}});
+const bkWarn=A=>{let i;try{i=JSON.parse(FG.ls('fg-bk'))}catch(e){}return A&&A.a&&i&&i.st&&i.st!=='ok'?`<div class="note" role="status"><span><b>${i.st==='perm'?'The backup folder needs reconnecting.':'The last backup did not finish.'}</b>${i.at?' Last saved '+new Date(i.at).toLocaleDateString('en-GB',{day:'numeric',month:'long'})+'.':''}</span><a class="btn s" href="players.html#backup">Open backups</a></div>`:''};
+home();fresh();backup();
 </script>
 </body>
 </html>

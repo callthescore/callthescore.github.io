@@ -105,6 +105,7 @@ details.rwd{margin:0;padding:0;border:0;border-bottom:1px solid var(--line)}deta
 input[role=switch]{appearance:none;-webkit-appearance:none;width:50px;min-width:50px;height:30px;min-height:30px;border-radius:15px;border:0;padding:0;background:var(--ink2);position:relative;transition:background .18s;cursor:pointer}input[role=switch]::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .18s;box-shadow:0 1px 3px #0004}input[role=switch]:checked,:root[data-theme] input[role=switch]:checked,:root:not([data-theme]) input[role=switch]:checked{background:var(--gd) none!important}input[role=switch]:checked::after{transform:translateX(20px)}
 .dbt{display:grid;gap:10px;margin-top:22px}.btn.dz{background:var(--neg);color:var(--sf)}.bz{opacity:.55;pointer-events:none;transition:opacity .15s .15s}.rw.ck{cursor:pointer}.fr{padding:0 0 10px}#fgd .btn.t{margin-top:10px}
 @media(max-width:760px){.pl{padding:14px 0}.pl .x{flex-basis:55%}.pl .sws{order:3;flex-basis:100%;justify-content:space-between}}
+.pb{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}#backup{scroll-margin-top:80px}
 </style>
 </head>
 <body>
@@ -305,7 +306,7 @@ function draw(){
   ${X.P.length>8?`<input type="search" id="fq" placeholder="Find a player" aria-label="Find a player" value="${E(q)}" style="margin-bottom:20px">`:''}
   <div class="card ls ${busy?'bz':''}" aria-busy="${busy}">${L.map(p=>{const k=key(p),a=[p.dA&&'Darts',p.sA&&'Super League'].filter(Boolean);
     return `<div class="rw pl"><span class="x"><b>${E(p.n)}</b><small>${p.uid?(p.da||p.sa?'Can sign in':'Switched off for both games'):'No PIN yet'}${a.length?', '+a.join(' and ')+' admin':''}</small></span><div class="sws">${sw(k,'d',p.da,p.n)}${sw(k,'s',p.sa,p.n)}</div><button class="btn q s" data-a="open" data-k="${E(k)}" aria-label="${p.uid?'Options':'Set a PIN'} for ${E(p.n)}">${p.uid?'Options':'Set a PIN'}</button></div>`}).join('')||'<p class="mu" style="padding:22px 0">Nobody by that name.</p>'}</div>
-  <p class="sm mu" style="margin-top:18px">${cnt(X.P.length,'player')}${np?', '+np+' without a PIN':''}. Switching a game off keeps that person’s picks and results.</p></main>`;back();
+  <p class="sm mu" style="margin-top:18px">${cnt(X.P.length,'player')}${np?', '+np+' without a PIN':''}. Switching a game off keeps that person’s picks and results.</p>${bkCard()}</main>`;back();
 }
 const nav=()=>FG.nav({g:'',page:'people',tabs:[],items:[],name:'Admin',role:'Main admin',redraw:()=>X?draw():0,go:k=>k==='out'&&out(),end:[[''],['out','out','Sign out']]});
 const dlgB=(ok,l,d='',alt='')=>`<div class="dbt"><button class="btn fw ${d}" data-a="${ok}">${l}</button>${alt}<button class="btn q fw" data-fg="shut">Cancel</button></div>`;
@@ -375,6 +376,124 @@ const CH={
   adm:async(e,d)=>{const on=e.checked,k=C.k,n=C.p.n;e.disabled=true;await change(x=>{find(x,k)[d.g==='d'?'dA':'sA']=on},n+(on?' is now a ':' is no longer a ')+G2[d.g]+' admin');e.disabled=false;const p=X.P.find(q=>key(q)===k);if(p&&e.isConnected)e.checked=d.g==='d'?p.dA:p.sA}
 };
 
+/* ---------- Backups: one file a day for Darts Pot, Super League and Places, in a folder the Admin chooses ----------
+   call-the-score-backup-2027-01-01.json holds every record. Photos are saved once each in a "photos" folder beside it.
+   It runs by itself when the Admin opens this page or the home page in Chrome or Edge on a computer. */
+const BKF=/^call-the-score-backup-(\d{4}-\d\d-\d\d)\.json$/,BKR=/^call-the-score-before-restore-[\d-]+\.json$/,BKN=14,BKOK='showDirectoryPicker' in window;
+const bkDb=f=>new Promise((ok,no)=>{const r=indexedDB.open('call-the-score-backup',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>no(r.error);r.onsuccess=()=>{const t=r.result.transaction('kv','readwrite'),q=f(t.objectStore('kv'));t.oncomplete=()=>{r.result.close();ok(q.result)};t.onerror=()=>no(t.error)}});
+const hGet=()=>bkDb(s=>s.get('dir')),hSet=h=>bkDb(s=>s.put(h,'dir')),hPick=()=>showDirectoryPicker({id:'cts-backup',mode:'readwrite'});
+let BK={dir:null,st:'',busy:false,msg:''};
+const bkInfo=()=>{try{return JSON.parse(FG.ls('fg-bk'))||{}}catch(e){return {}}},bkNote=o=>FG.ls('fg-bk',JSON.stringify({...bkInfo(),...o}));
+const dayOf=t=>{const d=new Date(t);return [d.getFullYear(),d.getMonth()+1,d.getDate()].map((n,i)=>String(n).padStart(i?2:4,'0')).join('-')};
+const dayL=s=>new Date(s+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),tmL=t=>(dayOf(t)===dayOf(Date.now())?'today':dayL(dayOf(t)))+' at '+new Date(t).toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true});
+async function bkOpen(){ // is there a folder, and may we still write to it
+  if(!BKOK)return BK.st='no';
+  try{BK.dir=await hGet()||null;BK.st=!BK.dir?'none':await BK.dir.queryPermission({mode:'readwrite'})==='granted'?'ok':'perm'}catch(e){console.warn(e);BK.st='none'}
+  if(BK.st==='perm')bkNote({st:'perm'});return BK.st;
+}
+/* everything, straight from the database. If any part can't be read the whole backup stops, so a file is never half a copy */
+async function bkRead(){
+  const o={},one=async p=>{const d=await db.get(p);if(d)o[p]=d},all=async c=>{const l=await db.list(c);Object.keys(l).forEach(k=>o[c+'/'+k]=l[k])};
+  await Promise.all([...['pot/main','pot/public','sl/main','sl/public','sl/private'].map(one),...['roster','admins','picks','sl_roster','sl_admins','sl_status','sl_games','places'].map(all)]);
+  if(!o['pot/main']&&!o['sl/main'])throw new Error('nothing to back up');
+  // Super League picks for closed games that have no result yet. Picks that are still secret are left out; finished ones are already in sl/main
+  const S=o['sl/main']?JSON.parse(o['sl/main'].json):{},fin=new Set((S.games||[]).filter(g=>g.st).map(g=>g.id)),now=Date.now();
+  const ids=Object.keys(o).filter(k=>/^sl_games\/[^/]+$/.test(k)&&o[k].ko<=now).map(k=>k.slice(9)).filter(i=>!fin.has(i)&&!(/^J\d+$/.test(i)&&(S.bk||{})[i.slice(1)]));
+  await Promise.all(ids.map(i=>all('sl_games/'+i+'/picks')));
+  return {app:'call-the-score',v:1,at:new Date().toISOString(),docs:o};
+}
+const phName=v=>v&&+v.f>0&&/^[a-z0-9]{1,40}$/i.test(v.i)?v.i+'-'+(+v.f)+'.jpg':'';
+const visitsIn=(b,u)=>Object.keys(b.docs).filter(k=>k.startsWith('places/')&&(!u||k==='places/'+u)).flatMap(k=>(b.docs[k].v||[]).filter(v=>v&&v.p).map(v=>({u:k.slice(7),v})));
+async function wr(dir,name,data){const f=await dir.getFileHandle(name,{create:true}),w=await f.createWritable();await w.write(data);await w.close();const n=(await f.getFile()).size;if(n!==new Blob([data]).size)throw new Error('file is short')}
+const names=async d=>{const l=[];for await(const [n] of d.entries())l.push(n);return l};
+async function bkPhotos(b){
+  const dir=await BK.dir.getDirectoryHandle('photos',{create:true}),have=new Set(await names(dir)),want=visitsIn(b).filter(x=>phName(x.v)&&!have.has(phName(x.v)));let bad=0;
+  for(let i=0;i<want.length;i+=4)await Promise.all(want.slice(i,i+4).map(async({u,v})=>{const d=await db.get('places/'+u+'/photos/'+v.i),m=d&&/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(d.j||'');if(!m){bad++;return}
+    await wr(dir,phName(v),Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0)))}));
+  return bad;
+}
+async function bkRun(name){ // name: only for the safety copy made just before a restore
+  if(BK.busy)return false;BK.busy=true;BK.msg='';bkDraw();let ok=false;
+  try{
+    const b=await bkRead(),bad=await bkPhotos(b);await wr(BK.dir,name||'call-the-score-backup-'+dayOf(Date.now())+'.json',JSON.stringify(b));ok=true;
+    if(!name)bkNote({st:'ok',at:Date.now(),ph:visitsIn(b).filter(x=>phName(x.v)).length-bad});
+    const l=await names(BK.dir),old=[...l.filter(n=>BKF.test(n)).sort().slice(0,-BKN),...l.filter(n=>BKR.test(n)).sort().slice(0,-5)];for(const n of old)await BK.dir.removeEntry(n).catch(()=>{});
+  }catch(e){console.warn('backup',e);if(!ok){const p=/NotAllowed|Security/.test(e.name||'');if(p)BK.st='perm';BK.msg=p?'':e.name==='NotFoundError'?'The backup folder has gone. Choose it again.':'The backup did not finish. Try again.';bkNote({st:p?'perm':'err'})}}
+  BK.busy=false;bkDraw();return ok;
+}
+const bkDue=()=>{const i=bkInfo();return !i.at||i.st!=='ok'||dayOf(i.at)!==dayOf(Date.now())};
+async function bkAuto(){await bkOpen();bkDraw();if(BK.st==='ok'&&bkDue())await bkRun()}
+function bkCard(){
+  const i=bkInfo(),on=BK.st==='ok'||BK.st==='perm',b=(a,l,c='btn q s')=>`<button class="${c}" data-a="${a}" ${BK.busy?'disabled':''}>${l}</button>`;
+  return `<section id="backup" style="margin-top:44px"><h2>Backups</h2><p class="mu" style="margin:6px 0 16px">One copy a day of Darts Pot, Super League and Places, with photos.</p><div class="card"><p role="status"><b>${BK.busy?'Saving a copy…':BK.st==='no'?'This needs Chrome or Edge on a computer':BK.st==='perm'?'The folder needs reconnecting':BK.st==='ok'?(i.at?'Last saved '+tmL(i.at):'No copy saved yet'):BK.st==='none'?'No folder chosen':'Checking…'}</b></p>
+  ${BK.msg?`<p class="neg" role="alert" style="margin-top:6px">${BK.msg}</p>`:''}<p class="sm mu" style="margin-top:6px">${on?`Saved in the folder ${E(BK.dir.name)}. The newest ${BKN} days are kept.${i.ph?' '+cnt(i.ph,'photo')+' saved.':''} It runs when you open the home page or this page on this computer.`:BK.st==='none'?'Choose a folder only you can open, such as one in your own OneDrive. The files hold names, trips and photos.':'You can still download a copy here, without photos.'}</p>
+  <div class="pb">${BK.st==='none'?b('bkpick','Choose a folder','btn s'):''}${BK.st==='perm'?b('bkre','Reconnect','btn s'):''}${BK.st==='ok'?b('bknow','Back up now','btn s'):''}${on?b('bkpick','Change folder'):''}${b('bkdl','Download a copy')}${b('bkres','Restore')}</div></div></section>`;
+}
+function bkDraw(){const e=$('backup');if(!e)return;const r=FG.keep(e.parentNode);e.outerHTML=bkCard();r()}
+const bkSave=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b)],{type:'application/json'}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
+
+/* ---------- putting things back ---------- */
+let RB=null;
+async function bkList(){
+  RB=null;const l=BK.st==='ok'?(await names(BK.dir).catch(()=>[])).filter(n=>BKF.test(n)||BKR.test(n)).sort((a,b)=>BKF.test(b)-BKF.test(a)||b.localeCompare(a)):[];
+  FG.dlg('Restore',`<p class="mu">Choose a copy. Nothing changes until you confirm.</p>${l.map(n=>`<button class="rw" data-a="bkopen" data-n="${E(n)}"><span class="x">${BKF.test(n)?E(dayL(BKF.exec(n)[1])):'Before the restore on '+E(dayL(n.slice(30,40)))}</span>${FG.ic('right')}</button>`).join('')}<label class="fl" for="bkF">${l.length?'Or choose a file':'Choose a backup file'}</label><input type="file" id="bkF" accept=".json" data-c="bkfile"><p class="neg" id="bkM" role="alert" style="margin-top:12px"></p>`);
+}
+const bkMsg=t=>{const e=$('bkM');if(e)e.textContent=t};
+function bkParse(t){
+  const b=JSON.parse(t);if(!b||b.app!=='call-the-score'||b.v!==1||!b.docs||isNaN(Date.parse(b.at)))throw new Error('not a backup');
+  const g=(k,f)=>{const d=b.docs[k];if(!d)return null;const s=JSON.parse(d.json);if(!f(s))throw new Error('damaged');return s};
+  b.dm=g('pot/main',s=>Array.isArray(s.names)&&Array.isArray(s.matches));b.sm=g('sl/main',s=>Array.isArray(s.players)&&Array.isArray(s.games));return b;
+}
+function bkShow(t){
+  try{RB=bkParse(t)}catch(e){RB=null;return bkMsg('That is not a full backup from this site.')}
+  const b=RB,pl=Object.keys(b.docs).filter(k=>k.startsWith('places/')&&visitsIn(b,k.slice(7)).length).map(k=>({u:k.slice(7),n:b.docs[k].name||'Someone'})).sort((a,c)=>a.n.localeCompare(c.n)),v=visitsIn(b).length;
+  FG.dlg('What should go back?',`<p class="mu">Copy from ${E(tmL(Date.parse(b.at)))}.</p>
+  ${b.dm?`<button class="rw" data-a="bkask" data-g="d"><span class="x"><b>Darts Pot</b><small>${cnt(b.dm.names.length,'player')}, ${cnt(b.dm.matches.filter(m=>m.done).length,'finished match','finished matches')}</small></span>${FG.ic('right')}</button>`:''}
+  ${b.sm?`<button class="rw" data-a="bkask" data-g="s"><span class="x"><b>Super League</b><small>${cnt(b.sm.players.filter(p=>!p.out).length,'player')}, ${cnt(b.sm.games.filter(g=>g.st).length,'finished game')}</small></span>${FG.ic('right')}</button>`:''}
+  ${v?`<button class="rw" data-a="bkask" data-g="p"><span class="x"><b>Places</b><small>${cnt(pl.length,'person','people')}, ${cnt(v,'visit')}</small></span>${FG.ic('right')}</button>`:''}`);b.pl=pl;
+}
+function bkAsk(g){
+  const w=E(tmL(Date.parse(RB.at)));RB.g=g;
+  FG.dlg(g==='p'?'Restore Places':'Restore '+G2[g],(g==='p'?`<p>Visits and photos missing since ${w} are put back. Nothing added or changed since then is lost.</p><p class="mu" style="margin-top:10px">Visits deleted on purpose come back too.</p><label class="fl" for="bkW">Whose places?</label><select id="bkW"><option value="">Everyone</option>${RB.pl.map(p=>`<option value="${E(p.u)}">${E(p.n)}</option>`).join('')}</select>`
+   :`<p>${G2[g]} goes back to how it was ${w}, for everyone. Results and changes made since then are lost.</p><p class="mu" style="margin-top:10px">${g==='d'?'Places and Super League are':'Places and Darts Pot are'} not touched, and sign-ins stay as they are now.</p><label class="fl" for="bkT">Type RESTORE to go ahead</label><input id="bkT" autocomplete="off" autocapitalize="characters">`)+`<p class="sm mu" style="margin-top:14px">A copy of everything as it is now is ${BK.st==='ok'?'saved in your folder':'downloaded'} first.</p><p class="neg" id="bkM" role="alert" style="min-height:1.5em;margin-top:8px"></p>${dlgB('bkgo','Restore',g==='p'?'':'dz')}`);
+}
+async function bkSafe(){
+  const d=new Date(),n='call-the-score-before-restore-'+dayOf(d)+'-'+[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join('')+'.json';
+  if(BK.st==='ok')return bkRun(n);try{bkSave(await bkRead(),n);return true}catch(e){console.warn(e);return false}
+}
+async function bkPlaces(u){ // adds what is missing and never takes anything away
+  const P=BK.st==='ok'?await BK.dir.getDirectoryHandle('photos').catch(()=>null):null;let nv=0,np=0,miss=0;
+  for(const k of Object.keys(RB.docs).filter(k=>k.startsWith('places/')&&(!u||k==='places/'+u))){
+    const o=RB.docs[k],now=await db.get(k)||{v:[],p:{}},has=new Map((now.v||[]).map(v=>[v.i,v])),lost=new Set();
+    for(const v of (o.v||[])){const n=phName(v),c=has.get(v.i);if(!n||c&&c.f!==v.f)continue;const pp=k+'/photos/'+v.i;if(await db.get(pp))continue;
+      try{const f=await (await P.getFileHandle(n)).getFile(),b=new Uint8Array(await f.arrayBuffer());let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));await db.set(pp,{j:'data:image/jpeg;base64,'+btoa(s)});np++}catch(e){if(/permission|unavailable/.test(e.code||''))throw e;lost.add(v.i);miss++}}
+    let add=0;await db.tx(async(get,set)=>{const c=await get(k)||{name:o.name,v:[],p:{}},ids=new Set((c.v||[]).map(v=>v.i)),m=(o.v||[]).filter(v=>v&&!ids.has(v.i)).map(v=>{const x={...v};if(lost.has(v.i))delete x.f;return x}),p={...(o.p||{}),...(c.p||{})};add=m.filter(v=>v.p).length;
+      if(m.length||Object.keys(p).length!==Object.keys(c.p||{}).length){const v=[...(c.v||[]),...m];if(v.length>500)stop((c.name||'Someone')+' would have more than 500 visits');set(k,{name:c.name||o.name||'Player',v,p})}});nv+=add;
+  }
+  return (nv||np?cnt(nv,'visit')+' and '+cnt(np,'photo')+' put back':'Nothing was missing')+(miss?'. '+cnt(miss,'photo')+' could not be found':'');
+}
+async function bkGo(b){
+  const g=RB.g,at=tmL(Date.parse(RB.at)),u=g==='p'?$('bkW').value:'';if(g!=='p'&&$('bkT').value.trim().toUpperCase()!=='RESTORE')return bkMsg('Type RESTORE first.');
+  b.disabled=true;bkMsg('');if(!await bkSafe()){b.disabled=false;return bkMsg('Could not save a copy first, so nothing was changed.')}
+  if(g==='p'){try{const t=await bkPlaces(u);FG.shut();FG.toast(t)}catch(e){console.warn(e);b.disabled=false;bkMsg(e.say||'It stopped part way. Nothing was lost. Try again.')}return}
+  const cp=x=>JSON.parse(JSON.stringify(x));
+  const ok=await change(x=>{
+    if(g==='d'){x.dm=cp(RB.dm);x.P.forEach(p=>{if(p.uid&&p.da&&!inD(x,p))joinD(x,p)});logD(x,'Restored from the copy made '+at)}
+    else{const lk=x.sm?x.sm.lk:{};x.sm={...cp(RB.sm),lk};x.P.forEach(p=>{if(p.uid&&p.sa&&!inS(x,p))joinS(x,p)})}
+  },G2[g]+' restored');
+  if(ok)FG.shut();else if(b.isConnected){b.disabled=false;bkMsg('Nothing was changed. Try again.')}
+}
+Object.assign(A,{
+  bkpick:async()=>{let h;try{h=await hPick()}catch(e){if(e.name!=='AbortError'){console.warn(e);FG.toast('That folder can’t be used. Choose another.')}return}BK.dir=h;BK.st='ok';try{await hSet(h)}catch(e){console.warn(e)}if(await bkRun())FG.toast('Backup saved')},
+  bkre:async()=>{try{if(await BK.dir.requestPermission({mode:'readwrite'})==='granted'){BK.st='ok';if(await bkRun())FG.toast('Backup saved')}}catch(e){console.warn(e);FG.toast('Could not reconnect. Choose the folder again.')}bkDraw()},
+  bknow:async()=>{if(await bkRun())FG.toast('Backup saved')},
+  bkdl:async()=>{try{bkSave(await bkRead(),'call-the-score-backup-'+dayOf(Date.now())+'.json')}catch(e){console.warn(e);FG.toast('Could not make the copy. Try again.')}},
+  bkres:bkList,bkopen:async d=>{try{bkShow(await (await (await BK.dir.getFileHandle(d.n)).getFile()).text())}catch(e){bkMsg('That copy could not be opened.')}},bkask:d=>bkAsk(d.g),bkgo:(d,b)=>bkGo(b)
+});
+CH.bkfile=async e=>{const f=e.files[0];if(f)bkShow(await f.text())};
+/* opened out of sight by the home page: save today's copy if it is due, and say how it went */
+async function bkQuiet(){try{db=await fbDb();if(ADM(db.user())){await bkOpen();if(BK.st==='ok'&&bkDue())await bkRun()}}catch(e){console.warn(e)}if(parent!==window)parent.postMessage({bk:1},'*')}
+
 /* ---------- Sign in and start ---------- */
 async function out(){await db.signOut();['fg-acc','fg-darts','fg-sl'].forEach(k=>FG.ls(k,null));location.replace('index.html')}
 async function login(m){
@@ -383,7 +502,7 @@ async function login(m){
 }
 async function go(u){
   const a=await FG.access(u,db.get);
-  if(ADM(u)&&location.hash!=='#in'){X=await read(db.get);draw();
+  if(ADM(u)&&location.hash!=='#in'){X=await read(db.get);draw();if(location.hash==='#backup')$('backup').scrollIntoView();bkAuto();
     db.onUser&&db.onUser(z=>{if((z?z.uid:'')!==u.uid)location.reload()});return}
   if(ADM(u)||a.d||a.s)return location.replace(ADM(u)||a.d&&a.s?'index.html':FG.GA[a.d?'darts':'sl'].f);
   await db.signOut();FG.ls('fg-acc',null);login('You don’t have a game yet. Ask the admin.');
@@ -395,6 +514,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!=
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pnP'&&!e.repeat){const b=document.querySelector('#fgd [data-a=pin],#fgd [data-a=addgo]');b&&b.click()}});
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&X&&!busy&&!document.querySelector('dialog[open]')&&document.activeElement.id!=='fq')try{X=await read(db.get);draw()}catch(e){}});
 (async()=>{
+  if(location.hash==='#bk')return bkQuiet();
   draw();
   try{db=await fbDb();const u=db.user();if(location.hash==='#out')return out();if(u)await go(u);else await login()}
   catch(e){console.error(e);$('app').innerHTML='<main><div class="card empty"><h2>Could not connect</h2><p class="mu" style="margin-bottom:20px">Check your internet connection, then reload the page.</p><button class="btn" onclick="location.reload()">Reload</button></div></main>'}
