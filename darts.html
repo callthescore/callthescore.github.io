@@ -432,8 +432,8 @@ function renameFamily(d,from,to){
   d.matches.forEach(m=>{mv(m.entrants);mv(m.picks);mv(m.extra)});
   Object.keys(d.paid||{}).forEach(k=>mv(d.paid[k]));
 }
+const azN=l=>l.sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
 function ensure(d){
-  renameFamily(d,'Paul','Paul S');
   if(!d.season)d.season={id:'2026-27',label:'2026/27',venue:'Alexandra Palace'};
   if(!d.archive)d.archive={};
   if(!d.cfg)d.cfg=DEF_CFG();
@@ -465,6 +465,7 @@ function ensure(d){
     }
     d.otherPlayers=[];
   }
+  azN(d.names);
   if(!d.sessions)d.sessions=defaultSessions();
   if(!d.ui)d.ui={col:{}};if(!d.ui.col)d.ui.col={};
   d.sessions.forEach(s=>{if(s.round==='Last 16')s.round='Round 4'});
@@ -590,7 +591,7 @@ function setPaid(sid,n,v){(S.paid[sid]=S.paid[sid]||{})[n]=v;save();render()}
 function addMember(){
   const v=document.getElementById('newName').value.trim();
   if(!v||S.names.includes(v))return;
-  S.names.push(v);S.matches.forEach(m=>{if(!m.done)m.entrants[v]=true});
+  S.names.push(v);azN(S.names);S.matches.forEach(m=>{if(!m.done)m.entrants[v]=true});
   document.getElementById('newName').value='';save();render();
 }
 function removeMember(n){
@@ -1937,7 +1938,7 @@ async function cloudStart(usr){
     const d=s.data();
     if(d.rev>cloud.rev&&d.json!==cloudPayload()){
       const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){cloud.deferred=d;return}
-      cloudAdopt(d);render()}
+      if(ngGone(d))return;cloudAdopt(d);render()}
     else if(d.rev>cloud.rev)cloud.rev=d.rev;
   },e=>FG.kicked(e)||cloudFail(e)));
   cloud.state='ok';cloud.err='';cloud.last='connected '+nowT();
@@ -1972,6 +1973,7 @@ async function replaceOnline(){
   keepLocalCopy(prev);cloudStatus();render();
   alert('Online data replaced. The previous online version is now the copy set aside on this device, so you can swap back.');
 }
+function ngGone(d){try{return !me.super&&!!me.name&&S.names.includes(me.name)&&!JSON.parse(d.json).names.includes(me.name)&&FG.kicked({code:'permission-denied'})}catch(e){return false}}
 function cloudAdopt(d){
   let st;try{st=JSON.parse(d.json)}catch(e){return}
   if(!(st&&st.names&&st.matches))return;
@@ -2042,7 +2044,7 @@ async function cloudToggle(on){
 setInterval(()=>{
   const a=document.activeElement,busy=a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName);
   if(busy)return;
-  if(cloud.deferred){const d=cloud.deferred;cloud.deferred=null;if(d.rev>cloud.rev){cloudAdopt(d);render()}}
+  if(cloud.deferred){const d=cloud.deferred;cloud.deferred=null;if(d.rev>cloud.rev&&!ngGone(d)){cloudAdopt(d);render()}}
   else if(cloud.defRender){cloud.defRender=false;render()}
 },2500);
 
@@ -2230,7 +2232,7 @@ function addOtherPlayer(v){
   v=(v||'').trim();if(!v)return false;
   S.inactive=S.inactive||[];
   let nm=S.names.find(x=>x.toLowerCase()===v.toLowerCase());
-  if(!nm){nm=v;S.names.push(nm);S.matches.forEach(m=>{m.entrants=m.entrants||{};m.entrants[nm]=!m.done&&!m.void})}
+  if(!nm){nm=v;S.names.push(nm);azN(S.names);S.matches.forEach(m=>{m.entrants=m.entrants||{};m.entrants[nm]=!m.done&&!m.void})}
   else if(S.inactive.includes(nm)){S.inactive=S.inactive.filter(x=>x!==nm);S.matches.forEach(m=>{if(!m.done&&!m.void)m.entrants[nm]=true})}
   return nm;
 }

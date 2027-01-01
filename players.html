@@ -243,7 +243,7 @@ async function change(fn,ok){
   if(busy)return false;busy=true;draw();let r=true;
   try{
     await db.tx(async(get,set,del)=>{
-      const x=await read(get),j=[JSON.stringify(x.dm),JSON.stringify(x.sm)];fn(x);
+      const x=await read(get),j=[JSON.stringify(x.dm),JSON.stringify(x.sm)];x.more=[];await fn(x,get);
       const want={},P=x.P;
       P.forEach(p=>{if(!p.uid)return;const w=ways(p.uid);
         if(p.da){want[w[0]]={name:p.d,slug:dSlug(p.d)};if(p.dA)want[w[1]]={name:p.d}}
@@ -252,9 +252,9 @@ async function change(fn,ok){
       // the lists each game reads are kept in step, so either page still works on its own
       const o={people:P.filter(p=>p.e||!(p.d&&!p.s||p.s&&!p.d)||!(inD(x,p)||inS(x,p))).map(({n,e,uid,d,s})=>({n,e,uid,d,s})),names:[],logins:{},uids:{},admins:{},vers:x.pot.vers,updated:new Date().toISOString()};
       P.forEach(p=>{if(p.e&&p.da){o.names.push(p.d);o.logins[p.d]=p.e;o.uids[p.d]=p.uid;if(p.dA)o.admins[p.d]=true}});o.names.sort();
-      const v={uids:{},vers:x.slv.vers,admins:{}},l=[];
+      const v={uids:{},vers:x.slv.vers,admins:{},...(x.slv.ren?{ren:x.slv.ren}:{})},l=[];
       P.forEach(p=>{if(p.e&&p.s){v.uids[p.s]=p.uid;if(p.sa){l.push({id:p.s,n:p.n,e:p.e});if(p.sA)v.admins[p.s]=1}}});
-      set('pot/public',o);set('sl/public',{list:l});set('sl/private',v);
+      set('pot/public',o);set('sl/public',{list:l});set('sl/private',v);x.more.forEach(([k,d])=>d?set(k,d):del(k));
       const at=new Date().toISOString(),a=JSON.stringify(x.dm),b=JSON.stringify(x.sm);
       if(x.dm&&a!==j[0])set('pot/main',{rev:x.dr+1,savedAt:at,json:a});
       if(x.sm&&b!==j[1])set('sl/main',{rev:x.sr+1,savedAt:at,json:b});
@@ -292,6 +292,27 @@ function joinS(x,p){
 }
 const leaveS=(x,p)=>{const t=x.sm&&x.sm.players.find(q=>q.id===p.s);if(t)t.out=1};
 
+/* changing a name. Darts Pot files everything under the name itself, so it has to move in every match, past season and tournament to come */
+function renD(S,a,b){
+  const mv=o=>{if(o&&!Array.isArray(o)&&Object.prototype.hasOwnProperty.call(o,a)){o[b]=o[a];delete o[a]}},sw=l=>{if(Array.isArray(l))l.forEach((n,i)=>{if(n===a)l[i]=b})};
+  [S.names,S.inactive,S.otherPlayers].forEach(sw);mv(S.free);Object.values(S.paid||{}).forEach(mv);
+  (S.matches||[]).forEach(m=>{[m.entrants,m.picks,m.extra,m.pt,m.lk,m.fz,m.opicks].forEach(mv);[m.othersIn,m.otherWinners].forEach(sw)});
+  Object.values(S.archive||{}).forEach(t=>t&&t.state&&renD(t.state,a,b));
+}
+const allD=S=>S?[...(S.names||[]),...(S.otherPlayers||[]),...Object.values(S.archive||{}).flatMap(t=>allD(t&&t.state))]:[];
+const taken=(x,p,n)=>x.P.some(z=>z!==p&&(same(z.n,n)||dSlug(z.n)===dSlug(n)||z.d&&dSlug(z.d)===dSlug(n)))||allD(x.dm).some(d=>d!==p.d&&dSlug(d)===dSlug(n))||!!x.sm&&x.sm.players.some(t=>t.id!==p.s&&same(t.name,n));
+const badName=n=>!n?'Enter a name.':/^admin$/i.test(n)||/[<>"\\|]/.test(n)?'Choose a different name.':'';
+async function rename(x,get,k,n){
+  const p=find(x,k),old=p.n,od=p.d;if(taken(x,p,n))stop('There is already a player with that name');
+  const [pk,pl]=await Promise.all([od?get('picks/'+dSlug(od)):null,p.uid?get('places/'+p.uid):null]);
+  if(od){if(x.dm){renD(x.dm,od,n);logD(x,od+' is now called '+n)}p.d=n;
+    // picks made on a phone wait in their own record until the match is settled
+    if(pk){x.more.push(['picks/'+dSlug(n),{...pk,name:n,slug:dSlug(n)}]);if(dSlug(od)!==dSlug(n))x.more.push(['picks/'+dSlug(od),null])}}
+  const t=x.sm&&p.s&&x.sm.players.find(q=>q.id===p.s);if(t)t.name=n;
+  if(pl)x.more.push(['places/'+p.uid,{...pl,name:n}]);
+  p.n=n;x.slv.ren=[...(x.slv.ren||[]),{a:od||old,b:n,t:Date.now()}].slice(-100); // so an older backup can still be put back under the new name
+}
+
 /* ---------- The page ---------- */
 const sw=(k,g,on,n)=>`<label class="gsw"><span>${g==='d'?'Darts':'Super League'}</span><input type="checkbox" role="switch" data-c="acc" data-k="${E(k)}" data-g="${g}" aria-label="${G2[g]} for ${E(n)}" ${on?'checked':''} ${busy?'disabled':''}></label>`;
 function pairs(x){ // Super League only and darts only people who look like the same person
@@ -316,9 +337,9 @@ const msg=t=>{const e=$('pnM');if(e)e.textContent=t};
 let C=null; // what the open pop-up is about
 function options(k){
   const p=X.P.find(q=>key(q)===k);if(!p)return;C={k,p};
-  if(!p.uid)return FG.dlg('Set a PIN for '+E(p.n),`<p class="mu">Tell them the PIN. They use it with their name to sign in${p.da&&p.sa?', for both games':''}.</p>${pinF()}${dlgB('pin','Save PIN')}<button class="btn t d fw" data-a="rmq">Remove ${E(p.n)}</button>`);
+  if(!p.uid)return FG.dlg('Set a PIN for '+E(p.n),`<p class="mu">Tell them the PIN. They use it with their name to sign in${p.da&&p.sa?', for both games':''}.</p>${pinF()}${dlgB('pin','Save PIN')}<button class="btn q fw" data-a="name" style="margin-top:10px">Change name</button><button class="btn t d fw" data-a="rmq">Remove ${E(p.n)}</button>`);
   const o=(g,on,a)=>on?`<label class="rw ck"><span class="x"><b>${G2[g]} admin</b><small>${g==='d'?'Can enter results and change the pot':'Can enter results and change games'}</small></span><input type="checkbox" role="switch" class="swi" data-c="adm" data-g="${g}" ${a?'checked':''}></label>`:'',can=p.d&&p.s?[]:X.P.filter(z=>p.d?z.s&&!z.d:z.d&&!z.s);
-  FG.dlg(E(p.n),`${o('d',p.da,p.dA)}${o('s',p.sa,p.sA)}<div class="dbt" style="margin-top:20px"><button class="btn q fw" data-a="newpin">Set a new PIN</button>${can.length&&(p.d||p.s)?'<button class="btn q fw" data-a="join">Combine with another player</button>':''}<button class="btn q d fw" data-a="rmq">Remove ${E(p.n)}</button></div>`);
+  FG.dlg(E(p.n),`${o('d',p.da,p.dA)}${o('s',p.sa,p.sA)}<div class="dbt" style="margin-top:20px"><button class="btn q fw" data-a="name">Change name</button><button class="btn q fw" data-a="newpin">Set a new PIN</button>${can.length&&(p.d||p.s)?'<button class="btn q fw" data-a="join">Combine with another player</button>':''}<button class="btn q d fw" data-a="rmq">Remove ${E(p.n)}</button></div>`);
 }
 async function setPin(k,pin){
   const p=X.P.find(q=>key(q)===k);if(!p)return;let e='',uid='';
@@ -331,12 +352,18 @@ const A={
   open:d=>options(d.k),
   pin:async(d,b)=>{const v=$('pnP').value.trim();if(!/^\d{6}$/.test(v))return msg('The PIN must be exactly 6 digits.');b.disabled=true;msg('');try{if(await setPin(C.k,v))FG.shut();else b.disabled=false}catch(e){console.warn(e);b.disabled=false;msg(/network/.test(e.code||'')?'No connection. Try again.':'Could not set the PIN. Try again.')}},
   newpin:()=>FG.dlg('New PIN for '+E(C.p.n),`<p class="mu">Their old PIN stops working straight away${C.p.da&&C.p.sa?', for both games':''}.</p>${pinF('New 6-digit PIN')}${dlgB('pin','Save new PIN')}`),
+  name:()=>FG.dlg('Change name',`<p class="mu">It changes everywhere, including past results. ${C.p.uid?'Their PIN, picks and results stay the same.':'Their picks and results stay the same.'}</p><label class="fl" for="nmN">Name</label><input id="nmN" maxlength="24" autocomplete="off" value="${E(C.p.n)}"><p id="pnM" class="neg" role="alert" style="min-height:1.5em;margin:12px 0"></p>${dlgB('namego','Save name')}`),
+  namego:async(d,b)=>{
+    const n=$('nmN').value.trim().replace(/\s+/g,' '),k=C.k,p=C.p;if(n===p.n)return FG.shut();
+    if(badName(n))return msg(badName(n));if(taken(X,X.P.find(z=>key(z)===k)||p,n))return msg('There is already a player with that name. Add an initial.');
+    b.disabled=true;msg('');if(await change((x,get)=>rename(x,get,k,n),p.n+' is now '+n))FG.shut();else if(b.isConnected){b.disabled=false;msg('The name was not changed. Try again.')}
+  },
   rmq:()=>{const p=C.p,o=X.dm?openD(X).filter(m=>m.entrants&&m.entrants[p.d]).length:0;FG.dlg('Remove '+E(p.n)+'?',`<p>They can no longer sign in${inS(X,p)?', and they come off the Super League table':''}.${o?` They come out of ${cnt(o,'open darts match','open darts matches')}, and their picks for ${o===1?'it':'them'} are deleted.`:''}</p><p class="mu" style="margin-top:10px">Their finished darts results and Super League picks are kept.</p>${dlgB('rm','Remove','dz')}`)},
   rm:async()=>{const k=C.k,n=C.p.n;FG.shut();await change(x=>{const p=find(x,k);if(p.d)leaveD(x,p);if(p.s)leaveS(x,p);p.da=p.sa=false;x.P=x.P.filter(z=>z!==p);if(p.uid)delete x.pot.logins[p.d]},n+' removed')},
   add:()=>{C={};FG.dlg('Add a player',`<label class="fl" for="nwN" style="margin-top:0">Name</label><input id="nwN" maxlength="24" autocomplete="off"><h3 style="margin:24px 0 4px">Games</h3><label class="rw ck"><span class="x"><b>Darts Pot</b><small>${X.dm?'Joins '+cnt(openD(X).length,'open match','open matches'):''}</small></span><input type="checkbox" role="switch" class="swi" id="nwD"></label><label class="ck fr" hidden id="nwFl"><input type="checkbox" id="nwF">Plays darts without a stake, and is never paid</label><label class="rw ck"><span class="x"><b>Super League</b><small>Points only</small></span><input type="checkbox" role="switch" class="swi" id="nwS"></label>${pinF('6-digit PIN (you can leave this until later)')}${dlgB('addgo','Add player')}`)},
   addgo:async(d,b)=>{
     const n=$('nwN').value.trim().replace(/\s+/g,' '),D=$('nwD').checked,S=$('nwS').checked,F=$('nwF').checked,v=$('pnP').value.trim();
-    if(!n)return msg('Enter their name.');if(/^admin$/i.test(n)||/[<>"\\|]/.test(n))return msg('Choose a different name.');
+    if(badName(n))return msg(badName(n));
     if(X.P.some(p=>same(p.n,n)||dSlug(p.n)===dSlug(n)||p.d&&dSlug(p.d)===dSlug(n)))return msg('There is already a player with that name. Add an initial.');
     if(!D&&!S)return msg('Switch on at least one game.');if(v&&!/^\d{6}$/.test(v))return msg('The PIN must be exactly 6 digits.');
     b.disabled=true;if(!await change(x=>{if(x.P.some(p=>same(p.n,n)))stop('There is already a player with that name');const p={n,e:'',uid:'',d:'',s:'',da:D,sa:S};x.P.push(p);if(D)joinD(x,p,F);if(S)joinS(x,p)},v?'':n+' added')){b.disabled=false;return}
@@ -478,8 +505,8 @@ async function bkGo(b){
   if(g==='p'){try{const t=await bkPlaces(u);FG.shut();FG.toast(t)}catch(e){console.warn(e);b.disabled=false;bkMsg(e.say||'It stopped part way. Nothing was lost. Try again.')}return}
   const cp=x=>JSON.parse(JSON.stringify(x));
   const ok=await change(x=>{
-    if(g==='d'){x.dm=cp(RB.dm);x.P.forEach(p=>{if(p.uid&&p.da&&!inD(x,p))joinD(x,p)});logD(x,'Restored from the copy made '+at)}
-    else{const lk=x.sm?x.sm.lk:{};x.sm={...cp(RB.sm),lk};x.P.forEach(p=>{if(p.uid&&p.sa&&!inS(x,p))joinS(x,p)})}
+    if(g==='d'){x.dm=cp(RB.dm);(x.slv.ren||[]).filter(r=>r.t>Date.parse(RB.at)).forEach(r=>{if(!allD(x.dm).includes(r.b))renD(x.dm,r.a,r.b)});x.P.forEach(p=>{if(p.uid&&p.da&&!inD(x,p))joinD(x,p)});logD(x,'Restored from the copy made '+at)}
+    else{const lk=x.sm?x.sm.lk:{};x.sm={...cp(RB.sm),lk};x.P.forEach(p=>{const t=p.s&&x.sm.players.find(q=>q.id===p.s);if(t)t.name=p.n});x.P.forEach(p=>{if(p.uid&&p.sa&&!inS(x,p))joinS(x,p)})}
   },G2[g]+' restored');
   if(ok)FG.shut();else if(b.isConnected){b.disabled=false;bkMsg('Nothing was changed. Try again.')}
 }
@@ -511,7 +538,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
 document.addEventListener('change',e=>{const c=e.target.dataset.c;if(c&&CH[c])CH[c](e.target,e.target.dataset);if(e.target.id==='nwD')$('nwFl').hidden=!e.target.checked});
 document.addEventListener('input',e=>{if(e.target.id==='fq'){q=e.target.value;draw();const f=$('fq');if(f)f.setSelectionRange(q.length,q.length)}});
 document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!=='fgl')return;const u=await FG.signIn((m,p)=>db.signIn(m,p));if(u)try{await go(u)}catch(x){location.reload()}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pnP'&&!e.repeat){const b=document.querySelector('#fgd [data-a=pin],#fgd [data-a=addgo]');b&&b.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='pnP'||e.target.id==='nmN')&&!e.repeat){const b=document.querySelector('#fgd [data-a=pin],#fgd [data-a=addgo],#fgd [data-a=namego]');b&&b.click()}});
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&X&&!busy&&!document.querySelector('dialog[open]')&&document.activeElement.id!=='fq')try{X=await read(db.get);draw()}catch(e){}});
 (async()=>{
   if(location.hash==='#bk')return bkQuiet();
