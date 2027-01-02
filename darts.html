@@ -329,14 +329,18 @@ function h2h(l,o){
    if(full)[[x,f.x,f.y],[y,f.y,f.x]].forEach(([k,u,z])=>{const t=T[k];if(!t)return;t.pf+=u;if(u>z){t.w++;t.pts+=3}else if(u===z){t.d++;t.pts++}else t.l++})}
   R.push({r,n,on,full,g})});
  return {R,T}}
+const h2hRank=(T,o)=>{let k=0;const L=Object.values(T).filter(t=>o.nm(t.k)).sort((a,b)=>b.pts-a.pts||b.pf-a.pf||o.nm(a.k).localeCompare(o.nm(b.k)));L.forEach((t,i)=>{if(!i||L[i-1].pts!==t.pts||L[i-1].pf!==t.pf)k=i+1;t.at=k});return L};
+/* this person's match in each of their head to heads, for the home page: the first round not finished, or the last one */
+const h2hMine=(l,o)=>!o.me?[]:l.filter(x=>x.h&&x.p.includes(o.me)).map(x=>{const {R,T}=h2h(x,o),c=R.find(r=>!r.full)||R[R.length-1],f=c&&c.g.find(g=>g.a===o.me||g.b===o.me);if(!f)return null;const L=h2hRank(T,o),t=L.find(z=>z.k===o.me),s=f.a===o.me?[f.b,f.x,f.y]:[f.a,f.y,f.x];
+  return {i:x.id,n:x.n,r:c.n,o:s[0]?o.nm(s[0])||'No longer playing':'the average of the others',s:c.on?[s[1],s[2]]:null,e:c.full?1:0,k:t?t.at:0,of:L.length,p:t?t.pts:0}}).filter(Boolean);
 const shuf=p=>{p=[...p];for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p};
 /* the page for one: this round's matches, then the table. o adds nm:player=>name, me, r:round being looked at, at:attributes for the round list, note */
 function h2hView(l,o){
  const {R,T}=h2h(l,o);if(!R.length)return '<div class="card empty"><p class="mu">There are no rounds to play yet.</p></div>';const c=R.find(x=>x.r+''===o.r+'')||R.find(x=>!x.full)||R[R.length-1],nm=k=>k?esc(o.nm(k)||'No longer playing'):'Average of the others';
- const L=Object.values(T).filter(t=>o.nm(t.k)).sort((a,b)=>b.pts-a.pts||b.pf-a.pf||o.nm(a.k).localeCompare(o.nm(b.k)));let k=0;
+ const L=h2hRank(T,o);
  return `<div class="hhd"><h2>Matches</h2><select aria-label="Round" id="hhR" ${o.at}>${R.map(x=>`<option value="${esc(x.r)}" ${x===c?'selected':''}>${esc(x.n)}</option>`).join('')}</select><span class="mu sm">${c.full?'Finished':c.on?'In progress':'Not started'}</span></div>
  <div class="card ls">${c.g.map(f=>`<div class="rw hh ${o.me&&(f.a===o.me||f.b===o.me)?'me':''}"><span class="${c.full&&f.x>f.y?'wi':''}">${nm(f.a)}</span><b class="num">${c.on?f.x+'–'+f.y:'v'}</b><span class="${c.full&&f.y>f.x?'wi':''}">${nm(f.b)}</span></div>`).join('')}</div>
- <h2 style="margin:36px 0 16px">League table</h2><div class="card ls">${L.map((t,i)=>{if(!i||L[i-1].pts!==t.pts||L[i-1].pf!==t.pf)k=i+1;return `<div class="rw ${t.k===o.me?'me':''}"><span class="rk">${k}</span><span class="x"><b>${nm(t.k)}</b><small>Won ${t.w}, drawn ${t.d}, lost ${t.l}. Scored ${t.pf}</small></span><span class="val">${t.pts}</span></div>`}).join('')}</div>
+ <h2 style="margin:36px 0 16px">League table</h2><div class="card ls">${L.map(t=>{return `<div class="rw ${t.k===o.me?'me':''}"><span class="rk">${t.at}</span><span class="x"><b>${nm(t.k)}</b><small>Won ${t.w}, drawn ${t.d}, lost ${t.l}. Scored ${t.pf}</small></span><span class="val">${t.pts}</span></div>`}).join('')}</div>
  <p class="mu sm" style="margin-top:18px">3 points for a win and 1 for a draw, added once the round is finished. Level on points goes to whoever has scored most.${c.g.some(f=>!f.b)?' There’s an odd number of players, so one person each round plays the average of the others.':''} ${o.note||''}</p>`}
 /* mini leagues: a named group of players with a table of its own. Any player can make one; its maker and the admins can change it.
    Each is a record of its own, pot_leagues/{id} or sl_leagues/{id}: o maker's sign-in, by maker's name, n name, h head to head, p players, s draws for each tournament, t made at.
@@ -364,7 +368,7 @@ function lgEdit(o){
   go({id:c?c.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,p:all},c?c.id:'')};
  if(x)x.onclick=()=>{if(!x._s){x._s=1;x.textContent='Tap again to delete it';return}go(null,c.id)};
  if(!c)$('lgN').focus();return d}
-return {h2h,h2hView,lgList,lgDoc,lgBar,lgEdit,acc,one,has,seesP,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
+return {h2h,h2hView,h2hMine,lgList,lgDoc,lgBar,lgEdit,acc,one,has,seesP,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
 })();
 const SUM=location.hash==='#sum'&&parent!==window;
 // Read only while the home page is looking
@@ -2011,7 +2015,7 @@ async function cloudStart(usr){
       if(ngGone(d))return;cloudAdopt(d);render()}
     else if(d.rev>cloud.rev)cloud.rev=d.rev;
   },e=>FG.kicked(e)||cloudFail(e)));
-  if(!SUM)cloud.unsubs.push(lgWatch());
+  if(SUM)try{const q=await fs.getDocs(fs.collection(cloud.db,'pot_leagues')),o={};q.forEach(d=>{o[d.id]=d.data()});ngLGD=o}catch(e){console.warn(e)}else cloud.unsubs.push(lgWatch());
   cloud.state='ok';cloud.err='';cloud.last='connected '+nowT();
   cloudStatus();render();pingSeen(true);queueWrite();
 }
@@ -2866,7 +2870,7 @@ function renderMob(){
 function ngSummary(){
   const c=compute(),{info,order}=c,n=me.name,l=openKnown(),nx=l[0],need=n?l.filter(({m})=>canPick(m,info[m.id],n)&&!mobCur(m,n).some(Boolean)):[],L=ngRank(c),mine=L.find(x=>x.n===n),r=[...order].reverse(),ch=champion(info),ss={};S.sessions.forEach(x=>ss[x.id]=x);
   const by=need[0]&&(S.lockPicks===false?'':DL(need[0].x.date)+' at '+T12(need[0].x.time));
-  return {in:true,name:me.super?'Admin':n,admin:isAdm(),sub:S.season.label.replace(/\s*\d{4}\/\d\d$/,''),when:nx?nx.x.round+(/^Round|Final$/.test(nx.x.round)?'':'s')+', '+DL(nx.x.date)+' at '+T12(nx.x.time):ch?ch.winner+' is the champion':'No matches to pick right now',left:need.length,by:by||'',at:need[0]?sessT(need[0].x):0,
+  return {in:true,hh:ngLGD?FG.h2hMine(myLg(),hhO(c)):[],name:me.super?'Admin':n,admin:isAdm(),sub:S.season.label.replace(/\s*\d{4}\/\d\d$/,''),when:nx?nx.x.round+(/^Round|Final$/.test(nx.x.round)?'':'s')+', '+DL(nx.x.date)+' at '+T12(nx.x.time):ch?ch.winner+' is the champion':'No matches to pick right now',left:need.length,by:by||'',at:need[0]?sessT(need[0].x):0,
     next:nx?{a:nx.m.pa,b:nx.m.pb,r:nx.x.round,t:sessT(nx.x),d:DL(nx.x.date)+' at '+T12(nx.x.time),go:'picks/'+nx.m.id}:null,top:order.length?L.slice(0,3).map(x=>[x.k+'',x.n,sgn(x.at),x.n===n?1:0,x.free?'No stake':'']):[],
     todo:me.admin?preflight(info).filter(x=>x.st!=='ok'&&!/data file|backup|shared data/i.test(x.t)).length:0,
     stats:mine?[[mine.k+'',' of '+L.length,'Your position'],mine.free?[sgn(mine.at),'','If you had staked','mu']:[sgn(mine.net),'',mine.net<0?'Down overall':'Up overall',mine.net<0?'neg':'pos']]:[[order.length+'',' of '+S.matches.filter(m=>m.sessionId).length,'Matches settled']],

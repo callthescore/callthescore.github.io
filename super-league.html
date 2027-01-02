@@ -241,14 +241,18 @@ function h2h(l,o){
    if(full)[[x,f.x,f.y],[y,f.y,f.x]].forEach(([k,u,z])=>{const t=T[k];if(!t)return;t.pf+=u;if(u>z){t.w++;t.pts+=3}else if(u===z){t.d++;t.pts++}else t.l++})}
   R.push({r,n,on,full,g})});
  return {R,T}}
+const h2hRank=(T,o)=>{let k=0;const L=Object.values(T).filter(t=>o.nm(t.k)).sort((a,b)=>b.pts-a.pts||b.pf-a.pf||o.nm(a.k).localeCompare(o.nm(b.k)));L.forEach((t,i)=>{if(!i||L[i-1].pts!==t.pts||L[i-1].pf!==t.pf)k=i+1;t.at=k});return L};
+/* this person's match in each of their head to heads, for the home page: the first round not finished, or the last one */
+const h2hMine=(l,o)=>!o.me?[]:l.filter(x=>x.h&&x.p.includes(o.me)).map(x=>{const {R,T}=h2h(x,o),c=R.find(r=>!r.full)||R[R.length-1],f=c&&c.g.find(g=>g.a===o.me||g.b===o.me);if(!f)return null;const L=h2hRank(T,o),t=L.find(z=>z.k===o.me),s=f.a===o.me?[f.b,f.x,f.y]:[f.a,f.y,f.x];
+  return {i:x.id,n:x.n,r:c.n,o:s[0]?o.nm(s[0])||'No longer playing':'the average of the others',s:c.on?[s[1],s[2]]:null,e:c.full?1:0,k:t?t.at:0,of:L.length,p:t?t.pts:0}}).filter(Boolean);
 const shuf=p=>{p=[...p];for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p};
 /* the page for one: this round's matches, then the table. o adds nm:player=>name, me, r:round being looked at, at:attributes for the round list, note */
 function h2hView(l,o){
  const {R,T}=h2h(l,o);if(!R.length)return '<div class="card empty"><p class="mu">There are no rounds to play yet.</p></div>';const c=R.find(x=>x.r+''===o.r+'')||R.find(x=>!x.full)||R[R.length-1],nm=k=>k?esc(o.nm(k)||'No longer playing'):'Average of the others';
- const L=Object.values(T).filter(t=>o.nm(t.k)).sort((a,b)=>b.pts-a.pts||b.pf-a.pf||o.nm(a.k).localeCompare(o.nm(b.k)));let k=0;
+ const L=h2hRank(T,o);
  return `<div class="hhd"><h2>Matches</h2><select aria-label="Round" id="hhR" ${o.at}>${R.map(x=>`<option value="${esc(x.r)}" ${x===c?'selected':''}>${esc(x.n)}</option>`).join('')}</select><span class="mu sm">${c.full?'Finished':c.on?'In progress':'Not started'}</span></div>
  <div class="card ls">${c.g.map(f=>`<div class="rw hh ${o.me&&(f.a===o.me||f.b===o.me)?'me':''}"><span class="${c.full&&f.x>f.y?'wi':''}">${nm(f.a)}</span><b class="num">${c.on?f.x+'–'+f.y:'v'}</b><span class="${c.full&&f.y>f.x?'wi':''}">${nm(f.b)}</span></div>`).join('')}</div>
- <h2 style="margin:36px 0 16px">League table</h2><div class="card ls">${L.map((t,i)=>{if(!i||L[i-1].pts!==t.pts||L[i-1].pf!==t.pf)k=i+1;return `<div class="rw ${t.k===o.me?'me':''}"><span class="rk">${k}</span><span class="x"><b>${nm(t.k)}</b><small>Won ${t.w}, drawn ${t.d}, lost ${t.l}. Scored ${t.pf}</small></span><span class="val">${t.pts}</span></div>`}).join('')}</div>
+ <h2 style="margin:36px 0 16px">League table</h2><div class="card ls">${L.map(t=>{return `<div class="rw ${t.k===o.me?'me':''}"><span class="rk">${t.at}</span><span class="x"><b>${nm(t.k)}</b><small>Won ${t.w}, drawn ${t.d}, lost ${t.l}. Scored ${t.pf}</small></span><span class="val">${t.pts}</span></div>`}).join('')}</div>
  <p class="mu sm" style="margin-top:18px">3 points for a win and 1 for a draw, added once the round is finished. Level on points goes to whoever has scored most.${c.g.some(f=>!f.b)?' There’s an odd number of players, so one person each round plays the average of the others.':''} ${o.note||''}</p>`}
 /* mini leagues: a named group of players with a table of its own. Any player can make one; its maker and the admins can change it.
    Each is a record of its own, pot_leagues/{id} or sl_leagues/{id}: o maker's sign-in, by maker's name, n name, h head to head, p players, s draws for each tournament, t made at.
@@ -276,7 +280,7 @@ function lgEdit(o){
   go({id:c?c.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,p:all},c?c.id:'')};
  if(x)x.onclick=()=>{if(!x._s){x._s=1;x.textContent='Tap again to delete it';return}go(null,c.id)};
  if(!c)$('lgN').focus();return d}
-return {h2h,h2hView,lgList,lgDoc,lgBar,lgEdit,acc,one,has,seesP,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
+return {h2h,h2hView,h2hMine,lgList,lgDoc,lgBar,lgEdit,acc,one,has,seesP,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
 })();
 /* ---------- Clubs, fixtures ---------- */
 const CL={BRA:['Bradford Bulls','Bradford','#d98a1f'],CAS:['Castleford Tigers','Castleford','#f07a13'],CAT:['Catalans Dragons','Catalans','#c8102e'],HUD:['Huddersfield Giants','Huddersfield','#8a1538'],HFC:['Hull FC','Hull FC','#8f98a8'],HKR:['Hull KR','Hull KR','#e4002b'],LEE:['Leeds Rhinos','Leeds','#1f5fbf'],LEI:['Leigh Leopards','Leigh','#e0457b'],LON:['London Broncos','London','#4b6fd6'],STH:['St Helens','St Helens','#e2231a'],TOU:['Toulouse Olympique','Toulouse','#3f7fd0'],WAK:['Wakefield Trinity','Wakefield','#2f6fe0'],WAR:['Warrington Wolves','Warrington','#19a5d6'],WIG:['Wigan Warriors','Wigan','#b3122d'],YOR:['York Knights','York','#c99a2e']};
@@ -668,6 +672,7 @@ async function start(u){
   const d=await db.get('sl/main');
   if(d){S=loadS(d.json);rev=d.rev;if(me.admin&&!SUM){const L=locksOf(S);if(Object.keys(L).some(k=>S.lk[k]!==L[k]))await mutate(()=>{})}}else if(me.admin&&!SUM)await mutate(()=>{});else return showLogin('The game is not open yet.');
   if(me.admin)priv={uids:{},vers:{},admins:{},...(await db.get('sl/private')||{})};
+  if(SUM)LGD=await db.list('sl_leagues').catch(()=>null);
   sub('main',()=>db.watch('sl/main',x=>{conn='';if(x&&x.rev>rev){S=loadS(x.json);rev=x.rev;resub();render()}},off));
   sub('status',()=>db.watchList('sl_status',x=>{ST=x;render()},off));
   if(!SUM&&!DEMO)sub('lg',()=>db.watchList('sl_leagues',x=>{LGD=x;render()},e=>console.warn(e)));
@@ -957,7 +962,7 @@ function render(force){
 // What the shared home page and search show about this game
 function summary(){
   const C=compute(S),r=currentRound(S),gs=inRound(S,r),un=gs.filter(g=>!g.st&&!locked(g.id)),t=me.pid?C.T[me.pid]:null,left=me.pid?un.reduce((a,g)=>a+FL.length-filled(g,me.pid),0):0,dn=S.games.filter(g=>g.st==='done').sort((a,b)=>ko(b)-ko(a)).slice(0,3),f=S.games.find(g=>g.id===dn[0]?.id),nx=S.games.filter(g=>!g.st&&ko(g)>now()).sort((a,b)=>ko(a)-ko(b))[0];
-  return {in:true,name:me.name,admin:me.admin,sub:'Points only',when:un.length?rname(r)+', picks close '+closes('J'+r):rname(r)+(gs.some(g=>!g.st)?', picks are closed':' is finished'),left,by:un.length?closes('J'+r):'',at:un.length?lockAt('J'+r):0,
+  return {in:true,hh:LGD?FG.h2hMine(myLg(),hhO()):[],name:me.name,admin:me.admin,sub:'Points only',when:un.length?rname(r)+', picks close '+closes('J'+r):rname(r)+(gs.some(g=>!g.st)?', picks are closed':' is finished'),left,by:un.length?closes('J'+r):'',at:un.length?lockAt('J'+r):0,
     next:nx?{a:nm(nx.h),b:nm(nx.a),r:rname(nx.r),t:ko(nx),d:fD(nx.d)+' at '+T12(nx.t),go:'picks/'+nx.r+'/'+nx.id,c:[col(nx.h),col(nx.a)]}:null,top:C.last?C.table.slice(0,3).map(x=>[x.rank+'',x.name,x.pts+' pts',x.id===me.pid?1:0]):[],
     todo:me.admin?todo().length:0,stats:t?[[t.rank+'',' of '+C.table.length,'Your position'],[t.pts+'','','Points']]:[[C.table.length+'','','Players']],
     res:dn.map(g=>{const p=me.pid?(scoreGame(S,g)[me.pid]||{pts:0}).pts:null;return [nm(g.h)+' '+g.hs+'–'+g.as+' '+nm(g.a),rname(g.r)+', '+DL(g.d),p===null?'':pn(p),p===null?'mu':pc(p),'results/'+g.r+'/'+g.id]}),

@@ -101,6 +101,9 @@ details.rwd{margin:0;padding:0;border:0;border-bottom:1px solid var(--line)}deta
 
 /* full width: the side gap grows a little with the screen */
 :root{--pg:clamp(22px,3vw,64px)}
+.lgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 18px}.lgl .ck{overflow-wrap:anywhere}
+.hhd{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:0 0 16px}.hhd select{width:auto;max-width:100%}.rw.hh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px}.hh span{overflow-wrap:anywhere}.hh span:first-child{text-align:right}.hh b{min-width:64px;text-align:center}.hh .wi{font-weight:640}
+input[name=lgT]{width:22px;min-width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--ac)}
 .un{font-size:16px;font-weight:400;letter-spacing:0}a.rw{color:inherit;text-decoration:none;transition:opacity .15s}a.rw:hover{opacity:.72}a.rw>svg{width:18px;color:var(--ink2)}.ls a.rw:last-child{border:0}#fgd a.rw:last-child{border:0}
 
 /* banner: the black and orange slash from the logo, the same in light and dark */
@@ -129,6 +132,8 @@ main.hmn{padding-top:0}
 .plc{display:flex;align-items:center;gap:18px;margin-top:20px}.plc .x{flex:1;min-width:0}.plc h2{margin-bottom:3px}.plc>svg:first-child{width:34px;height:34px;color:var(--ac)}
 
 .cmg{margin-top:28px}.cmg h2{margin-bottom:14px}.cmg small{display:block}.cmg .pill{white-space:nowrap}.cmg .ls>a.rw{align-items:center}.g2.one{grid-template-columns:1fr}
+
+.hhs{text-align:right;white-space:nowrap}.hhs b{font-size:20px}
 </style>
 </head>
 <body>
@@ -217,7 +222,57 @@ document.addEventListener('keydown',e=>{
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint)}catch(e){}tint();
 const seg=(o,v,a)=>`<div class="seg">${o.map(x=>`<button class="${v===x[0]?'on':''}" aria-pressed="${v===x[0]}" ${a(x[0])}>${x[1]}</button>`).join('')}</div>`;
 const H=(h,l,r='')=>`<div class="hd"><div><h1 tabindex="-1">${h}</h1>${l?`<p class="lead">${l}</p>`:''}</div>${r}</div>`;
-return {acc,one,has,seesP,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
+/* head to head leagues ({...,h:1,s:[{r:round it starts from,p:[players in draw order]}]}): everyone meets everyone in turn. A change of players starts a new draw from the next open round, so finished results stand.
+   o={rs:[[round,label,still open]], full:r=>finished, on:r=>has scores, pts:(r,player)=>score}. With an odd number, whoever is left over plays the average of the others */
+function h2h(l,o){
+ const at=r=>Math.max(0,o.rs.findIndex(x=>x[0]===r)),sg=(l.s||[]).map(s=>({i:at(s.r),p:s.p})),T={},R=[];l.p.forEach(k=>T[k]={k,w:0,d:0,l:0,pf:0,pts:0});
+ o.rs.forEach(([r,n],i)=>{const s=sg.filter(x=>x.i<=i).pop();if(!s||s.p.length<2)return;
+  const c=[...s.p,...(s.p.length%2?['']:[])],m=c.length,j=(i-s.i)%(m-1),q=c.slice(1),w=[c[0],...q.slice(j),...q.slice(0,j)],on=o.on(r),full=o.full(r);
+  const v=k=>o.pts(r,k),av=k=>{const z=s.p.filter(x=>x!==k);return Math.round(z.reduce((a,x)=>a+v(x),0)/z.length)},g=[];
+  for(let a=0;a<m/2;a++){let x=w[a],y=w[m-1-a];if(!x)[x,y]=[y,x];const f={a:x,b:y,x:on?v(x):0,y:on?(y?v(y):av(x)):0};g.push(f);
+   if(full)[[x,f.x,f.y],[y,f.y,f.x]].forEach(([k,u,z])=>{const t=T[k];if(!t)return;t.pf+=u;if(u>z){t.w++;t.pts+=3}else if(u===z){t.d++;t.pts++}else t.l++})}
+  R.push({r,n,on,full,g})});
+ return {R,T}}
+const h2hRank=(T,o)=>{let k=0;const L=Object.values(T).filter(t=>o.nm(t.k)).sort((a,b)=>b.pts-a.pts||b.pf-a.pf||o.nm(a.k).localeCompare(o.nm(b.k)));L.forEach((t,i)=>{if(!i||L[i-1].pts!==t.pts||L[i-1].pf!==t.pf)k=i+1;t.at=k});return L};
+/* this person's match in each of their head to heads, for the home page: the first round not finished, or the last one */
+const h2hMine=(l,o)=>!o.me?[]:l.filter(x=>x.h&&x.p.includes(o.me)).map(x=>{const {R,T}=h2h(x,o),c=R.find(r=>!r.full)||R[R.length-1],f=c&&c.g.find(g=>g.a===o.me||g.b===o.me);if(!f)return null;const L=h2hRank(T,o),t=L.find(z=>z.k===o.me),s=f.a===o.me?[f.b,f.x,f.y]:[f.a,f.y,f.x];
+  return {i:x.id,n:x.n,r:c.n,o:s[0]?o.nm(s[0])||'No longer playing':'the average of the others',s:c.on?[s[1],s[2]]:null,e:c.full?1:0,k:t?t.at:0,of:L.length,p:t?t.pts:0}}).filter(Boolean);
+const shuf=p=>{p=[...p];for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p};
+/* the page for one: this round's matches, then the table. o adds nm:player=>name, me, r:round being looked at, at:attributes for the round list, note */
+function h2hView(l,o){
+ const {R,T}=h2h(l,o);if(!R.length)return '<div class="card empty"><p class="mu">There are no rounds to play yet.</p></div>';const c=R.find(x=>x.r+''===o.r+'')||R.find(x=>!x.full)||R[R.length-1],nm=k=>k?esc(o.nm(k)||'No longer playing'):'Average of the others';
+ const L=h2hRank(T,o);
+ return `<div class="hhd"><h2>Matches</h2><select aria-label="Round" id="hhR" ${o.at}>${R.map(x=>`<option value="${esc(x.r)}" ${x===c?'selected':''}>${esc(x.n)}</option>`).join('')}</select><span class="mu sm">${c.full?'Finished':c.on?'In progress':'Not started'}</span></div>
+ <div class="card ls">${c.g.map(f=>`<div class="rw hh ${o.me&&(f.a===o.me||f.b===o.me)?'me':''}"><span class="${c.full&&f.x>f.y?'wi':''}">${nm(f.a)}</span><b class="num">${c.on?f.x+'–'+f.y:'v'}</b><span class="${c.full&&f.y>f.x?'wi':''}">${nm(f.b)}</span></div>`).join('')}</div>
+ <h2 style="margin:36px 0 16px">League table</h2><div class="card ls">${L.map(t=>{return `<div class="rw ${t.k===o.me?'me':''}"><span class="rk">${t.at}</span><span class="x"><b>${nm(t.k)}</b><small>Won ${t.w}, drawn ${t.d}, lost ${t.l}. Scored ${t.pf}</small></span><span class="val">${t.pts}</span></div>`}).join('')}</div>
+ <p class="mu sm" style="margin-top:18px">3 points for a win and 1 for a draw, added once the round is finished. Level on points goes to whoever has scored most.${c.g.some(f=>!f.b)?' There’s an odd number of players, so one person each round plays the average of the others.':''} ${o.note||''}</p>`}
+/* mini leagues: a named group of players with a table of its own. Any player can make one; its maker and the admins can change it.
+   Each is a record of its own, pot_leagues/{id} or sl_leagues/{id}: o maker's sign-in, by maker's name, n name, h head to head, p players, s draws for each tournament, t made at.
+   Picks, points and the pot are never changed by one */
+const lgList=(d,sid,here)=>Object.keys(d||{}).map(id=>({...d[id],id,s:d[id].h?(d[id].s||{})[sid]||[{r:'',p:(d[id].p||[]).filter(here)}]:null})).sort((a,b)=>String(a.n).localeCompare(String(b.n))||a.t-b.t);
+const lgDoc=(v,id,o)=>{const s=v.h?{[o.sid]:v.s}:{};return id?{n:v.n,p:v.p,...(v.h?{s}:{})}:{o:o.uid,by:o.by,n:v.n,h:v.h?1:0,p:v.p,s,t:Date.now()}};
+const lgSame=(a,b)=>a.length===b.length&&a.every(k=>b.includes(k));
+/* l: leagues this person can see, c: the one being looked at, at: for the list, ed: id=>attributes of a button that opens it, can: may they change c, nm: player=>name, by: who made it */
+const lgBar=(l,c,at,ed,can,nm)=>`<div class="bar">${l.length?`<label class="mu" for="lgS">Table for</label><select id="lgS" ${at}><option value="">Everyone</option>${l.map(x=>`<option value="${esc(x.id)}" ${c&&x.id===c.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`:''}${c&&can?`<button class="btn q s" ${ed(c.id)}>Change</button>`:''}<button class="btn q s" ${ed('')}>New mini league</button></div>${c?`<p class="mu sm" style="margin:-10px 0 24px">Made by ${esc(c.by)}</p>`:''}${c&&can&&c.h&&!lgSame(c.s[c.s.length-1].p,c.p.filter(nm))?'<p class="neg sm" style="margin:-10px 0 24px">Its players have changed. Press Change, then Save, to draw new opponents.</p>':''}`;
+/* o={l:leagues, id:'' for a new one, who:[[key,name]], rs:as for h2h, me:own key, uid, adm:admin, save:async(league or null to delete, id)=>true when saved} */
+function lgEdit(o){
+ const c=o.l.find(x=>x.id===o.id),on=new Set(c?c.p:[o.me]),keys=new Set(o.who.map(w=>w[0]));
+ const d=dlg(c?'Change mini league':'New mini league',`<form id="lgF" novalidate><label class="fl" for="lgN" style="margin-top:0">Name</label><input id="lgN" maxlength="30" autocomplete="off" value="${esc(c?c.n:'')}">${c?(c.h?'<p class="mu sm" style="margin-top:14px">Head to head. Adding or removing someone draws new opponents from the next open round. Finished results stay.</p>':''):`<h3 style="margin:24px 0 4px">Type</h3><label class="rw ck"><input type="radio" name="lgT" value="" checked><span class="x"><b>Normal table</b><small>The usual table, for just these people</small></span></label><label class="rw ck"><input type="radio" name="lgT" value="h"><span class="x"><b>Head to head</b><small>A new opponent each round. 3 points for a win, 1 for a draw</small></span></label><div id="lgRb" hidden><label class="fl" for="lgR">First round of matches</label><select id="lgR">${o.rs.map(r=>`<option value="${esc(r[0])}" ${r===(o.rs.find(x=>x[2])||o.rs[0])?'selected':''}>${esc(r[1])}</option>`).join('')}</select></div>`}<h3 style="margin:24px 0 4px">Who is in it</h3><p class="mu sm">Everyone you choose will see it on their Table page.</p><p class="mu sm" id="lgC" role="status"></p><div class="lgl">${o.who.map(([k,n])=>`<label class="ck"><input type="checkbox" value="${esc(k)}" ${on.has(k)?'checked':''}>${esc(n)}</label>`).join('')}</div><p class="neg" id="lgE" role="alert" style="min-height:1.5em;margin:12px 0"></p><button class="btn fw">${c?'Save changes':'Create league'}</button>${c?'<button type="button" class="btn t d fw" id="lgX" style="margin-top:10px">Delete this league</button>':''}</form>`),f=$('lgF'),x=$('lgX');
+ const bx=()=>[...f.querySelectorAll('.lgl input:checked')].map(e=>e.value),m=t=>{$('lgE').textContent=t},cn=()=>{$('lgC').textContent=bx().length+' chosen'};cn();f.addEventListener('change',()=>{cn();const t=f.querySelector('[name=lgT]:checked');if(t)$('lgRb').hidden=!t.value});
+ const go=async(v,id)=>{const b=[...f.querySelectorAll('button')];b.forEach(e=>e.disabled=true);m('');const ok=await o.save(v,id);if(ok){if(f.isConnected)shut()}else if(f.isConnected){b.forEach(e=>e.disabled=false);m('Not saved. Nothing was changed. Try again.')}};
+ f.onsubmit=e=>{e.preventDefault();e.stopPropagation();const n=$('lgN').value.replace(/\s+/g,' ').trim(),p=bx();if(f.querySelector('button').disabled)return;
+  if(!n)return m('Give the league a name.');if(nk(n)==='everyone'||o.l.some(y=>y!==c&&nk(y.n)===nk(n)))return m('That name is already used.');if(p.length<2)return m('Choose at least two people.');if(!c&&!o.adm&&o.l.filter(x=>x.o===o.uid).length>=5)return m('You can make up to five leagues. Delete one first.');
+  const all=[...p,...(c?c.p.filter(k=>!keys.has(k)):[])];
+  const hh=c?c.h:f.querySelector('[name=lgT]:checked').value;
+  if(hh){const at=r=>o.rs.findIndex(x=>x[0]===r);let s;
+   if(!c)s=[{r:(o.rs.find(x=>x[0]+''===$('lgR').value)||o.rs[0]||[''])[0],p:shuf(p)}];
+   else if(lgSame(p,c.s[c.s.length-1].p))s=c.s;
+   else{const nx=o.rs.find(x=>x[2]),f0=Math.max(0,at(c.s[0].r)),i=nx?Math.max(f0,at(nx[0])):-1;s=i<0?c.s:[...c.s.filter(y=>Math.max(0,at(y.r))<i),{r:o.rs[i][0],p:shuf(p)}]}
+   return go({id:c?c.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,h:1,p:all,s},c?c.id:'')}
+  go({id:c?c.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,p:all},c?c.id:'')};
+ if(x)x.onclick=()=>{if(!x._s){x._s=1;x.textContent='Tap again to delete it';return}go(null,c.id)};
+ if(!c)$('lgN').focus();return d}
+return {h2h,h2hView,h2hMine,lgList,lgDoc,lgBar,lgEdit,acc,one,has,seesP,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
 })();
 /* ---------- Home: reads the short summary each game leaves on this device, then asks each game for a fresh one ---------- */
 const E=FG.esc,NW=window.CLOCK||(()=>Date.now()),RD={darts:0,sl:0,coming:0},SUBT={darts:'PDC World Championship',sl:'Points only'};
@@ -260,6 +315,9 @@ function askGame(){
   const s={darts:FG.get('darts'),sl:FG.get('sl')},l=['darts','sl'].filter(g=>s[g].in).sort((a,b)=>!s[a].left-!s[b].left||(s[a].at||9e15)-(s[b].at||9e15));
   FG.dlg('Which game?',l.map(g=>`<a class="rw" href="${FG.GA[g].f}#picks"><span class="x"><b>${FG.GA[g].n}</b><small>${s[g].left?cnt(s[g].left,'pick')+' to make'+(s[g].by?', close'+(s[g].left===1?'s ':' ')+(/^\w+day/.test(s[g].by)?'on ':'')+E(s[g].by):''):'Nothing left to pick'}</small></span>${FG.ic('right')}</a>`).join(''));
 }
+/* head to head: who this person is up against now, in every league they are in. Each game works it out */
+function h2hs(s,on){const l=on.flatMap(g=>(s[g].hh||[]).map(x=>({...x,g})));if(!l.length)return '';const th=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+  return `<section class="cmg"><h2>Head to head</h2><div class="card ls">${l.map(x=>{const w=x.s?Math.sign(x.s[0]-x.s[1]):null;return `<a class="rw" href="${FG.GA[x.g].f}#table" onclick="FG.ls('cts-lg-${x.g==='sl'?'s':'d'}',this.dataset.i)" data-i="${E(x.i)}"><span class="x"><b>You v ${E(x.o)}</b><small>${E(x.r)}, ${E(x.n)} in ${FG.GA[x.g].n}${w===null?'. Not started':''}</small>${x.k?`<small>You’re ${th(x.k)} of ${x.of} with ${cnt(x.p,'point')}</small>`:''}</span>${w===null?'':`<span class="hhs"><b class="num">${x.s[0]}–${x.s[1]}</b><small class="${w>0?'pos':w<0?'neg':'mu'}">${x.e?['Lost','Drew','Won'][w+1]:['Behind','Level','Ahead'][w+1]}</small></span>`}${FG.ic('right')}</a>`}).join('')}</div></section>`}
 /* places: the figures come from the last time this person opened the page on this device */
 function plc(A){const p=FG.get('places'),k=A&&p.n===A.n&&p.p;return `<a class="card go plc" href="places.html">${FG.ic('pinm')}<span class="x"><h2>Places</h2><span class="mu">${k?`You have been to ${cnt(p.p,'place')} in ${p.c===1?'1 country':p.c+' countries'}`:'A map of where everyone has been for sport, concerts, holidays and work'}</span></span>${FG.ic('right')}</a>`}
 /* trips and events still to come, for whoever added them and everyone tagged. places.html works them out */
@@ -280,7 +338,7 @@ function home(){
   else if(pr.length){const w=pr.map(g=>cnt(s[g].left,(g==='darts'?'darts':'Super League')+' pick'));l=`You have ${w.join(' and ')} to make.${s[pr[0]].by?` ${pr.length>1?(pr[0]==='darts'?'Darts':'Super League')+' picks':'They'} close ${/^\w+day/.test(s[pr[0]].by)?'on ':''}${E(s[pr[0]].by)}.`:''}`;btn=on.length>1?'<button class="btn" aria-haspopup="dialog" onclick="askGame()">Make your picks</button>':a1(pr[0])}
   else l=on.some(g=>s[g].todo)?(nm?'Your picks are in. ':'')+'There are a few things to check as an admin.':!nm?'Nothing to do for now.':'Your picks are in. Nothing else to do for now.';
   const res=(g,t)=>s[g].in&&(s[g].res||[]).length?`<section><h2>${t}</h2><div class="card ls">${s[g].res.map(r=>`<a class="rw" href="${FG.GA[g].f}#${E(r[4])}"><span class="x"><b>${E(r[0])}</b><small>${E(r[1])}</small></span>${r[2]?`<span class="val ${r[3]||''}">${E(r[2])}</span>`:''}${FG.ic('right')}</a>`).join('')}</div></section>`:'',rs=res('darts','Latest darts results')+res('sl','Latest Super League results');
-  m.innerHTML=(window.REVIEWBAR||'')+FG.nav({g:'',tabs:[],items:[],redraw:home,...(on.length&&A?{name:A.n||nm||'Admin',role:A.a?'Main admin':'Player',go:()=>location.assign('players.html#out'),end:[[''],['out','out','Sign out']]}:{})})+`<main class="hmn"><section class="hero"><div class="hl"><h1 tabindex="-1">${nm?'Hello, '+E(nm)+'.':'Call the Score'}</h1><p class="lead">${l||(on.length?'':'Pick the scores. Beat the rest.')}</p>${btn?`<div class="hb">${btn}</div>`:''}</div><div class="hr">${nextUp(s,on)||`<div class="nx mk" aria-hidden="true">${BOARD}</div>`}</div></section>${bkWarn(A)}<div class="g2 ${ONE?'one':''}">${ONE==='sl'?'':card('darts',s.darts)}${ONE==='darts'?'':card('sl',s.sl)}</div>${on.length&&FG.seesP(A)?cmg(A)+plc(A):''}${rs?`<div class="rsl">${rs}</div>`:''}</main>`;hcd();back();
+  m.innerHTML=(window.REVIEWBAR||'')+FG.nav({g:'',tabs:[],items:[],redraw:home,...(on.length&&A?{name:A.n||nm||'Admin',role:A.a?'Main admin':'Player',go:()=>location.assign('players.html#out'),end:[[''],['out','out','Sign out']]}:{})})+`<main class="hmn"><section class="hero"><div class="hl"><h1 tabindex="-1">${nm?'Hello, '+E(nm)+'.':'Call the Score'}</h1><p class="lead">${l||(on.length?'':'Pick the scores. Beat the rest.')}</p>${btn?`<div class="hb">${btn}</div>`:''}</div><div class="hr">${nextUp(s,on)||`<div class="nx mk" aria-hidden="true">${BOARD}</div>`}</div></section>${bkWarn(A)}<div class="g2 ${ONE?'one':''}">${ONE==='sl'?'':card('darts',s.darts)}${ONE==='darts'?'':card('sl',s.sl)}</div>${h2hs(s,on)}${on.length&&FG.seesP(A)?cmg(A)+plc(A):''}${rs?`<div class="rsl">${rs}</div>`:''}</main>`;hcd();back();
 }
 /* a hidden copy of each game, which only reads */
 function fresh(){[...Object.keys(FG.GA),...(FG.seesP(FG.acc())?['coming']:[])].forEach(g=>{const o=document.getElementById('fr-'+g);if(o)o.remove();const f=document.createElement('iframe');f.id='fr-'+g;f.hidden=true;f.tabIndex=-1;f.title='';f.setAttribute('aria-hidden','true');f.src=(g==='coming'?'places.html':FG.GA[g].f)+'#sum';document.body.append(f);setTimeout(()=>{if(f.isConnected){f.remove();if(!RD[g]){RD[g]=1;home()}}},g==='coming'&&FG.one()?6000:20000)})}
