@@ -957,7 +957,7 @@ function render(force){
   if(ui.tab==='admin'&&!me.admin)ui.tab='picks';
   const o={g:'sl',tabs:TABS,cur:ui.tab,name:me.name,role:'Super League '+(me.admin?'admin':'player'),go:goTab,redraw:()=>render(true),items:[...(me.admin?[['admin','gear','Manage Super League']]:[]),['wall','tv','Wallboard'],['guide','book','How to play']],end:DEMO?[]:[[''],['pin','key','Change PIN'],['out','out','Sign out']]},keepX=[...el.querySelectorAll('.scr')].map(e=>e.scrollLeft);
   el.innerHTML=FG.nav(o)+demoBar()+(conn?`<div class="note bad sm" role="status" style="margin:12px var(--pg) 0"><span>${conn}. Changes can’t be saved until the connection is back.</span></div>`:'')+`<main class="${anim?'in':''}">${({picks:vPicks,results:vResults,table:vTable,season:vSeason,guide:vGuide,admin:vAdmin}[ui.tab])()}</main>`+FG.bot(o);anim=false;
-  el.querySelectorAll('.scr').forEach((e,i)=>{if(keepX[i])e.scrollLeft=keepX[i]});back();tick();if(!DEMO)FG.sum('sl',summary);
+  el.querySelectorAll('.scr').forEach((e,i)=>{if(keepX[i])e.scrollLeft=keepX[i]});back();tick();if(!DEMO&&(!SUM||!me.pid||wanted().every(id=>locked(id)||P[id])))FG.sum('sl',summary);
 }
 // What the shared home page and search show about this game
 function summary(){

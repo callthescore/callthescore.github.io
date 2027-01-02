@@ -2005,7 +2005,7 @@ async function cloudStart(usr){
   cloud.unsubs.forEach(u=>u());cloud.unsubs=[];
   cloud.unsubs.push(fs.onSnapshot(fs.collection(cloud.db,'picks'),qs=>{
     qs.docChanges().forEach(c=>{if(c.type==='removed')delete cloud.picks[c.doc.id];else cloud.picks[c.doc.id]=c.doc.data()});
-    overlayPicks(true);
+    overlayPicks(true);if(SUM&&!cloud.pk){cloud.pk=1;render()}
   },e=>FG.kicked(e)||cloudFail(e)));
   cloud.unsubs.push(fs.onSnapshot(cloud.ref,s=>{
     if(!s.exists()||s.metadata.hasPendingWrites)return;
@@ -2864,7 +2864,7 @@ function renderMob(){
     else h+={picks:()=>ngPicks(c.info,c.carry),results:ngResults,table:()=>ngTable(c),mine:()=>ngMine(c),guide:ngGuide}[v]();
   }
   M.innerHTML=h;M.classList.toggle('in',ngAnim);ngAnim=false;M.querySelectorAll('.scroll,.brw').forEach((e,i)=>{if(kx[i])e.scrollLeft=kx[i]});back();ngGo();tickMob();
-  if(!wait)FG.sum('darts',ngSummary);
+  if(!wait&&(!SUM||cloud.pk))FG.sum('darts',ngSummary); // the home page's copy waits for the picks, or it would count them as still to make
 }
 /* ---------- what the shared home page and search show ---------- */
 function ngSummary(){
