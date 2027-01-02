@@ -101,6 +101,9 @@ details.rwd{margin:0;padding:0;border:0;border-bottom:1px solid var(--line)}deta
 
 /* full width: the side gap grows a little with the screen */
 :root{--pg:clamp(22px,3vw,64px)}
+.lgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 18px}.lgl .ck{overflow-wrap:anywhere}
+.hhd{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:0 0 16px}.hhd select{width:auto;max-width:100%}.rw.hh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px}.hh span{overflow-wrap:anywhere}.hh span:first-child{text-align:right}.hh b{min-width:64px;text-align:center}.hh .wi{font-weight:640}
+input[name=lgT]{width:22px;min-width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--ac)}
 .pl{flex-wrap:wrap;gap:8px 18px}.pl .x{min-width:150px}.sws{display:flex;gap:6px 22px;flex-wrap:wrap}.gsw{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--ink2);cursor:pointer}.pl>.btn{min-width:112px}
 input[role=switch]{appearance:none;-webkit-appearance:none;width:50px;min-width:50px;height:30px;min-height:30px;border-radius:15px;border:0;padding:0;background:var(--ink2);position:relative;transition:background .18s;cursor:pointer}input[role=switch]::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .18s;box-shadow:0 1px 3px #0004}input[role=switch]:checked,:root[data-theme] input[role=switch]:checked,:root:not([data-theme]) input[role=switch]:checked{background:var(--gd) none!important}input[role=switch]:checked::after{transform:translateX(20px)}
 .dbt{display:grid;gap:10px;margin-top:22px}.btn.dz{background:var(--neg);color:var(--sf)}.bz{opacity:.55;pointer-events:none;transition:opacity .15s .15s}.rw.ck{cursor:pointer}.fr{padding:0 0 10px}#fgd .btn.t{margin-top:10px}
@@ -194,7 +197,53 @@ document.addEventListener('keydown',e=>{
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint)}catch(e){}tint();
 const seg=(o,v,a)=>`<div class="seg">${o.map(x=>`<button class="${v===x[0]?'on':''}" aria-pressed="${v===x[0]}" ${a(x[0])}>${x[1]}</button>`).join('')}</div>`;
 const H=(h,l,r='')=>`<div class="hd"><div><h1 tabindex="-1">${h}</h1>${l?`<p class="lead">${l}</p>`:''}</div>${r}</div>`;
-return {acc,one,has,seesP,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
+/* head to head leagues ({...,h:1,s:[{r:round it starts from,p:[players in draw order]}]}): everyone meets everyone in turn. A change of players starts a new draw from the next open round, so finished results stand.
+   o={rs:[[round,label,still open]], full:r=>finished, on:r=>has scores, pts:(r,player)=>score}. With an odd number, whoever is left over plays the average of the others */
+function h2h(l,o){
+ const at=r=>Math.max(0,o.rs.findIndex(x=>x[0]===r)),sg=(l.s||[]).map(s=>({i:at(s.r),p:s.p})),T={},R=[];l.p.forEach(k=>T[k]={k,w:0,d:0,l:0,pf:0,pts:0});
+ o.rs.forEach(([r,n],i)=>{const s=sg.filter(x=>x.i<=i).pop();if(!s||s.p.length<2)return;
+  const c=[...s.p,...(s.p.length%2?['']:[])],m=c.length,j=(i-s.i)%(m-1),q=c.slice(1),w=[c[0],...q.slice(j),...q.slice(0,j)],on=o.on(r),full=o.full(r);
+  const v=k=>o.pts(r,k),av=k=>{const z=s.p.filter(x=>x!==k);return Math.round(z.reduce((a,x)=>a+v(x),0)/z.length)},g=[];
+  for(let a=0;a<m/2;a++){let x=w[a],y=w[m-1-a];if(!x)[x,y]=[y,x];const f={a:x,b:y,x:on?v(x):0,y:on?(y?v(y):av(x)):0};g.push(f);
+   if(full)[[x,f.x,f.y],[y,f.y,f.x]].forEach(([k,u,z])=>{const t=T[k];if(!t)return;t.pf+=u;if(u>z){t.w++;t.pts+=3}else if(u===z){t.d++;t.pts++}else t.l++})}
+  R.push({r,n,on,full,g})});
+ return {R,T}}
+const shuf=p=>{p=[...p];for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p};
+/* the page for one: this round's matches, then the table. o adds nm:player=>name, me, r:round being looked at, at:attributes for the round list, note */
+function h2hView(l,o){
+ const {R,T}=h2h(l,o);if(!R.length)return '<div class="card empty"><p class="mu">There are no rounds to play yet.</p></div>';const c=R.find(x=>x.r+''===o.r+'')||R.find(x=>!x.full)||R[R.length-1],nm=k=>k?esc(o.nm(k)||'No longer playing'):'Average of the others';
+ const L=Object.values(T).filter(t=>o.nm(t.k)).sort((a,b)=>b.pts-a.pts||b.pf-a.pf||o.nm(a.k).localeCompare(o.nm(b.k)));let k=0;
+ return `<div class="hhd"><h2>Matches</h2><select aria-label="Round" id="hhR" ${o.at}>${R.map(x=>`<option value="${esc(x.r)}" ${x===c?'selected':''}>${esc(x.n)}</option>`).join('')}</select><span class="mu sm">${c.full?'Finished':c.on?'In progress':'Not started'}</span></div>
+ <div class="card ls">${c.g.map(f=>`<div class="rw hh ${o.me&&(f.a===o.me||f.b===o.me)?'me':''}"><span class="${c.full&&f.x>f.y?'wi':''}">${nm(f.a)}</span><b class="num">${c.on?f.x+'–'+f.y:'v'}</b><span class="${c.full&&f.y>f.x?'wi':''}">${nm(f.b)}</span></div>`).join('')}</div>
+ <h2 style="margin:36px 0 16px">League table</h2><div class="card ls">${L.map((t,i)=>{if(!i||L[i-1].pts!==t.pts||L[i-1].pf!==t.pf)k=i+1;return `<div class="rw ${t.k===o.me?'me':''}"><span class="rk">${k}</span><span class="x"><b>${nm(t.k)}</b><small>Won ${t.w}, drawn ${t.d}, lost ${t.l}. Scored ${t.pf}</small></span><span class="val">${t.pts}</span></div>`}).join('')}</div>
+ <p class="mu sm" style="margin-top:18px">3 points for a win and 1 for a draw, added once the round is finished. Level on points goes to whoever has scored most.${c.g.some(f=>!f.b)?' There’s an odd number of players, so one person each round plays the average of the others.':''} ${o.note||''}</p>`}
+/* mini leagues: a named group of players with a table of its own. Any player can make one; its maker and the admins can change it.
+   Each is a record of its own, pot_leagues/{id} or sl_leagues/{id}: o maker's sign-in, by maker's name, n name, h head to head, p players, s draws for each tournament, t made at.
+   Picks, points and the pot are never changed by one */
+const lgList=(d,sid,here)=>Object.keys(d||{}).map(id=>({...d[id],id,s:d[id].h?(d[id].s||{})[sid]||[{r:'',p:(d[id].p||[]).filter(here)}]:null})).sort((a,b)=>String(a.n).localeCompare(String(b.n))||a.t-b.t);
+const lgDoc=(v,id,o)=>{const s=v.h?{[o.sid]:v.s}:{};return id?{n:v.n,p:v.p,...(v.h?{s}:{})}:{o:o.uid,by:o.by,n:v.n,h:v.h?1:0,p:v.p,s,t:Date.now()}};
+const lgSame=(a,b)=>a.length===b.length&&a.every(k=>b.includes(k));
+/* l: leagues this person can see, c: the one being looked at, at: for the list, ed: id=>attributes of a button that opens it, can: may they change c, nm: player=>name, by: who made it */
+const lgBar=(l,c,at,ed,can,nm)=>`<div class="bar">${l.length?`<label class="mu" for="lgS">Table for</label><select id="lgS" ${at}><option value="">Everyone</option>${l.map(x=>`<option value="${esc(x.id)}" ${c&&x.id===c.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`:''}${c&&can?`<button class="btn q s" ${ed(c.id)}>Change</button>`:''}<button class="btn q s" ${ed('')}>New mini league</button></div>${c?`<p class="mu sm" style="margin:-10px 0 24px">Made by ${esc(c.by)}</p>`:''}${c&&can&&c.h&&!lgSame(c.s[c.s.length-1].p,c.p.filter(nm))?'<p class="neg sm" style="margin:-10px 0 24px">Its players have changed. Press Change, then Save, to draw new opponents.</p>':''}`;
+/* o={l:leagues, id:'' for a new one, who:[[key,name]], rs:as for h2h, me:own key, uid, adm:admin, save:async(league or null to delete, id)=>true when saved} */
+function lgEdit(o){
+ const c=o.l.find(x=>x.id===o.id),on=new Set(c?c.p:[o.me]),keys=new Set(o.who.map(w=>w[0]));
+ const d=dlg(c?'Change mini league':'New mini league',`<form id="lgF" novalidate><label class="fl" for="lgN" style="margin-top:0">Name</label><input id="lgN" maxlength="30" autocomplete="off" value="${esc(c?c.n:'')}">${c?(c.h?'<p class="mu sm" style="margin-top:14px">Head to head. Adding or removing someone draws new opponents from the next open round. Finished results stay.</p>':''):`<h3 style="margin:24px 0 4px">Type</h3><label class="rw ck"><input type="radio" name="lgT" value="" checked><span class="x"><b>Normal table</b><small>The usual table, for just these people</small></span></label><label class="rw ck"><input type="radio" name="lgT" value="h"><span class="x"><b>Head to head</b><small>A new opponent each round. 3 points for a win, 1 for a draw</small></span></label><div id="lgRb" hidden><label class="fl" for="lgR">First round of matches</label><select id="lgR">${o.rs.map(r=>`<option value="${esc(r[0])}" ${r===(o.rs.find(x=>x[2])||o.rs[0])?'selected':''}>${esc(r[1])}</option>`).join('')}</select></div>`}<h3 style="margin:24px 0 4px">Who is in it</h3><p class="mu sm">Everyone you choose will see it on their Table page.</p><p class="mu sm" id="lgC" role="status"></p><div class="lgl">${o.who.map(([k,n])=>`<label class="ck"><input type="checkbox" value="${esc(k)}" ${on.has(k)?'checked':''}>${esc(n)}</label>`).join('')}</div><p class="neg" id="lgE" role="alert" style="min-height:1.5em;margin:12px 0"></p><button class="btn fw">${c?'Save changes':'Create league'}</button>${c?'<button type="button" class="btn t d fw" id="lgX" style="margin-top:10px">Delete this league</button>':''}</form>`),f=$('lgF'),x=$('lgX');
+ const bx=()=>[...f.querySelectorAll('.lgl input:checked')].map(e=>e.value),m=t=>{$('lgE').textContent=t},cn=()=>{$('lgC').textContent=bx().length+' chosen'};cn();f.addEventListener('change',()=>{cn();const t=f.querySelector('[name=lgT]:checked');if(t)$('lgRb').hidden=!t.value});
+ const go=async(v,id)=>{const b=[...f.querySelectorAll('button')];b.forEach(e=>e.disabled=true);m('');const ok=await o.save(v,id);if(ok){if(f.isConnected)shut()}else if(f.isConnected){b.forEach(e=>e.disabled=false);m('Not saved. Nothing was changed. Try again.')}};
+ f.onsubmit=e=>{e.preventDefault();e.stopPropagation();const n=$('lgN').value.replace(/\s+/g,' ').trim(),p=bx();if(f.querySelector('button').disabled)return;
+  if(!n)return m('Give the league a name.');if(nk(n)==='everyone'||o.l.some(y=>y!==c&&nk(y.n)===nk(n)))return m('That name is already used.');if(p.length<2)return m('Choose at least two people.');if(!c&&!o.adm&&o.l.filter(x=>x.o===o.uid).length>=5)return m('You can make up to five leagues. Delete one first.');
+  const all=[...p,...(c?c.p.filter(k=>!keys.has(k)):[])];
+  const hh=c?c.h:f.querySelector('[name=lgT]:checked').value;
+  if(hh){const at=r=>o.rs.findIndex(x=>x[0]===r);let s;
+   if(!c)s=[{r:(o.rs.find(x=>x[0]+''===$('lgR').value)||o.rs[0]||[''])[0],p:shuf(p)}];
+   else if(lgSame(p,c.s[c.s.length-1].p))s=c.s;
+   else{const nx=o.rs.find(x=>x[2]),f0=Math.max(0,at(c.s[0].r)),i=nx?Math.max(f0,at(nx[0])):-1;s=i<0?c.s:[...c.s.filter(y=>Math.max(0,at(y.r))<i),{r:o.rs[i][0],p:shuf(p)}]}
+   return go({id:c?c.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,h:1,p:all,s},c?c.id:'')}
+  go({id:c?c.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,p:all},c?c.id:'')};
+ if(x)x.onclick=()=>{if(!x._s){x._s=1;x.textContent='Tap again to delete it';return}go(null,c.id)};
+ if(!c)$('lgN').focus();return d}
+return {h2h,h2hView,lgList,lgDoc,lgBar,lgEdit,acc,one,has,seesP,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
 })();
 /* ---------- Data: Firebase online, or a pretend copy in memory for #demo ---------- */
 const FBCFG={apiKey:"AIzaSyD3nbIu9S8aijCaQy5aQ02yZPwQ3tM1rwk",authDomain:"darts-81a9c.firebaseapp.com",projectId:"darts-81a9c",storageBucket:"darts-81a9c.firebasestorage.app",messagingSenderId:"987032782458",appId:"1:987032782458:web:d0ca04bb187c3553249dc3"};
@@ -313,12 +362,16 @@ function renD(S,a,b){
   (S.matches||[]).forEach(m=>{[m.entrants,m.picks,m.extra,m.pt,m.lk,m.fz,m.opicks].forEach(mv);[m.othersIn,m.otherWinners].forEach(sw)});
   Object.values(S.archive||{}).forEach(t=>t&&t.state&&renD(t.state,a,b));
 }
+const LGS=['pot_leagues','sl_leagues'],renL=(l,a,b)=>{const f=p=>(p||[]).map(n=>n===a?b:n);return {...l,p:f(l.p),s:Object.fromEntries(Object.entries(l.s||{}).map(([k,d])=>[k,d.map(z=>({...z,p:f(z.p)}))]))}};
+// the newest copy of every league, read as part of the save
+const lgGet=async(get,cs=LGS)=>(await Promise.all(cs.map(async c=>Promise.all(Object.keys(await db.list(c)).map(async i=>[c+'/'+i,await get(c+'/'+i)]))))).flat().filter(x=>x[1]);
 const allD=S=>S?[...(S.names||[]),...(S.otherPlayers||[]),...Object.values(S.archive||{}).flatMap(t=>allD(t&&t.state))]:[];
 const taken=(x,p,n)=>x.P.some(z=>z!==p&&(same(z.n,n)||dSlug(z.n)===dSlug(n)||z.d&&dSlug(z.d)===dSlug(n)))||allD(x.dm).some(d=>d!==p.d&&dSlug(d)===dSlug(n))||!!x.sm&&x.sm.players.some(t=>t.id!==p.s&&same(t.name,n));
 const badName=n=>!n?'Enter a name.':/^admin$/i.test(n)||/[<>"\\|]/.test(n)?'Choose a different name.':'';
 async function rename(x,get,k,n){
   const p=find(x,k),old=p.n,od=p.d;if(taken(x,p,n))stop('There is already a player with that name');
-  const [pk,pl]=await Promise.all([od?get('picks/'+dSlug(od)):null,p.uid?get('places/'+p.uid):null]);
+  const [pk,pl,lg]=await Promise.all([od?get('picks/'+dSlug(od)):null,p.uid?get('places/'+p.uid):null,lgGet(get)]);
+  lg.forEach(([k,l])=>{let z=od&&k.startsWith('pot_')?renL(l,od,n):l;if(p.uid&&l.o===p.uid)z={...z,by:n};if(JSON.stringify(z)!==JSON.stringify(l))x.more.push([k,z])});
   if(od){if(x.dm){renD(x.dm,od,n);logD(x,od+' is now called '+n)}p.d=n;
     // picks made on a phone wait in their own record until the match is settled
     if(pk){x.more.push(['picks/'+dSlug(n),{...pk,name:n,slug:dSlug(n)}]);if(dSlug(od)!==dSlug(n))x.more.push(['picks/'+dSlug(od),null])}}
@@ -337,6 +390,7 @@ async function carry(a,b){
   try{await four(ids,async i=>{const d=await db.get('places/'+a+'/photos/'+i);if(d){put.push(i);await db.set('places/'+b+'/photos/'+i,d)}})}catch(e){await clear(b);throw e}
   return {
     go:async(x,get,n)=>{
+      (await lgGet(get)).forEach(([k,l])=>{if(l.o===a)x.more.push([k,{...l,o:b,by:n||l.by}])});
       const [s,t,...o]=await Promise.all([a,b,...ks].map(u=>get('places/'+u))),sw=l=>(l||[]).map(v=>v.g&&v.g.includes(a)?{...v,g:[...new Set(v.g.map(u=>u===a?b:u))]}:v);
       if(((s||{}).v||[]).filter(v=>v.f).some(v=>!ph.includes(v.i+'|'+v.f)))stop('They have just added a photo. Try again');
       if(s){const h=new Set(((t||{}).v||[]).map(v=>v.i)),v=sw([...((t||{}).v||[]),...(s.v||[]).filter(v=>!h.has(v.i))]),p={...(s.p||{}),...((t||{}).p||{})};
@@ -471,7 +525,7 @@ async function bkOpen(){ // is there a folder, and may we still write to it
 /* everything, straight from the database. If any part can't be read the whole backup stops, so a file is never half a copy */
 async function bkRead(){
   const o={},one=async p=>{const d=await db.get(p);if(d)o[p]=d},all=async c=>{const l=await db.list(c);Object.keys(l).forEach(k=>o[c+'/'+k]=l[k])};
-  await Promise.all([...['pot/main','pot/public','sl/main','sl/public','sl/private'].map(one),...['roster','admins','picks','sl_roster','sl_admins','sl_status','sl_games','places','places_off'].map(all)]);
+  await Promise.all([...['pot/main','pot/public','sl/main','sl/public','sl/private'].map(one),...['roster','admins','picks','sl_roster','sl_admins','sl_status','sl_games','places','places_off',...LGS].map(all)]);
   if(!o['pot/main']&&!o['sl/main'])throw new Error('nothing to back up');
   // Super League picks for closed games that have no result yet. Picks that are still secret are left out; finished ones are already in sl/main
   const S=o['sl/main']?JSON.parse(o['sl/main'].json):{},fin=new Set((S.games||[]).filter(g=>g.st).map(g=>g.id)),now=Date.now();
@@ -554,7 +608,8 @@ async function bkGo(b){
   b.disabled=true;bkMsg('');if(!await bkSafe()){b.disabled=false;return bkMsg('Could not save a copy first, so nothing was changed.')}
   if(g==='p'){try{const t=await bkPlaces(u);FG.shut();FG.toast(t)}catch(e){console.warn(e);b.disabled=false;bkMsg(e.say||'It stopped part way. Nothing was lost. Try again.')}return}
   const cp=x=>JSON.parse(JSON.stringify(x));
-  const ok=await change(x=>{
+  const ok=await change(async(x,get)=>{
+    const c=g==='d'?LGS[0]:LGS[1],rn=(x.slv.ren||[]).filter(r=>r.t>Date.parse(RB.at));Object.keys(RB.docs).filter(k=>k.startsWith(c+'/')).forEach(k=>{let l={...RB.docs[k],o:nowUid(x,RB.docs[k].o)};if(g==='d')rn.forEach(r=>{l=renL(l,r.a,r.b)});x.more.push([k,l])});
     if(g==='d'){x.dm=cp(RB.dm);(x.slv.ren||[]).filter(r=>r.t>Date.parse(RB.at)).forEach(r=>{if(!allD(x.dm).includes(r.b))renD(x.dm,r.a,r.b)});x.P.forEach(p=>{if(p.uid&&p.da&&!inD(x,p))joinD(x,p)});logD(x,'Restored from the copy made '+at)}
     else{const lk=x.sm?x.sm.lk:{};x.sm={...cp(RB.sm),lk};x.P.forEach(p=>{const t=p.s&&x.sm.players.find(q=>q.id===p.s);if(t)t.name=p.n});x.P.forEach(p=>{if(p.uid&&p.sa&&!inS(x,p))joinS(x,p)})}
   },G2[g]+' restored');

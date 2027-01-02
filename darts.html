@@ -101,6 +101,9 @@ details.rwd{margin:0;padding:0;border:0;border-bottom:1px solid var(--line)}deta
 
 /* full width: the side gap grows a little with the screen */
 :root{--pg:clamp(22px,3vw,64px)}
+.lgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 18px}.lgl .ck{overflow-wrap:anywhere}
+.hhd{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:0 0 16px}.hhd select{width:auto;max-width:100%}.rw.hh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px}.hh span{overflow-wrap:anywhere}.hh span:first-child{text-align:right}.hh b{min-width:64px;text-align:center}.hh .wi{font-weight:640}
+input[name=lgT]{width:22px;min-width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--ac)}
 /* names the older panels use for the same colours */
 :root{--accent:var(--ac);--text:var(--ink);--muted:var(--ink2);--p1:var(--fill);--bad:var(--neg);--good:var(--gd);--card:var(--sf);--board-green:var(--gd)}
 #ngNav,#ngBot,#ngBody{display:contents}
@@ -315,7 +318,53 @@ document.addEventListener('keydown',e=>{
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint)}catch(e){}tint();
 const seg=(o,v,a)=>`<div class="seg">${o.map(x=>`<button class="${v===x[0]?'on':''}" aria-pressed="${v===x[0]}" ${a(x[0])}>${x[1]}</button>`).join('')}</div>`;
 const H=(h,l,r='')=>`<div class="hd"><div><h1 tabindex="-1">${h}</h1>${l?`<p class="lead">${l}</p>`:''}</div>${r}</div>`;
-return {acc,one,has,seesP,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
+/* head to head leagues ({...,h:1,s:[{r:round it starts from,p:[players in draw order]}]}): everyone meets everyone in turn. A change of players starts a new draw from the next open round, so finished results stand.
+   o={rs:[[round,label,still open]], full:r=>finished, on:r=>has scores, pts:(r,player)=>score}. With an odd number, whoever is left over plays the average of the others */
+function h2h(l,o){
+ const at=r=>Math.max(0,o.rs.findIndex(x=>x[0]===r)),sg=(l.s||[]).map(s=>({i:at(s.r),p:s.p})),T={},R=[];l.p.forEach(k=>T[k]={k,w:0,d:0,l:0,pf:0,pts:0});
+ o.rs.forEach(([r,n],i)=>{const s=sg.filter(x=>x.i<=i).pop();if(!s||s.p.length<2)return;
+  const c=[...s.p,...(s.p.length%2?['']:[])],m=c.length,j=(i-s.i)%(m-1),q=c.slice(1),w=[c[0],...q.slice(j),...q.slice(0,j)],on=o.on(r),full=o.full(r);
+  const v=k=>o.pts(r,k),av=k=>{const z=s.p.filter(x=>x!==k);return Math.round(z.reduce((a,x)=>a+v(x),0)/z.length)},g=[];
+  for(let a=0;a<m/2;a++){let x=w[a],y=w[m-1-a];if(!x)[x,y]=[y,x];const f={a:x,b:y,x:on?v(x):0,y:on?(y?v(y):av(x)):0};g.push(f);
+   if(full)[[x,f.x,f.y],[y,f.y,f.x]].forEach(([k,u,z])=>{const t=T[k];if(!t)return;t.pf+=u;if(u>z){t.w++;t.pts+=3}else if(u===z){t.d++;t.pts++}else t.l++})}
+  R.push({r,n,on,full,g})});
+ return {R,T}}
+const shuf=p=>{p=[...p];for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p};
+/* the page for one: this round's matches, then the table. o adds nm:player=>name, me, r:round being looked at, at:attributes for the round list, note */
+function h2hView(l,o){
+ const {R,T}=h2h(l,o);if(!R.length)return '<div class="card empty"><p class="mu">There are no rounds to play yet.</p></div>';const c=R.find(x=>x.r+''===o.r+'')||R.find(x=>!x.full)||R[R.length-1],nm=k=>k?esc(o.nm(k)||'No longer playing'):'Average of the others';
+ const L=Object.values(T).filter(t=>o.nm(t.k)).sort((a,b)=>b.pts-a.pts||b.pf-a.pf||o.nm(a.k).localeCompare(o.nm(b.k)));let k=0;
+ return `<div class="hhd"><h2>Matches</h2><select aria-label="Round" id="hhR" ${o.at}>${R.map(x=>`<option value="${esc(x.r)}" ${x===c?'selected':''}>${esc(x.n)}</option>`).join('')}</select><span class="mu sm">${c.full?'Finished':c.on?'In progress':'Not started'}</span></div>
+ <div class="card ls">${c.g.map(f=>`<div class="rw hh ${o.me&&(f.a===o.me||f.b===o.me)?'me':''}"><span class="${c.full&&f.x>f.y?'wi':''}">${nm(f.a)}</span><b class="num">${c.on?f.x+'–'+f.y:'v'}</b><span class="${c.full&&f.y>f.x?'wi':''}">${nm(f.b)}</span></div>`).join('')}</div>
+ <h2 style="margin:36px 0 16px">League table</h2><div class="card ls">${L.map((t,i)=>{if(!i||L[i-1].pts!==t.pts||L[i-1].pf!==t.pf)k=i+1;return `<div class="rw ${t.k===o.me?'me':''}"><span class="rk">${k}</span><span class="x"><b>${nm(t.k)}</b><small>Won ${t.w}, drawn ${t.d}, lost ${t.l}. Scored ${t.pf}</small></span><span class="val">${t.pts}</span></div>`}).join('')}</div>
+ <p class="mu sm" style="margin-top:18px">3 points for a win and 1 for a draw, added once the round is finished. Level on points goes to whoever has scored most.${c.g.some(f=>!f.b)?' There’s an odd number of players, so one person each round plays the average of the others.':''} ${o.note||''}</p>`}
+/* mini leagues: a named group of players with a table of its own. Any player can make one; its maker and the admins can change it.
+   Each is a record of its own, pot_leagues/{id} or sl_leagues/{id}: o maker's sign-in, by maker's name, n name, h head to head, p players, s draws for each tournament, t made at.
+   Picks, points and the pot are never changed by one */
+const lgList=(d,sid,here)=>Object.keys(d||{}).map(id=>({...d[id],id,s:d[id].h?(d[id].s||{})[sid]||[{r:'',p:(d[id].p||[]).filter(here)}]:null})).sort((a,b)=>String(a.n).localeCompare(String(b.n))||a.t-b.t);
+const lgDoc=(v,id,o)=>{const s=v.h?{[o.sid]:v.s}:{};return id?{n:v.n,p:v.p,...(v.h?{s}:{})}:{o:o.uid,by:o.by,n:v.n,h:v.h?1:0,p:v.p,s,t:Date.now()}};
+const lgSame=(a,b)=>a.length===b.length&&a.every(k=>b.includes(k));
+/* l: leagues this person can see, c: the one being looked at, at: for the list, ed: id=>attributes of a button that opens it, can: may they change c, nm: player=>name, by: who made it */
+const lgBar=(l,c,at,ed,can,nm)=>`<div class="bar">${l.length?`<label class="mu" for="lgS">Table for</label><select id="lgS" ${at}><option value="">Everyone</option>${l.map(x=>`<option value="${esc(x.id)}" ${c&&x.id===c.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`:''}${c&&can?`<button class="btn q s" ${ed(c.id)}>Change</button>`:''}<button class="btn q s" ${ed('')}>New mini league</button></div>${c?`<p class="mu sm" style="margin:-10px 0 24px">Made by ${esc(c.by)}</p>`:''}${c&&can&&c.h&&!lgSame(c.s[c.s.length-1].p,c.p.filter(nm))?'<p class="neg sm" style="margin:-10px 0 24px">Its players have changed. Press Change, then Save, to draw new opponents.</p>':''}`;
+/* o={l:leagues, id:'' for a new one, who:[[key,name]], rs:as for h2h, me:own key, uid, adm:admin, save:async(league or null to delete, id)=>true when saved} */
+function lgEdit(o){
+ const c=o.l.find(x=>x.id===o.id),on=new Set(c?c.p:[o.me]),keys=new Set(o.who.map(w=>w[0]));
+ const d=dlg(c?'Change mini league':'New mini league',`<form id="lgF" novalidate><label class="fl" for="lgN" style="margin-top:0">Name</label><input id="lgN" maxlength="30" autocomplete="off" value="${esc(c?c.n:'')}">${c?(c.h?'<p class="mu sm" style="margin-top:14px">Head to head. Adding or removing someone draws new opponents from the next open round. Finished results stay.</p>':''):`<h3 style="margin:24px 0 4px">Type</h3><label class="rw ck"><input type="radio" name="lgT" value="" checked><span class="x"><b>Normal table</b><small>The usual table, for just these people</small></span></label><label class="rw ck"><input type="radio" name="lgT" value="h"><span class="x"><b>Head to head</b><small>A new opponent each round. 3 points for a win, 1 for a draw</small></span></label><div id="lgRb" hidden><label class="fl" for="lgR">First round of matches</label><select id="lgR">${o.rs.map(r=>`<option value="${esc(r[0])}" ${r===(o.rs.find(x=>x[2])||o.rs[0])?'selected':''}>${esc(r[1])}</option>`).join('')}</select></div>`}<h3 style="margin:24px 0 4px">Who is in it</h3><p class="mu sm">Everyone you choose will see it on their Table page.</p><p class="mu sm" id="lgC" role="status"></p><div class="lgl">${o.who.map(([k,n])=>`<label class="ck"><input type="checkbox" value="${esc(k)}" ${on.has(k)?'checked':''}>${esc(n)}</label>`).join('')}</div><p class="neg" id="lgE" role="alert" style="min-height:1.5em;margin:12px 0"></p><button class="btn fw">${c?'Save changes':'Create league'}</button>${c?'<button type="button" class="btn t d fw" id="lgX" style="margin-top:10px">Delete this league</button>':''}</form>`),f=$('lgF'),x=$('lgX');
+ const bx=()=>[...f.querySelectorAll('.lgl input:checked')].map(e=>e.value),m=t=>{$('lgE').textContent=t},cn=()=>{$('lgC').textContent=bx().length+' chosen'};cn();f.addEventListener('change',()=>{cn();const t=f.querySelector('[name=lgT]:checked');if(t)$('lgRb').hidden=!t.value});
+ const go=async(v,id)=>{const b=[...f.querySelectorAll('button')];b.forEach(e=>e.disabled=true);m('');const ok=await o.save(v,id);if(ok){if(f.isConnected)shut()}else if(f.isConnected){b.forEach(e=>e.disabled=false);m('Not saved. Nothing was changed. Try again.')}};
+ f.onsubmit=e=>{e.preventDefault();e.stopPropagation();const n=$('lgN').value.replace(/\s+/g,' ').trim(),p=bx();if(f.querySelector('button').disabled)return;
+  if(!n)return m('Give the league a name.');if(nk(n)==='everyone'||o.l.some(y=>y!==c&&nk(y.n)===nk(n)))return m('That name is already used.');if(p.length<2)return m('Choose at least two people.');if(!c&&!o.adm&&o.l.filter(x=>x.o===o.uid).length>=5)return m('You can make up to five leagues. Delete one first.');
+  const all=[...p,...(c?c.p.filter(k=>!keys.has(k)):[])];
+  const hh=c?c.h:f.querySelector('[name=lgT]:checked').value;
+  if(hh){const at=r=>o.rs.findIndex(x=>x[0]===r);let s;
+   if(!c)s=[{r:(o.rs.find(x=>x[0]+''===$('lgR').value)||o.rs[0]||[''])[0],p:shuf(p)}];
+   else if(lgSame(p,c.s[c.s.length-1].p))s=c.s;
+   else{const nx=o.rs.find(x=>x[2]),f0=Math.max(0,at(c.s[0].r)),i=nx?Math.max(f0,at(nx[0])):-1;s=i<0?c.s:[...c.s.filter(y=>Math.max(0,at(y.r))<i),{r:o.rs[i][0],p:shuf(p)}]}
+   return go({id:c?c.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,h:1,p:all,s},c?c.id:'')}
+  go({id:c?c.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,p:all},c?c.id:'')};
+ if(x)x.onclick=()=>{if(!x._s){x._s=1;x.textContent='Tap again to delete it';return}go(null,c.id)};
+ if(!c)$('lgN').focus();return d}
+return {h2h,h2hView,lgList,lgDoc,lgBar,lgEdit,acc,one,has,seesP,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
 })();
 const SUM=location.hash==='#sum'&&parent!==window;
 // Read only while the home page is looking
@@ -1962,6 +2011,7 @@ async function cloudStart(usr){
       if(ngGone(d))return;cloudAdopt(d);render()}
     else if(d.rev>cloud.rev)cloud.rev=d.rev;
   },e=>FG.kicked(e)||cloudFail(e)));
+  if(!SUM)cloud.unsubs.push(lgWatch());
   cloud.state='ok';cloud.err='';cloud.last='connected '+nowT();
   cloudStatus();render();pingSeen(true);queueWrite();
 }
@@ -2678,16 +2728,33 @@ const ngBadge=b=>!b?'':[b.fire?b.fire+' right in a row':'',b.lone?'has won a pot
 // Everyone in one order. Someone with no stake is placed on what they would have won and put in (at); their real money (net) stays as it is
 function ngRank(c){const HR=hypRanks(c.order,c.info),L=S.names.map(n=>{const net=round2(c.tot[n].won-c.tot[n].staked),hyp=HR[n];return {n,st:round2(c.tot[n].staked),won:round2(c.tot[n].won),net,hyp,free:!!(hyp||(S.free||{})[n]),at:hyp?hyp.net:net}});
   L.sort((a,b)=>b.at-a.at||(b.hyp?b.hyp.hyp:0)+b.won-(a.hyp?a.hyp.hyp:0)-a.won||a.n.localeCompare(b.n));let k=0;L.forEach((x,i)=>{if(!i||L[i-1].at!==x.at)k=i+1;x.k=k});return L}
+/* mini leagues: people see the ones they are in or made, admins see them all. The pot, stakes and winnings never change */
+let ngLGD=null,ngLgI;const lgUid=()=>((cloud.au||{}).currentUser||{}).uid||'',lgIn=n=>S.names.includes(n),lgMine=l=>isAdm()||l.o===lgUid(),myLg=()=>FG.lgList(ngLGD,S.season.id,lgIn).filter(l=>lgMine(l)||l.p.includes(me.name));
+const curLg=()=>{if(ngLgI===undefined)ngLgI=FG.ls('cts-lg-d')||'';return myLg().find(l=>l.id===ngLgI)},lgPick=c=>ngLGD?FG.lgBar(myLg(),c,'onchange="ngLg(this.value)"',i=>`onclick="lgEd('${jq(i)}')"`,c&&lgMine(c),n=>lgIn(n)?n:''):'';
+const lgRef=i=>cloud.sdk.fs.doc(cloud.db,'pot_leagues',i);
+function lgWatch(){const fs=cloud.sdk.fs;return fs.onSnapshot(fs.collection(cloud.db,'pot_leagues'),q=>{ngLGD={};q.forEach(d=>{ngLGD[d.id]=d.data()});render();lgPin()},e=>console.warn(e))}
+// a league from an earlier tournament starts again with whoever is playing. Once the first round has closed that draw is kept, so a later change of players can't alter results
+const lgPd={};function lgPin(){const r=lgRs()[0],sid=S.season.id;if(!r||r[2])return;myLg().forEach(l=>{const k=l.id+sid;if(!l.h||!lgMine(l)||lgPd[k]||(ngLGD[l.id].s||{})[sid]||l.s[0].p.length<2)return;lgPd[k]=1;cloud.sdk.fs.setDoc(lgRef(l.id),{s:{[sid]:l.s}},{merge:true}).catch(e=>console.warn(e))})}
+const ngLg=v=>{ngLgI=v;ngHr='';FG.ls('cts-lg-d',v);render()};
+const rdMs=r=>S.matches.filter(m=>m.round===r&&m.sessionId),lgRs=()=>ROUNDS.filter(r=>rdMs(r).length).map(r=>[r,r,rdMs(r).every(m=>!m.done&&!m.void&&!m.closed&&!lockedPicks(m))]);
+// head to head uses its own simple score, so nobody gains by not picking and no-stake players count the same: 3 for the exact score, 1 for only the right winner
+let ngHr='';const hhPts=(info,r,n)=>rdMs(r).reduce((a,m)=>{const o=info[m.id];if(!m.done||!m.result||m.void||!o||!o.ents.includes(n))return a;const side=v=>{const [x,y]=v.split('-').map(Number);return x>y};return a+Math.max(0,...picksOf(m,n).map(v=>v===m.result?3:side(v)===side(m.result)?1:0))},0);
+const hhO=c=>({rs:lgRs(),on:r=>rdMs(r).some(m=>m.done&&m.result),full:r=>rdMs(r).every(m=>m.done||m.void),pts:(r,n)=>hhPts(c.info,r,n),nm:n=>S.names.includes(n)?n:'',me:me.name,r:ngHr,at:'onchange="ngHr=this.value;render()"',note:'For each match, the exact score is worth 3 and only the right winner is worth 1. It doesn’t change the pot.'});
+const lgEd=id=>{const l=myLg();if(id&&!l.some(x=>x.id===id&&lgMine(x)))return toast('That league has been deleted');FG.lgEdit({l,id,rs:lgRs(),me:me.name,uid:lgUid(),adm:isAdm(),who:[...S.names].sort((a,b)=>a.localeCompare(b)).map(n=>[n,n]),save:async(v,i)=>{const fs=cloud.sdk.fs,r=lgRef(i||v.id);
+  try{if(v)await fs.setDoc(r,FG.lgDoc(v,i,{sid:S.season.id,uid:lgUid(),by:me.name||'Admin'}),{merge:true});else await fs.deleteDoc(r)}catch(e){console.warn(e);return false}
+  toast(v?v.n+' saved':'League deleted');if(!i)ngLg(v.id);return true}})};
 function ngTable(c){
-  const {order,info,tot,carry,locked}=c,p=ngPer(order,info),L=ngRank(c),bd=badgeMap(order,info),me1=isAdm()&&!me.name?'':me.name,st=round2(Object.values(tot).reduce((a,t)=>a+t.staked,0)),wn=round2(Object.values(tot).reduce((a,t)=>a+t.won,0)),dt=' <i class="dt"></i> ';
+  if((curLg()||{}).h){const l=curLg();return FG.H('Table','A new opponent every round.')+lgPick(l)+FG.h2hView(l,hhO(c))}
+  const {order,info,tot,carry,locked}=c,p=ngPer(order,info),lg=curLg(),inL=n=>!lg||lg.p.includes(n),L=ngRank(c).filter(x=>inL(x.n)),bd=badgeMap(order,info),me1=isAdm()&&!me.name?'':me.name,st=round2(Object.values(tot).reduce((a,t)=>a+t.staked,0)),wn=round2(Object.values(tot).reduce((a,t)=>a+t.won,0)),dt=' <i class="dt"></i> ';
   const dots=n=>{const l=p[n].seq.slice(-5);return `<span class="dots hm" role="img" aria-label="Last ${l.length}: ${l.filter(Boolean).length} right">${l.map(x=>`<i class="${x?'w':''}"></i>`).join('')}</span>`};
   const row=(k,n,sub,val,cls)=>`<div class="rw ${n===me1?'me':''}"><span class="rk">${k}</span><span class="x"><b>${esc(n)}</b>${locked.includes(n)?' <span class="pill">Sitting out</span>':''}<small>${sub}</small></span>${dots(n)}<span class="val ${cls||''}" style="min-width:92px">${val}</span></div>`;
+  if(lg){let k=0;L.forEach((x,i)=>{if(!i||L[i-1].at!==x.at)k=i+1;x.k=k})}
   let h='';
   if(ngTV==='s')h=`<div class="card ls">${L.map(x=>x.free?row(x.k,x.n,x.hyp?`No stake${dt}would have put in ${gbp(x.hyp.st)}, won ${gbp(x.hyp.hyp)}`:'No stake',`${sgn(x.at)}<small class="ns">if staked</small>`,'mu'):row(x.k,x.n,`Put in ${gbp(x.st)}, won ${gbp(x.won)}${ngBadge(bd['f:'+x.n])?`<span class="sep">${dt}</span>`+ngBadge(bd['f:'+x.n]).replace(/^h/,'H'):''}`,sgn(x.net),x.net<0?'neg':'pos')).join('')}</div>`;
-  else{const l=S.names.filter(n=>p[n].g).sort((a,b)=>p[b].w/p[b].g-p[a].w/p[a].g||p[b].w-p[a].w||a.localeCompare(b));let k=0;h=`<div class="card ls">${l.map((n,i)=>{if(!i||p[l[i-1]].w/p[l[i-1]].g!==p[n].w/p[n].g)k=i+1;return row(k,n,`${p[n].w} of ${p[n].g} right`,Math.round(p[n].w/p[n].g*100)+'%')}).join('')}</div>`}
-  return FG.H('Table',ngTV==='s'?'What everyone has won, less what they put in.'+(L.some(x=>x.free)?' Anyone playing without a stake is placed where they would be if they paid.':''):'Who picks the most scores right.',FG.seg([['s','Winnings'],['t','Accuracy']],ngTV,k=>`onclick="ngTV='${k}';render()"`))+championBlock(info)+h
-  +`<p class="mu" style="margin:20px 0 0">${carry>0?`${gbp(carry)} is rolling over to the next match.`:'There is no rollover at the moment.'}${locked.length?` Sitting out until a rollover is won: ${andL(locked.map(esc))}.`:''}</p>
-  <h2 style="margin:44px 0 16px">The pot so far</h2><div class="card"><div class="stat" style="margin:0;flex-wrap:wrap"><div><b class="num">${gbp(st)}</b><span class="sm mu">Put in</span></div><div><b class="num">${gbp(wn)}</b><span class="sm mu">Paid out</span></div><div><b class="num">${gbp(carry)}</b><span class="sm mu">Rolling over</span></div><div><b class="num">${S.matches.filter(m=>m.done).length}</b><span class="sm mu">Matches settled</span></div></div></div><div style="margin-top:20px"><button class="btn q" onclick="setView('stats')">See all the stats</button></div>`;
+  else{const l=S.names.filter(n=>p[n].g&&inL(n)).sort((a,b)=>p[b].w/p[b].g-p[a].w/p[a].g||p[b].w-p[a].w||a.localeCompare(b));let k=0;h=`<div class="card ls">${l.map((n,i)=>{if(!i||p[l[i-1]].w/p[l[i-1]].g!==p[n].w/p[n].g)k=i+1;return row(k,n,`${p[n].w} of ${p[n].g} right`,Math.round(p[n].w/p[n].g*100)+'%')}).join('')}</div>`}
+  return FG.H('Table',ngTV==='s'?'What everyone has won, less what they put in.'+(L.some(x=>x.free)?' Anyone playing without a stake is placed where they would be if they paid.':''):'Who picks the most scores right.',FG.seg([['s','Winnings'],['t','Accuracy']],ngTV,k=>`onclick="ngTV='${k}';render()"`))+lgPick(lg)+(lg?'':championBlock(info))+h
+  +(lg?'<p class="mu" style="margin:20px 0 0">These are the same winnings as in the full table. There is still one pot, shared by everyone.</p>':`<p class="mu" style="margin:20px 0 0">${carry>0?`${gbp(carry)} is rolling over to the next match.`:'There is no rollover at the moment.'}${locked.length?` Sitting out until a rollover is won: ${andL(locked.map(esc))}.`:''}</p>
+  <h2 style="margin:44px 0 16px">The pot so far</h2><div class="card"><div class="stat" style="margin:0;flex-wrap:wrap"><div><b class="num">${gbp(st)}</b><span class="sm mu">Put in</span></div><div><b class="num">${gbp(wn)}</b><span class="sm mu">Paid out</span></div><div><b class="num">${gbp(carry)}</b><span class="sm mu">Rolling over</span></div><div><b class="num">${S.matches.filter(m=>m.done).length}</b><span class="sm mu">Matches settled</span></div></div></div><div style="margin-top:20px"><button class="btn q" onclick="setView('stats')">See all the stats</button></div>`);
 }
 /* ---------- one person's record ---------- */
 function ngMine(c){
@@ -2708,7 +2775,7 @@ function showGuide(){setView('guide')}
 function ngGuide(){
   const ds=S.sessions.map(x=>x.date).sort(),ul=l=>`<div class="card st"><h2>${l[0]}</h2>${l.slice(1).map(x=>`<p>${x}</p>`).join('')}</div>`;
   return FG.H('How to play',`Pick the exact score of each match. Everyone who gets it right shares the pot.`)
-  +`<div class="g2" style="align-items:start"><div class="st">${ul(['The pot','<b>Pick the exact final score</b> of each match. Everyone who picks the right score shares the pot.','<b>Everyone who picks pays the same stake</b> for that match. If you don’t pick a match, you haven’t staked on it.','<b>Nobody right?</b> The pot rolls over to the next match.','<b>Missed one after a rollover?</b> If you skip a match while a rollover is running, you sit out until it has been won.','<b>Picks lock</b> when the session starts, or earlier if an admin closes a match.','<b>Playing without a stake?</b> You’re never paid, but the table shows what you would have won.','Everyone can see each other’s picks.'])}
+  +`<div class="g2" style="align-items:start"><div class="st">${ul(['The pot','<b>Pick the exact final score</b> of each match. Everyone who picks the right score shares the pot.','<b>Everyone who picks pays the same stake</b> for that match. If you don’t pick a match, you haven’t staked on it.','<b>Nobody right?</b> The pot rolls over to the next match.','<b>Missed one after a rollover?</b> If you skip a match while a rollover is running, you sit out until it has been won.','<b>Picks lock</b> when the session starts, or earlier if an admin closes a match.','<b>Playing without a stake?</b> You’re never paid, but the table shows what you would have won.','Everyone can see each other’s picks.','<b>Mini leagues.</b> Anyone can make one: press New mini league on the Table page and choose who’s in it. Only you and the admins can change it. There is still only one pot. In a head to head league you have a new opponent every round, scored on your picks: 3 for the exact score, 1 for only the right winner.'])}
   ${ul(['Your account','Sign in with your name and 6-digit PIN. Change your PIN from the menu at the top right.','On a phone, add this to your Home Screen: Share, then Add to Home Screen.','Forgotten your PIN? Ask an admin to reset it.'])}</div>
   <div class="st"><div class="card ls"><h2 style="padding:20px 0 6px">Rounds and stakes</h2>${RALL().map(r=>`<div class="rw"><span class="x"><b>${esc(r)}</b><small>Best of ${2*RFT[r]-1}, first to ${RFT[r]}</small></span><b class="val">${S.roundStakes[r]==null?'To be set':gbp(S.roundStakes[r])}</b></div>`).join('')}</div><p class="mu sm">${esc(S.season.label)}${S.season.venue?', '+esc(S.season.venue):''}${ds.length?', '+fmtD(ds[0])+' to '+fmtD(ds[ds.length-1]):''}. All times are UK time.${S.season.prov?' Dates and times are our estimate until the PDC confirms them.':''}</p></div></div>
   ${isAdm()?`<h2 style="margin:44px 0 16px">For admins</h2><div class="card st"><p><b>Results.</b> On the Manage page, choose Enter a result, or type it in Quick result (for example Cullen 3-1 Morris). Check the message, then confirm.</p><p><b>Locking.</b> Turn on Lock picks when a session starts, on the Manage page. Close picks on a single match if it starts early or late.</p><p><b>Players.</b> Add or remove people, choose who plays without a stake, create logins, reset PINs and make someone an admin.</p><p><b>Mistakes.</b> Reopen a match, undo the last change, void a match (refunds everyone) or replace a player who withdrew. The change log shows everything.</p><p><b>Wallboard.</b> Open it from the menu, or add #wall to the address, then go full screen. Choose one person to enter their score, or Picks and result for everyone.</p><p><b>Keep the main Admin PIN private.</b> Never post a PIN in a group chat.</p></div>`:''}`;

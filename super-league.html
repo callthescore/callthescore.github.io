@@ -101,6 +101,9 @@ details.rwd{margin:0;padding:0;border:0;border-bottom:1px solid var(--line)}deta
 
 /* full width: the side gap grows a little with the screen */
 :root{--pg:clamp(22px,3vw,64px)}
+.lgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 18px}.lgl .ck{overflow-wrap:anywhere}
+.hhd{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:0 0 16px}.hhd select{width:auto;max-width:100%}.rw.hh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px}.hh span{overflow-wrap:anywhere}.hh span:first-child{text-align:right}.hh b{min-width:64px;text-align:center}.hh .wi{font-weight:640}
+input[name=lgT]{width:22px;min-width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--ac)}
 /* Super League only */
 .who.w2{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.who.w2 div{gap:16px;align-items:flex-start;padding:9px 0}
 .jk{display:flex;align-items:center;gap:16px;padding-block:16px}.jk .x{flex:1}
@@ -227,7 +230,53 @@ document.addEventListener('keydown',e=>{
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint)}catch(e){}tint();
 const seg=(o,v,a)=>`<div class="seg">${o.map(x=>`<button class="${v===x[0]?'on':''}" aria-pressed="${v===x[0]}" ${a(x[0])}>${x[1]}</button>`).join('')}</div>`;
 const H=(h,l,r='')=>`<div class="hd"><div><h1 tabindex="-1">${h}</h1>${l?`<p class="lead">${l}</p>`:''}</div>${r}</div>`;
-return {acc,one,has,seesP,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
+/* head to head leagues ({...,h:1,s:[{r:round it starts from,p:[players in draw order]}]}): everyone meets everyone in turn. A change of players starts a new draw from the next open round, so finished results stand.
+   o={rs:[[round,label,still open]], full:r=>finished, on:r=>has scores, pts:(r,player)=>score}. With an odd number, whoever is left over plays the average of the others */
+function h2h(l,o){
+ const at=r=>Math.max(0,o.rs.findIndex(x=>x[0]===r)),sg=(l.s||[]).map(s=>({i:at(s.r),p:s.p})),T={},R=[];l.p.forEach(k=>T[k]={k,w:0,d:0,l:0,pf:0,pts:0});
+ o.rs.forEach(([r,n],i)=>{const s=sg.filter(x=>x.i<=i).pop();if(!s||s.p.length<2)return;
+  const c=[...s.p,...(s.p.length%2?['']:[])],m=c.length,j=(i-s.i)%(m-1),q=c.slice(1),w=[c[0],...q.slice(j),...q.slice(0,j)],on=o.on(r),full=o.full(r);
+  const v=k=>o.pts(r,k),av=k=>{const z=s.p.filter(x=>x!==k);return Math.round(z.reduce((a,x)=>a+v(x),0)/z.length)},g=[];
+  for(let a=0;a<m/2;a++){let x=w[a],y=w[m-1-a];if(!x)[x,y]=[y,x];const f={a:x,b:y,x:on?v(x):0,y:on?(y?v(y):av(x)):0};g.push(f);
+   if(full)[[x,f.x,f.y],[y,f.y,f.x]].forEach(([k,u,z])=>{const t=T[k];if(!t)return;t.pf+=u;if(u>z){t.w++;t.pts+=3}else if(u===z){t.d++;t.pts++}else t.l++})}
+  R.push({r,n,on,full,g})});
+ return {R,T}}
+const shuf=p=>{p=[...p];for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p};
+/* the page for one: this round's matches, then the table. o adds nm:player=>name, me, r:round being looked at, at:attributes for the round list, note */
+function h2hView(l,o){
+ const {R,T}=h2h(l,o);if(!R.length)return '<div class="card empty"><p class="mu">There are no rounds to play yet.</p></div>';const c=R.find(x=>x.r+''===o.r+'')||R.find(x=>!x.full)||R[R.length-1],nm=k=>k?esc(o.nm(k)||'No longer playing'):'Average of the others';
+ const L=Object.values(T).filter(t=>o.nm(t.k)).sort((a,b)=>b.pts-a.pts||b.pf-a.pf||o.nm(a.k).localeCompare(o.nm(b.k)));let k=0;
+ return `<div class="hhd"><h2>Matches</h2><select aria-label="Round" id="hhR" ${o.at}>${R.map(x=>`<option value="${esc(x.r)}" ${x===c?'selected':''}>${esc(x.n)}</option>`).join('')}</select><span class="mu sm">${c.full?'Finished':c.on?'In progress':'Not started'}</span></div>
+ <div class="card ls">${c.g.map(f=>`<div class="rw hh ${o.me&&(f.a===o.me||f.b===o.me)?'me':''}"><span class="${c.full&&f.x>f.y?'wi':''}">${nm(f.a)}</span><b class="num">${c.on?f.x+'–'+f.y:'v'}</b><span class="${c.full&&f.y>f.x?'wi':''}">${nm(f.b)}</span></div>`).join('')}</div>
+ <h2 style="margin:36px 0 16px">League table</h2><div class="card ls">${L.map((t,i)=>{if(!i||L[i-1].pts!==t.pts||L[i-1].pf!==t.pf)k=i+1;return `<div class="rw ${t.k===o.me?'me':''}"><span class="rk">${k}</span><span class="x"><b>${nm(t.k)}</b><small>Won ${t.w}, drawn ${t.d}, lost ${t.l}. Scored ${t.pf}</small></span><span class="val">${t.pts}</span></div>`}).join('')}</div>
+ <p class="mu sm" style="margin-top:18px">3 points for a win and 1 for a draw, added once the round is finished. Level on points goes to whoever has scored most.${c.g.some(f=>!f.b)?' There’s an odd number of players, so one person each round plays the average of the others.':''} ${o.note||''}</p>`}
+/* mini leagues: a named group of players with a table of its own. Any player can make one; its maker and the admins can change it.
+   Each is a record of its own, pot_leagues/{id} or sl_leagues/{id}: o maker's sign-in, by maker's name, n name, h head to head, p players, s draws for each tournament, t made at.
+   Picks, points and the pot are never changed by one */
+const lgList=(d,sid,here)=>Object.keys(d||{}).map(id=>({...d[id],id,s:d[id].h?(d[id].s||{})[sid]||[{r:'',p:(d[id].p||[]).filter(here)}]:null})).sort((a,b)=>String(a.n).localeCompare(String(b.n))||a.t-b.t);
+const lgDoc=(v,id,o)=>{const s=v.h?{[o.sid]:v.s}:{};return id?{n:v.n,p:v.p,...(v.h?{s}:{})}:{o:o.uid,by:o.by,n:v.n,h:v.h?1:0,p:v.p,s,t:Date.now()}};
+const lgSame=(a,b)=>a.length===b.length&&a.every(k=>b.includes(k));
+/* l: leagues this person can see, c: the one being looked at, at: for the list, ed: id=>attributes of a button that opens it, can: may they change c, nm: player=>name, by: who made it */
+const lgBar=(l,c,at,ed,can,nm)=>`<div class="bar">${l.length?`<label class="mu" for="lgS">Table for</label><select id="lgS" ${at}><option value="">Everyone</option>${l.map(x=>`<option value="${esc(x.id)}" ${c&&x.id===c.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`:''}${c&&can?`<button class="btn q s" ${ed(c.id)}>Change</button>`:''}<button class="btn q s" ${ed('')}>New mini league</button></div>${c?`<p class="mu sm" style="margin:-10px 0 24px">Made by ${esc(c.by)}</p>`:''}${c&&can&&c.h&&!lgSame(c.s[c.s.length-1].p,c.p.filter(nm))?'<p class="neg sm" style="margin:-10px 0 24px">Its players have changed. Press Change, then Save, to draw new opponents.</p>':''}`;
+/* o={l:leagues, id:'' for a new one, who:[[key,name]], rs:as for h2h, me:own key, uid, adm:admin, save:async(league or null to delete, id)=>true when saved} */
+function lgEdit(o){
+ const c=o.l.find(x=>x.id===o.id),on=new Set(c?c.p:[o.me]),keys=new Set(o.who.map(w=>w[0]));
+ const d=dlg(c?'Change mini league':'New mini league',`<form id="lgF" novalidate><label class="fl" for="lgN" style="margin-top:0">Name</label><input id="lgN" maxlength="30" autocomplete="off" value="${esc(c?c.n:'')}">${c?(c.h?'<p class="mu sm" style="margin-top:14px">Head to head. Adding or removing someone draws new opponents from the next open round. Finished results stay.</p>':''):`<h3 style="margin:24px 0 4px">Type</h3><label class="rw ck"><input type="radio" name="lgT" value="" checked><span class="x"><b>Normal table</b><small>The usual table, for just these people</small></span></label><label class="rw ck"><input type="radio" name="lgT" value="h"><span class="x"><b>Head to head</b><small>A new opponent each round. 3 points for a win, 1 for a draw</small></span></label><div id="lgRb" hidden><label class="fl" for="lgR">First round of matches</label><select id="lgR">${o.rs.map(r=>`<option value="${esc(r[0])}" ${r===(o.rs.find(x=>x[2])||o.rs[0])?'selected':''}>${esc(r[1])}</option>`).join('')}</select></div>`}<h3 style="margin:24px 0 4px">Who is in it</h3><p class="mu sm">Everyone you choose will see it on their Table page.</p><p class="mu sm" id="lgC" role="status"></p><div class="lgl">${o.who.map(([k,n])=>`<label class="ck"><input type="checkbox" value="${esc(k)}" ${on.has(k)?'checked':''}>${esc(n)}</label>`).join('')}</div><p class="neg" id="lgE" role="alert" style="min-height:1.5em;margin:12px 0"></p><button class="btn fw">${c?'Save changes':'Create league'}</button>${c?'<button type="button" class="btn t d fw" id="lgX" style="margin-top:10px">Delete this league</button>':''}</form>`),f=$('lgF'),x=$('lgX');
+ const bx=()=>[...f.querySelectorAll('.lgl input:checked')].map(e=>e.value),m=t=>{$('lgE').textContent=t},cn=()=>{$('lgC').textContent=bx().length+' chosen'};cn();f.addEventListener('change',()=>{cn();const t=f.querySelector('[name=lgT]:checked');if(t)$('lgRb').hidden=!t.value});
+ const go=async(v,id)=>{const b=[...f.querySelectorAll('button')];b.forEach(e=>e.disabled=true);m('');const ok=await o.save(v,id);if(ok){if(f.isConnected)shut()}else if(f.isConnected){b.forEach(e=>e.disabled=false);m('Not saved. Nothing was changed. Try again.')}};
+ f.onsubmit=e=>{e.preventDefault();e.stopPropagation();const n=$('lgN').value.replace(/\s+/g,' ').trim(),p=bx();if(f.querySelector('button').disabled)return;
+  if(!n)return m('Give the league a name.');if(nk(n)==='everyone'||o.l.some(y=>y!==c&&nk(y.n)===nk(n)))return m('That name is already used.');if(p.length<2)return m('Choose at least two people.');if(!c&&!o.adm&&o.l.filter(x=>x.o===o.uid).length>=5)return m('You can make up to five leagues. Delete one first.');
+  const all=[...p,...(c?c.p.filter(k=>!keys.has(k)):[])];
+  const hh=c?c.h:f.querySelector('[name=lgT]:checked').value;
+  if(hh){const at=r=>o.rs.findIndex(x=>x[0]===r);let s;
+   if(!c)s=[{r:(o.rs.find(x=>x[0]+''===$('lgR').value)||o.rs[0]||[''])[0],p:shuf(p)}];
+   else if(lgSame(p,c.s[c.s.length-1].p))s=c.s;
+   else{const nx=o.rs.find(x=>x[2]),f0=Math.max(0,at(c.s[0].r)),i=nx?Math.max(f0,at(nx[0])):-1;s=i<0?c.s:[...c.s.filter(y=>Math.max(0,at(y.r))<i),{r:o.rs[i][0],p:shuf(p)}]}
+   return go({id:c?c.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,h:1,p:all,s},c?c.id:'')}
+  go({id:c?c.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,p:all},c?c.id:'')};
+ if(x)x.onclick=()=>{if(!x._s){x._s=1;x.textContent='Tap again to delete it';return}go(null,c.id)};
+ if(!c)$('lgN').focus();return d}
+return {h2h,h2hView,lgList,lgDoc,lgBar,lgEdit,acc,one,has,seesP,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
 })();
 /* ---------- Clubs, fixtures ---------- */
 const CL={BRA:['Bradford Bulls','Bradford','#d98a1f'],CAS:['Castleford Tigers','Castleford','#f07a13'],CAT:['Catalans Dragons','Catalans','#c8102e'],HUD:['Huddersfield Giants','Huddersfield','#8a1538'],HFC:['Hull FC','Hull FC','#8f98a8'],HKR:['Hull KR','Hull KR','#e4002b'],LEE:['Leeds Rhinos','Leeds','#1f5fbf'],LEI:['Leigh Leopards','Leigh','#e0457b'],LON:['London Broncos','London','#4b6fd6'],STH:['St Helens','St Helens','#e2231a'],TOU:['Toulouse Olympique','Toulouse','#3f7fd0'],WAK:['Wakefield Trinity','Wakefield','#2f6fe0'],WAR:['Warrington Wolves','Warrington','#19a5d6'],WIG:['Wigan Warriors','Wigan','#b3122d'],YOR:['York Knights','York','#c99a2e']};
@@ -500,8 +549,9 @@ function scoreGame(S,g,pk,bk){
   });
   return out;
 }
-function compute(S){
-  const ps=S.players.filter(p=>!p.out),T={},R={},P=S.pts;
+// only: the players in a mini league. Everyone's points are the same as in the full table; places and weekly winners are worked out within the league
+function compute(S,only){
+  const ps=S.players.filter(p=>only==='all'||!p.out&&(!only||only.includes(p.id))),T={},R={},P=S.pts;
   ps.forEach(p=>T[p.id]={id:p.id,name:p.name,pts:0,win:0,played:0,extra:0,perfect:0,jokers:0,weeks:0,season:0,months:{}});
   const rs=roundsOf(S),dr=[];
   rs.forEach(r=>{
@@ -620,6 +670,7 @@ async function start(u){
   if(me.admin)priv={uids:{},vers:{},admins:{},...(await db.get('sl/private')||{})};
   sub('main',()=>db.watch('sl/main',x=>{conn='';if(x&&x.rev>rev){S=loadS(x.json);rev=x.rev;resub();render()}},off));
   sub('status',()=>db.watchList('sl_status',x=>{ST=x;render()},off));
+  if(!SUM&&!DEMO)sub('lg',()=>db.watchList('sl_leagues',x=>{LGD=x;render()},e=>console.warn(e)));
   if(!SUM&&!DEMO&&db.onUser&&!W.user)W.user=db.onUser(z=>{if((z?z.uid:'')!==u.uid)location.reload()});
   resub();render(true);
 }
@@ -634,7 +685,7 @@ function wanted(){
 }
 // Before a lock you can only load your own picks. After it, everyone's.
 function resub(){
-  if(!S||!me.in)return;const keep=new Set(['main','status','user']);
+  if(!S||!me.in)return;const keep=new Set(['main','status','user','lg']);
   wanted().forEach(id=>{
     if(locked(id)){const k='L'+id;keep.add(k);sub(k,()=>db.watchList('sl_games/'+id+'/picks',x=>{P[id]=x;render()},()=>{drop(k);setTimeout(resub,5000)}))}
     else if(me.pid){const k='D'+id;keep.add(k);sub(k,()=>db.watch('sl_games/'+id+'/picks/'+me.pid,x=>{P[id]=P[id]||{};if(x)P[id][me.pid]=x;render()},()=>{drop(k);setTimeout(resub,5000)}))}
@@ -746,9 +797,19 @@ function vResults(){
 /* ---------- Table and season ---------- */
 const mvT=t=>t.move>0?`<span class="pos">Up ${t.move}</span>`:t.move<0?`<span class="neg">Down ${-t.move}</span>`:'';
 const plu=(n,w)=>n+' '+w+(n===1?'':'s');
+/* ---------- Mini leagues: people see the ones they are in or made, admins see them all ---------- */
+let LGD=null;const lgAll=()=>FG.lgList(LGD,'s',k=>!!PL(k)),lgMine=l=>me.admin||l.o===me.uid,myLg=()=>lgAll().filter(l=>lgMine(l)||l.p.includes(me.pid));
+const curLg=()=>{if(ui.lg===undefined)ui.lg=FG.ls('cts-lg-s')||'';return myLg().find(l=>l.id===ui.lg)},lgGo=v=>{ui.lg=v;ui.hr='';FG.ls('cts-lg-s',v);render(true)};
+const lgName=k=>{const p=PL(k);return p&&!p.out?p.name:''},lgPick=c=>LGD?FG.lgBar(myLg(),c,'data-c="lg"',i=>`data-a="lged" data-v="${esc(i)}"`,c&&lgMine(c),lgName):'';
+const lgRs=()=>roundsOf(S).map(r=>[r,rname(r),!locked('J'+r)]);
+const hhO=()=>{const C=compute(S,'all');return {rs:lgRs(),on:r=>!!C.R[r],full:r=>!!(C.R[r]&&C.R[r].full),pts:(r,k)=>C.R[r]&&C.R[r].p[k]?C.R[r].p[k].pts:0,nm:lgName,me:me.pid,r:ui.hr,at:'data-c="hr"',note:'Scores are each person’s points for the round, including jokers and bankers.'}};
+const lgEd=id=>{const l=myLg();if(id&&!l.some(x=>x.id===id&&lgMine(x)))return toast('That league has been deleted');FG.lgEdit({l,id,rs:lgRs(),me:me.pid,uid:me.uid,adm:me.admin,who:act().map(p=>[p.id,p.name]),save:async(v,i)=>{const at='sl_leagues/'+(i||v.id);
+  try{if(v)await db.set(at,FG.lgDoc(v,i,{sid:'s',uid:me.uid,by:me.name}),true);else await db.del(at)}catch(e){console.warn(e);return false}
+  toast(v?v.n+' saved':'League deleted');if(!i)lgGo(v.id);return true}})};
 function vTable(){
-  const C=compute(S),v=ui.tv,sg=FG.seg([['all','Season'],['week','By week'],['month','By month']],v,k=>`data-a="tv" data-v="${k}"`),row=(k,id,sub,val)=>`<div class="rw ${id===me.pid?'me':''}"><span class="rk">${k}</span><span class="x"><b>${esc(PL(id).name)}</b><small>${sub}</small></span><span class="val">${val}</span></div>`;
-  if(!C.table.length)return FG.H('Table')+'<div class="card empty"><h2>No players yet</h2></div>';
+  if((curLg()||{}).h){const l=curLg();return FG.H('Table','A new opponent every round.')+lgPick(l)+FG.h2hView(l,hhO())}
+  const lg=curLg(),C=compute(S,lg&&lg.p),pick=lgPick(lg),v=ui.tv,sg=FG.seg([['all','Season'],['week','By week'],['month','By month']],v,k=>`data-a="tv" data-v="${k}"`),row=(k,id,sub,val)=>`<div class="rw ${id===me.pid?'me':''}"><span class="rk">${k}</span><span class="x"><b>${esc(PL(id).name)}</b><small>${sub}</small></span><span class="val">${val}</span></div>`;
+  if(!C.table.length)return FG.H('Table')+pick+'<div class="card empty"><h2>No players yet</h2></div>';
   const small=l=>{let k=0;l.sort((a,b)=>b[1]-a[1]);return `<div class="card ls">${l.map((x,i)=>{if(!i||l[i-1][1]!==x[1])k=i+1;return row(k,x[0],x[2]||'',x[1])}).join('')}</div>`};
   let h='',lead=C.last?'After '+rname(C.last).replace(/^R/,'r')+'.':'It all starts when round 1 kicks off.';
   if(v==='all')h=`<div class="card ls">${C.table.map(t=>row(t.rank,t.id,[C.last?`${t.win} of ${t.played} winners right`:'',C.last?plu(C.R[C.last].p[t.id].pts,'point')+' last round':'',mvT(t)].filter(Boolean).join(' <i class="dt"></i> '),t.pts)).join('')}</div>
@@ -756,7 +817,7 @@ function vTable(){
   else if(!C.dr.length)h='<div class="card empty"><p class="mu">This fills in once the first game is settled.</p></div>';
   else if(v==='week'){const r=C.R[ui.tr]?ui.tr:C.last,q=C.R[r];lead=q.winners.length?`${andL(q.winners.map(i=>esc(PL(i).name)))} won the week with ${q.best} points.`:'This round isn’t finished yet.';h=`<div class="bar"><select data-c="tr" id="trS" aria-label="Round">${C.dr.map(x=>`<option value="${x}" ${x===r?'selected':''}>${rname(x)}</option>`).join('')}</select></div>${small(Object.keys(q.p).map(i=>[i,q.p[i].pts,[q.p[i].joker?'Joker played':'',q.p[i].perfect?'Perfect week':'',q.p[i].bank?'Banker '+pn(q.p[i].bank):'',q.p[i].lone?'Lone wolf'+(q.p[i].lone>1?' ×'+q.p[i].lone:''):''].filter(Boolean).join(', ')]))}`}
   else{const ms=[...new Set(C.dr.map(r=>C.R[r].month))],m=ms.includes(ui.mo)?ui.mo:ms[ms.length-1];lead='Points from rounds starting in '+MF[m-1]+'.';h=`<div class="bar"><select data-c="mo" id="moS" aria-label="Month">${ms.map(x=>`<option value="${x}" ${x===m?'selected':''}>${MF[x-1]}</option>`).join('')}</select></div>${small(C.table.map(t=>[t.id,t.months[m]||0]))}`}
-  return FG.H('Table',lead,sg)+h;
+  return FG.H('Table',lead,sg)+pick+h;
 }
 const SEF=[['c','Champions','Who wins the Grand Final'],['b','Bottom of the table','Who finishes last']];
 const seVal=v=>!v?'–':nm(v);
@@ -773,7 +834,7 @@ function vGuide(){
   return FG.H('How to play','For every game each week, pick the winner, winning margin, first team to score a try and total points.')
   +`<div class="g2" style="align-items:start"><div class="card ls"><h2 style="padding:20px 0 6px">Points for each game</h2>${rw('Correct winner',p.win)}${rw('Winning margin',p.margin,'Your winner must be right too')}${rw('First team to score a try',p.team,'Either team, whoever wins')}${rw('Closest total points',p.close,'If it’s a tie, everyone level scores')}${rw('Exact total points',p.exact)}</div>
   <div class="card ls"><h2 style="padding:20px 0 6px">Extras</h2>${rw('Perfect week',p.perfect,'Every winner right, in rounds with 5 or more games')}${rw('Joker','×2',`Doubles your whole week. ${p.jokers} a season, played before the round’s first kick-off`)}${rw('Banker','×2',`Choose one game each round. The right winner doubles that game’s points, the wrong one loses ${p.banker}`)}${rw('Lone wolf','+'+p.lone,'You’re the only one with the right winner, and at least 3 people picked one')}${rw('Season picks',p.season+' each','Champions and bottom club')}</div></div>
-  <div class="card st" style="margin-top:20px"><h2>Good to know</h2><p>Make all your picks for the round before its first game kicks off. Then every game closes at once, including your joker and banker.</p><p>Nobody can see anyone else’s picks until then, not even the admin.</p><p>A drawn game scores nobody winner points, and it doesn’t stop a perfect week.</p><p>If you play your joker and banker in the same round, both count. A lone wolf bonus on your banker is doubled too. If your banker game is drawn, or you didn’t pick a winner, it changes nothing.</p><p>A postponed game is left out until it’s played, and your original pick stands.</p><p>Players level on points are split by most correct winners.</p></div>`;
+  <div class="card st" style="margin-top:20px"><h2>Good to know</h2><p>Make all your picks for the round before its first game kicks off. Then every game closes at once, including your joker and banker.</p><p>Nobody can see anyone else’s picks until then, not even the admin.</p><p>A drawn game scores nobody winner points, and it doesn’t stop a perfect week.</p><p>If you play your joker and banker in the same round, both count. A lone wolf bonus on your banker is doubled too. If your banker game is drawn, or you didn’t pick a winner, it changes nothing.</p><p>A postponed game is left out until it’s played, and your original pick stands.</p><p>Players level on points are split by most correct winners.</p><p>Anyone can make a mini league: press New mini league on the Table page and choose who’s in it. Only you and the admins can change it. Your picks and points are the same in every league. In a head to head league you have a new opponent every round, and the higher points for the round wins.</p></div>`;
 }
 /* ---------- Manage ---------- */
 function todo(){
@@ -913,7 +974,7 @@ setInterval(()=>{tick();const a=document.activeElement;if(dirty&&!(a&&/INPUT|SEL
 let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(WALL)render(true)},200)});
 /* ---------- Clicks and changes ---------- */
 const A={
-  tab:d=>goTab(d.v),tv:d=>{ui.tv=d.v;render(true)},rr:d=>{ui.rr=+d.v;render(true)},
+  tab:d=>goTab(d.v),lged:d=>lgEd(d.v),tv:d=>{ui.tv=d.v;render(true)},rr:d=>{ui.rr=+d.v;render(true)},
   rnav:d=>{if(d.v){ui[d.k]=+d.v;resub();render(true)}},
   pk:async d=>{const v=d.f==='m'?+d.v:d.v;await savePick(d.p,d.g,{[d.f]:v});if(MD)drawM()},
   tp:async d=>{const c=(P[d.g]||{})[d.p]||{},n=Math.max(0,Math.min(200,(typeof c.t==='number'?c.t:40)+(typeof c.t==='number'?+d.v:0)));await savePick(d.p,d.g,{t:n});if(MD)drawM()},
@@ -956,7 +1017,7 @@ async function saveGame(){
   if(gone)toast('That game has just been settled or removed');closeM();
 }
 const CH={
-  as:e=>{ui.as=e.value;render(true)},rsel:(e,d)=>{ui[d.k]=+e.value;resub();render(true)},tr:e=>{ui.tr=+e.value;render(true)},mo:e=>{ui.mo=+e.value;render(true)},
+  as:e=>{ui.as=e.value;render(true)},hr:e=>{ui.hr=e.value;render(true)},lg:e=>lgGo(e.value),rsel:(e,d)=>{ui[d.k]=+e.value;resub();render(true)},tr:e=>{ui.tr=+e.value;render(true)},mo:e=>{ui.mo=+e.value;render(true)},
   tot:async(e,d)=>{const v=e.value.trim();if(v!==''&&!(Number.isInteger(+v)&&+v>=0&&+v<=200)){toast('Enter a whole number');return}await savePick(d.p,d.g,{t:v===''?'':+v});if(MD)drawM()},
   sea:(e,d)=>savePick(d.p,'SEASON',{[d.f]:e.value}),
   ed:(e,d)=>{MD.E[d.f]=e.value;if(d.f==='t'&&e.value){MD.E.tbc=0;$('eC').checked=true}},edc:e=>{MD.E.tbc=e.checked?0:1},
