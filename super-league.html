@@ -104,6 +104,7 @@ details.rwd{margin:0;padding:0;border:0;border-bottom:1px solid var(--line)}deta
 .lgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 18px}.lgl .ck{overflow-wrap:anywhere}
 .hhd{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:0 0 16px}.hhd select{width:auto;max-width:100%}.rw.hh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px}.hh span{overflow-wrap:anywhere}.hh span:first-child{text-align:right}.hh b{min-width:64px;text-align:center}.hh .wi{font-weight:640}
 input[name=lgT]{width:22px;min-width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--ac)}
+.lp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:1380px){.lp .dots.hm{display:none}}@media(max-width:940px){.lp{grid-template-columns:minmax(0,1fr);gap:44px}.lp.f>section:last-child{order:-1}}
 /* Super League only */
 .who.w2{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.who.w2 div{gap:16px;align-items:flex-start;padding:9px 0}
 .jk{display:flex;align-items:center;gap:16px;padding-block:16px}.jk .x{flex:1}
@@ -250,10 +251,14 @@ const shuf=p=>{p=[...p];for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.ra
 function h2hView(l,o){
  const {R,T}=h2h(l,o);if(!R.length)return '<div class="card empty"><p class="mu">There are no rounds to play yet.</p></div>';const c=R.find(x=>x.r+''===o.r+'')||R.find(x=>!x.full)||R[R.length-1],nm=k=>k?esc(o.nm(k)||'No longer playing'):'Average of the others';
  const L=h2hRank(T,o);
- return `<div class="hhd"><h2>Matches</h2><select aria-label="Round" id="hhR" ${o.at}>${R.map(x=>`<option value="${esc(x.r)}" ${x===c?'selected':''}>${esc(x.n)}</option>`).join('')}</select><span class="mu sm">${c.full?'Finished':c.on?'In progress':'Not started'}</span></div>
+ return `<h2 style="margin:0 0 16px">${esc(l.n)}</h2><div class="card ls">${L.map(t=>{return `<div class="rw ${t.k===o.me?'me':''}"><span class="rk">${t.at}</span><span class="x"><b>${nm(t.k)}</b><small>Won ${t.w}, drawn ${t.d}, lost ${t.l}. Scored ${t.pf}</small></span><span class="val">${t.pts}</span></div>`}).join('')}</div>
+ <div class="hhd" style="margin-top:36px"><h2>Matches</h2><select aria-label="Round" id="hhR" ${o.at}>${R.map(x=>`<option value="${esc(x.r)}" ${x===c?'selected':''}>${esc(x.n)}</option>`).join('')}</select><span class="mu sm">${c.full?'Finished':c.on?'In progress':'Not started'}</span></div>
  <div class="card ls">${c.g.map(f=>`<div class="rw hh ${o.me&&(f.a===o.me||f.b===o.me)?'me':''}"><span class="${c.full&&f.x>f.y?'wi':''}">${nm(f.a)}</span><b class="num">${c.on?f.x+'–'+f.y:'v'}</b><span class="${c.full&&f.y>f.x?'wi':''}">${nm(f.b)}</span></div>`).join('')}</div>
- <h2 style="margin:36px 0 16px">League table</h2><div class="card ls">${L.map(t=>{return `<div class="rw ${t.k===o.me?'me':''}"><span class="rk">${t.at}</span><span class="x"><b>${nm(t.k)}</b><small>Won ${t.w}, drawn ${t.d}, lost ${t.l}. Scored ${t.pf}</small></span><span class="val">${t.pts}</span></div>`}).join('')}</div>
  <p class="mu sm" style="margin-top:18px">3 points for a win and 1 for a draw, added once the round is finished. Level on points goes to whoever has scored most.${c.g.some(f=>!f.b)?' There’s an odd number of players, so one person each round plays the average of the others.':''} ${o.note||''}</p>`}
+/* the full table with a head to head beside it, or one under the other on a phone. first: the head to head is the one that was chosen, so a phone shows it on top */
+const lgPair=(a,b,first)=>`<div class="lp ${first?'f':''}"><section><h2 style="margin:0 0 16px">Everyone</h2>${a}</section><section>${b}</section></div>`;
+/* which head to head to show: the chosen one, or beside the full table the first one this person is in */
+const lgSide=(l,c,me)=>c?c.h?c:null:l.find(x=>x.h&&x.p.includes(me))||l.find(x=>x.h)||null;
 /* mini leagues: a named group of players with a table of its own. Any player can make one; its maker and the admins can change it.
    Each is a record of its own, pot_leagues/{id} or sl_leagues/{id}: o maker's sign-in, by maker's name, n name, h head to head, p players, s draws for each tournament, t made at.
    Picks, points and the pot are never changed by one */
@@ -280,7 +285,7 @@ function lgEdit(o){
   go({id:c?c.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,p:all},c?c.id:'')};
  if(x)x.onclick=()=>{if(!x._s){x._s=1;x.textContent='Tap again to delete it';return}go(null,c.id)};
  if(!c)$('lgN').focus();return d}
-return {h2h,h2hView,h2hMine,lgList,lgDoc,lgBar,lgEdit,acc,one,has,seesP,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
+return {lgPair,lgSide,h2h,h2hView,h2hMine,lgList,lgDoc,lgBar,lgEdit,acc,one,has,seesP,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
 })();
 /* ---------- Clubs, fixtures ---------- */
 const CL={BRA:['Bradford Bulls','Bradford','#d98a1f'],CAS:['Castleford Tigers','Castleford','#f07a13'],CAT:['Catalans Dragons','Catalans','#c8102e'],HUD:['Huddersfield Giants','Huddersfield','#8a1538'],HFC:['Hull FC','Hull FC','#8f98a8'],HKR:['Hull KR','Hull KR','#e4002b'],LEE:['Leeds Rhinos','Leeds','#1f5fbf'],LEI:['Leigh Leopards','Leigh','#e0457b'],LON:['London Broncos','London','#4b6fd6'],STH:['St Helens','St Helens','#e2231a'],TOU:['Toulouse Olympique','Toulouse','#3f7fd0'],WAK:['Wakefield Trinity','Wakefield','#2f6fe0'],WAR:['Warrington Wolves','Warrington','#19a5d6'],WIG:['Wigan Warriors','Wigan','#b3122d'],YOR:['York Knights','York','#c99a2e']};
@@ -812,8 +817,7 @@ const lgEd=id=>{const l=myLg();if(id&&!l.some(x=>x.id===id&&lgMine(x)))return to
   try{if(v)await db.set(at,FG.lgDoc(v,i,{sid:'s',uid:me.uid,by:me.name}),true);else await db.del(at)}catch(e){console.warn(e);return false}
   toast(v?v.n+' saved':'League deleted');if(!i)lgGo(v.id);return true}})};
 function vTable(){
-  if((curLg()||{}).h){const l=curLg();return FG.H('Table','A new opponent every round.')+lgPick(l)+FG.h2hView(l,hhO())}
-  const lg=curLg(),C=compute(S,lg&&lg.p),pick=lgPick(lg),v=ui.tv,sg=FG.seg([['all','Season'],['week','By week'],['month','By month']],v,k=>`data-a="tv" data-v="${k}"`),row=(k,id,sub,val)=>`<div class="rw ${id===me.pid?'me':''}"><span class="rk">${k}</span><span class="x"><b>${esc(PL(id).name)}</b><small>${sub}</small></span><span class="val">${val}</span></div>`;
+  const cur=curLg(),hl=FG.lgSide(myLg(),cur,me.pid),lg=cur&&!cur.h?cur:null,C=compute(S,lg&&lg.p),pick=lgPick(cur),v=ui.tv,sg=FG.seg([['all','Season'],['week','By week'],['month','By month']],v,k=>`data-a="tv" data-v="${k}"`),row=(k,id,sub,val)=>`<div class="rw ${id===me.pid?'me':''}"><span class="rk">${k}</span><span class="x"><b>${esc(PL(id).name)}</b><small>${sub}</small></span><span class="val">${val}</span></div>`;
   if(!C.table.length)return FG.H('Table')+pick+'<div class="card empty"><h2>No players yet</h2></div>';
   const small=l=>{let k=0;l.sort((a,b)=>b[1]-a[1]);return `<div class="card ls">${l.map((x,i)=>{if(!i||l[i-1][1]!==x[1])k=i+1;return row(k,x[0],x[2]||'',x[1])}).join('')}</div>`};
   let h='',lead=C.last?'After '+rname(C.last).replace(/^R/,'r')+'.':'It all starts when round 1 kicks off.';
@@ -822,7 +826,7 @@ function vTable(){
   else if(!C.dr.length)h='<div class="card empty"><p class="mu">This fills in once the first game is settled.</p></div>';
   else if(v==='week'){const r=C.R[ui.tr]?ui.tr:C.last,q=C.R[r];lead=q.winners.length?`${andL(q.winners.map(i=>esc(PL(i).name)))} won the week with ${q.best} points.`:'This round isn’t finished yet.';h=`<div class="bar"><select data-c="tr" id="trS" aria-label="Round">${C.dr.map(x=>`<option value="${x}" ${x===r?'selected':''}>${rname(x)}</option>`).join('')}</select></div>${small(Object.keys(q.p).map(i=>[i,q.p[i].pts,[q.p[i].joker?'Joker played':'',q.p[i].perfect?'Perfect week':'',q.p[i].bank?'Banker '+pn(q.p[i].bank):'',q.p[i].lone?'Lone wolf'+(q.p[i].lone>1?' ×'+q.p[i].lone:''):''].filter(Boolean).join(', ')]))}`}
   else{const ms=[...new Set(C.dr.map(r=>C.R[r].month))],m=ms.includes(ui.mo)?ui.mo:ms[ms.length-1];lead='Points from rounds starting in '+MF[m-1]+'.';h=`<div class="bar"><select data-c="mo" id="moS" aria-label="Month">${ms.map(x=>`<option value="${x}" ${x===m?'selected':''}>${MF[x-1]}</option>`).join('')}</select></div>${small(C.table.map(t=>[t.id,t.months[m]||0]))}`}
-  return FG.H('Table',lead,sg)+pick+h;
+  return FG.H('Table',lead,sg)+pick+(hl?FG.lgPair(h,FG.h2hView(hl,hhO()),!!cur):h);
 }
 const SEF=[['c','Champions','Who wins the Grand Final'],['b','Bottom of the table','Who finishes last']];
 const seVal=v=>!v?'–':nm(v);
