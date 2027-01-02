@@ -249,7 +249,7 @@ const tint=()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.
 /* navigation. o={g,tabs:[[key,label]],cur,name,role,items:[[key,icon,label]]} ; tabs and items call o.go(key) */
 let O={};
 function nav(o){O=o;cur=o.g||'';const g=GA[o.g],mi=(k,i,l)=>k?`<button data-fg="item" data-k="${k}">${ic(i)}${esc(l)}</button>`:'<hr>';
- return `<nav class="nav" aria-label="Main"><div><div class="mwrap"><button class="nb brand" data-fg="menu" data-m="g" aria-expanded="${open==='g'}" aria-haspopup="true">${LOGO}${g?g.n:'Call the Score'} ${ic('chev','c')}</button><div class="menu l" id="mg" ${open==='g'?'':'hidden'}>${one()?'':`<a href="${HOME}" ${g||o.page?'':'aria-current="page"'}>${ic('home')}Home</a>`}${Object.entries(GA).filter(([k])=>has(k)).map(([k,x])=>`<a href="${x.f}" ${k===o.g?'aria-current="page"':''}>${ic(x.i)}${x.n}</a>`).join('')}${acc()?`<a href="places.html" ${o.page==='places'?'aria-current="page"':''}>${ic('pinm')}Places</a>`:''}</div></div>
+ return `<nav class="nav" aria-label="Main"><div><div class="mwrap"><button class="nb brand" data-fg="menu" data-m="g" aria-expanded="${open==='g'}" aria-haspopup="true">${LOGO}${g?g.n:'Call the Score'} ${ic('chev','c')}</button><div class="menu l" id="mg" ${open==='g'?'':'hidden'}>${one()?'':`<a href="${HOME}" ${g||o.page?'':'aria-current="page"'}>${ic('home')}Home</a>`}${Object.entries(GA).filter(([k])=>has(k)).map(([k,x])=>`<a href="${x.f}" ${k===o.g?'aria-current="page"':''}>${ic(x.i)}${x.n}</a>`).join('')}${seesP(acc())?`<a href="places.html" ${o.page==='places'?'aria-current="page"':''}>${ic('pinm')}Places</a>`:''}</div></div>
  <div class="gtabs">${(o.tabs||[]).map(t=>`<button class="nb ${o.cur===t[0]?'on':''}" ${o.cur===t[0]?'aria-current="page"':''} data-fg="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><span class="sp"></span>
  <button class="nb" data-fg="search" aria-label="Search">${ic('search')}</button>
  <div class="mwrap"><button class="nb" data-fg="menu" data-m="u" aria-label="${o.name?'Your account':'Menu'}" aria-expanded="${open==='u'}" aria-haspopup="true">${o.name?`<span class="av">${esc(o.name[0].toUpperCase())}</span>`:ic('gear')}</button><div class="menu r" id="mu" ${open==='u'?'':'hidden'}>${o.name?`<div class="h"><b>${esc(o.name)}</b><div class="sm mu">${esc(o.role||'')}</div></div><hr>`:''}${(o.items||[]).map(x=>mi(...x)).join('')}${o.name&&(acc()||{}).a?`<a href="players.html" ${o.page==='people'?'aria-current="page"':''}>${ic('people')}Players</a>`:''}<button data-fg="theme">${ic(dark()?'sun':'moon')}Use ${dark()?'light':'dark'} colours</button>${(o.end||[]).map(x=>mi(...x)).join('')}</div></div></div></nav>`}
@@ -269,7 +269,7 @@ let tT;function toast(t){const e=$('toast');if(!e)return;e.textContent=t;try{e.p
 /* each game leaves a short summary on this device, for the home page and search */
 let sT;function sum(g,f){clearTimeout(sT);sT=setTimeout(()=>{let o;try{o=f()}catch(e){console.warn(e);return}const s=JSON.stringify(o);if(ls('fg-'+g)!==s)ls('fg-'+g,s);if(parent!==window)try{parent.postMessage({fg:g},'*')}catch(e){}},250)}
 /* one sign-in for the whole site. fg-acc remembers which games this person can open; the database is what enforces it */
-const acc=()=>{try{return JSON.parse(ls('fg-acc'))}catch(e){return null}},one=()=>{const a=acc();return a&&!a.a&&a.d+a.s===1?(a.d?'darts':'sl'):''},has=g=>{const a=acc();return !a||!!(a.a||(g==='darts'?a.d:a.s))};
+const acc=()=>{try{return JSON.parse(ls('fg-acc'))}catch(e){return null}},one=()=>{const a=acc();return a&&!a.a&&a.d+a.s===1?(a.d?'darts':'sl'):''},seesP=a=>!!a&&!!(a.a||a.p!==0),has=g=>{const a=acc();return !a||!!(a.a||(g==='darts'?a.d:a.s))};
 /* a PIN the admin handed out only gets someone in once: they choose their own before anything opens */
 let AU=null,typed='',own='';const auth=x=>{AU=x};
 function ownPin(u){return new Promise(ok=>{
@@ -284,8 +284,8 @@ function ownPin(u){return new Promise(ok=>{
   try{await AU.U.updatePassword(c,a)}catch(x){console.warn(x);if(/recent-login|token-expired|user-/.test(x.code||'')){m('Sign in again with the PIN you were given.');return setTimeout(out,1800)}b.disabled=false;return m(/network/.test(x.code||'')?'No connection. Try again.':'Could not save your PIN. Try again.')}
   try{await AU.U.updateProfile(c,{displayName:''})}catch(x){console.warn(x)}
   typed='';own=u.uid;done=true;d.close();d.remove();toast('Your PIN is saved');ok()}})}
-async function access(u,g){let a;if((u.given||u.displayName==='given-pin')&&own!==u.uid&&AU&&parent===window)await ownPin(u);if(u.email==='admin@dartspot.example.com')a={n:'Admin',a:1,d:1,s:1};else{const [d,s]=await Promise.all([g('roster/'+u.uid),g('sl_roster/'+u.uid)]);a={n:(d||s||{}).name||'',a:0,d:d?1:0,s:s?1:0}}
- ls('fg-acc',JSON.stringify(a));if(!a.d)ls('fg-darts',null);if(!a.s)ls('fg-sl',null);return a}
+async function access(u,g){let a;if((u.given||u.displayName==='given-pin')&&own!==u.uid&&AU&&parent===window)await ownPin(u);if(u.email==='admin@dartspot.example.com')a={n:'Admin',a:1,d:1,s:1,p:1};else{const [d,s,o]=await Promise.all([g('roster/'+u.uid),g('sl_roster/'+u.uid),g('places_off/'+u.uid).catch(()=>null)]);a={n:(d||s||{}).name||'',a:0,d:d?1:0,s:s?1:0,p:o?0:1}}
+ ls('fg-acc',JSON.stringify(a));if(!a.d)ls('fg-darts',null);if(!a.s)ls('fg-sl',null);if(!a.p){ls('fg-places',null);ls('fg-coming',null)}return a}
 /* everyone who can sign in: the joined list, plus any sign-in that isn't on it yet */
 function people(p,s){p=p||{};s=s||{};const l=(p.people||[]).filter(x=>x.e).map(x=>({n:x.n,e:x.e})),k=p.people||[];
  Object.keys(p.logins||{}).forEach(n=>{if(!k.some(x=>x.d===n))l.push({n,e:p.logins[n]})});(s.list||[]).forEach(x=>{if(!k.some(y=>y.s===x.id))l.push({n:x.n,e:x.e})});
@@ -315,7 +315,7 @@ document.addEventListener('keydown',e=>{
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint)}catch(e){}tint();
 const seg=(o,v,a)=>`<div class="seg">${o.map(x=>`<button class="${v===x[0]?'on':''}" aria-pressed="${v===x[0]}" ${a(x[0])}>${x[1]}</button>`).join('')}</div>`;
 const H=(h,l,r='')=>`<div class="hd"><div><h1 tabindex="-1">${h}</h1>${l?`<p class="lead">${l}</p>`:''}</div>${r}</div>`;
-return {acc,one,has,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
+return {acc,one,has,seesP,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
 })();
 const SUM=location.hash==='#sum'&&parent!==window;
 // Read only while the home page is looking

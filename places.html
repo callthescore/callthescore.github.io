@@ -139,7 +139,7 @@ const tint=()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.
 /* navigation. o={g,tabs:[[key,label]],cur,name,role,items:[[key,icon,label]]} ; tabs and items call o.go(key) */
 let O={};
 function nav(o){O=o;cur=o.g||'';const g=GA[o.g],mi=(k,i,l)=>k?`<button data-fg="item" data-k="${k}">${ic(i)}${esc(l)}</button>`:'<hr>';
- return `<nav class="nav" aria-label="Main"><div><div class="mwrap"><button class="nb brand" data-fg="menu" data-m="g" aria-expanded="${open==='g'}" aria-haspopup="true">${LOGO}${g?g.n:'Call the Score'} ${ic('chev','c')}</button><div class="menu l" id="mg" ${open==='g'?'':'hidden'}>${one()?'':`<a href="${HOME}" ${g||o.page?'':'aria-current="page"'}>${ic('home')}Home</a>`}${Object.entries(GA).filter(([k])=>has(k)).map(([k,x])=>`<a href="${x.f}" ${k===o.g?'aria-current="page"':''}>${ic(x.i)}${x.n}</a>`).join('')}${acc()?`<a href="places.html" ${o.page==='places'?'aria-current="page"':''}>${ic('pinm')}Places</a>`:''}</div></div>
+ return `<nav class="nav" aria-label="Main"><div><div class="mwrap"><button class="nb brand" data-fg="menu" data-m="g" aria-expanded="${open==='g'}" aria-haspopup="true">${LOGO}${g?g.n:'Call the Score'} ${ic('chev','c')}</button><div class="menu l" id="mg" ${open==='g'?'':'hidden'}>${one()?'':`<a href="${HOME}" ${g||o.page?'':'aria-current="page"'}>${ic('home')}Home</a>`}${Object.entries(GA).filter(([k])=>has(k)).map(([k,x])=>`<a href="${x.f}" ${k===o.g?'aria-current="page"':''}>${ic(x.i)}${x.n}</a>`).join('')}${seesP(acc())?`<a href="places.html" ${o.page==='places'?'aria-current="page"':''}>${ic('pinm')}Places</a>`:''}</div></div>
  <div class="gtabs">${(o.tabs||[]).map(t=>`<button class="nb ${o.cur===t[0]?'on':''}" ${o.cur===t[0]?'aria-current="page"':''} data-fg="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><span class="sp"></span>
  <button class="nb" data-fg="search" aria-label="Search">${ic('search')}</button>
  <div class="mwrap"><button class="nb" data-fg="menu" data-m="u" aria-label="${o.name?'Your account':'Menu'}" aria-expanded="${open==='u'}" aria-haspopup="true">${o.name?`<span class="av">${esc(o.name[0].toUpperCase())}</span>`:ic('gear')}</button><div class="menu r" id="mu" ${open==='u'?'':'hidden'}>${o.name?`<div class="h"><b>${esc(o.name)}</b><div class="sm mu">${esc(o.role||'')}</div></div><hr>`:''}${(o.items||[]).map(x=>mi(...x)).join('')}${o.name&&(acc()||{}).a?`<a href="players.html" ${o.page==='people'?'aria-current="page"':''}>${ic('people')}Players</a>`:''}<button data-fg="theme">${ic(dark()?'sun':'moon')}Use ${dark()?'light':'dark'} colours</button>${(o.end||[]).map(x=>mi(...x)).join('')}</div></div></div></nav>`}
@@ -159,7 +159,7 @@ let tT;function toast(t){const e=$('toast');if(!e)return;e.textContent=t;try{e.p
 /* each game leaves a short summary on this device, for the home page and search */
 let sT;function sum(g,f){clearTimeout(sT);sT=setTimeout(()=>{let o;try{o=f()}catch(e){console.warn(e);return}const s=JSON.stringify(o);if(ls('fg-'+g)!==s)ls('fg-'+g,s);if(parent!==window)try{parent.postMessage({fg:g},'*')}catch(e){}},250)}
 /* one sign-in for the whole site. fg-acc remembers which games this person can open; the database is what enforces it */
-const acc=()=>{try{return JSON.parse(ls('fg-acc'))}catch(e){return null}},one=()=>{const a=acc();return a&&!a.a&&a.d+a.s===1?(a.d?'darts':'sl'):''},has=g=>{const a=acc();return !a||!!(a.a||(g==='darts'?a.d:a.s))};
+const acc=()=>{try{return JSON.parse(ls('fg-acc'))}catch(e){return null}},one=()=>{const a=acc();return a&&!a.a&&a.d+a.s===1?(a.d?'darts':'sl'):''},seesP=a=>!!a&&!!(a.a||a.p!==0),has=g=>{const a=acc();return !a||!!(a.a||(g==='darts'?a.d:a.s))};
 /* a PIN the admin handed out only gets someone in once: they choose their own before anything opens */
 let AU=null,typed='',own='';const auth=x=>{AU=x};
 function ownPin(u){return new Promise(ok=>{
@@ -174,8 +174,8 @@ function ownPin(u){return new Promise(ok=>{
   try{await AU.U.updatePassword(c,a)}catch(x){console.warn(x);if(/recent-login|token-expired|user-/.test(x.code||'')){m('Sign in again with the PIN you were given.');return setTimeout(out,1800)}b.disabled=false;return m(/network/.test(x.code||'')?'No connection. Try again.':'Could not save your PIN. Try again.')}
   try{await AU.U.updateProfile(c,{displayName:''})}catch(x){console.warn(x)}
   typed='';own=u.uid;done=true;d.close();d.remove();toast('Your PIN is saved');ok()}})}
-async function access(u,g){let a;if((u.given||u.displayName==='given-pin')&&own!==u.uid&&AU&&parent===window)await ownPin(u);if(u.email==='admin@dartspot.example.com')a={n:'Admin',a:1,d:1,s:1};else{const [d,s]=await Promise.all([g('roster/'+u.uid),g('sl_roster/'+u.uid)]);a={n:(d||s||{}).name||'',a:0,d:d?1:0,s:s?1:0}}
- ls('fg-acc',JSON.stringify(a));if(!a.d)ls('fg-darts',null);if(!a.s)ls('fg-sl',null);return a}
+async function access(u,g){let a;if((u.given||u.displayName==='given-pin')&&own!==u.uid&&AU&&parent===window)await ownPin(u);if(u.email==='admin@dartspot.example.com')a={n:'Admin',a:1,d:1,s:1,p:1};else{const [d,s,o]=await Promise.all([g('roster/'+u.uid),g('sl_roster/'+u.uid),g('places_off/'+u.uid).catch(()=>null)]);a={n:(d||s||{}).name||'',a:0,d:d?1:0,s:s?1:0,p:o?0:1}}
+ ls('fg-acc',JSON.stringify(a));if(!a.d)ls('fg-darts',null);if(!a.s)ls('fg-sl',null);if(!a.p){ls('fg-places',null);ls('fg-coming',null)}return a}
 /* everyone who can sign in: the joined list, plus any sign-in that isn't on it yet */
 function people(p,s){p=p||{};s=s||{};const l=(p.people||[]).filter(x=>x.e).map(x=>({n:x.n,e:x.e})),k=p.people||[];
  Object.keys(p.logins||{}).forEach(n=>{if(!k.some(x=>x.d===n))l.push({n,e:p.logins[n]})});(s.list||[]).forEach(x=>{if(!k.some(y=>y.s===x.id))l.push({n:x.n,e:x.e})});
@@ -205,7 +205,7 @@ document.addEventListener('keydown',e=>{
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint)}catch(e){}tint();
 const seg=(o,v,a)=>`<div class="seg">${o.map(x=>`<button class="${v===x[0]?'on':''}" aria-pressed="${v===x[0]}" ${a(x[0])}>${x[1]}</button>`).join('')}</div>`;
 const H=(h,l,r='')=>`<div class="hd"><div><h1 tabindex="-1">${h}</h1>${l?`<p class="lead">${l}</p>`:''}</div>${r}</div>`;
-return {acc,one,has,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
+return {acc,one,has,seesP,auth,access,people,login,signIn,kicked,ic,nav,bot,menu,keep,dlg,shut,toast,sum,get,ls,setTheme,dark,seg,H,GA,esc,search};
 })();
 /* ---------- Data: Firebase online, or a pretend copy in memory for #demo ---------- */
 const FBCFG={apiKey:"AIzaSyD3nbIu9S8aijCaQy5aQ02yZPwQ3tM1rwk",authDomain:"darts-81a9c.firebaseapp.com",projectId:"darts-81a9c",storageBucket:"darts-81a9c.firebasestorage.app",messagingSenderId:"987032782458",appId:"1:987032782458:web:d0ca04bb187c3553249dc3"};
@@ -384,7 +384,7 @@ function draw(){
   const sl=Object.keys(BASE).filter(i=>BASE[i].g==='s'),no=show.filter(i=>!been[i]).sort((a,b)=>P[a].n.localeCompare(P[b].n)),nP=Object.keys(been).length,ps=people(),me=who===U.uid,wn=who&&(ps.find(p=>p.u===who)||{}).n;
   if(me&&!kind){FG.ls('fg-places',JSON.stringify({n:AC.n,p:nP,c:cs.size}))}
   const st=[[nP,'',nP===1?'place':'places'],[cs.size,'',cs.size===1?'country':'countries'],...(kind===''||kind==='s'?[[sl.filter(i=>been[i]).length,' of '+sl.length,'Super League grounds']]:[])];
-  m.innerHTML=NAV()+`<main><div class="hd"><div><h1 tabindex="-1">Places</h1><p class="lead">${me?'Everywhere you have been':wn?'Everywhere '+E(wn)+' has been':'Everywhere everyone has been'} for sport, concerts, holidays and work.</p></div><button class="btn" data-a="add">${FG.ic('plus')}Add a place</button></div>
+  m.innerHTML=NAV()+`<main><div class="hd"><div><h1 tabindex="-1">Places</h1><p class="lead">${me?'Everywhere you have been':wn?'Everywhere '+E(wn)+' has been':'Everywhere everyone has been'} for sport, concerts, holidays and work.</p></div>${isA()?'<a class="btn q" href="players.html#who">Who can see this</a>':''}<button class="btn" data-a="add">${FG.ic('plus')}Add a place</button></div>
   <div class="bar"><select id="pw" aria-label="Whose places">${isA()?'':`<option value="${E(U.uid)}" ${me?'selected':''}>My places</option>`}<option value="" ${who?'':'selected'}>Everyone</option>${ps.filter(p=>isA()||p.u!==U.uid).map(p=>`<option value="${E(p.u)}" ${p.u===who?'selected':''}>${E(p.n)}</option>`).join('')}</select>${FG.seg([['','All'],...Object.entries(KP)],kind,k=>`data-a="kind" data-k="${k}"`)}</div>
   <div class="stat ps">${st.map(x=>`<div><b class="num">${x[0]}${x[1]?`<span class="mu un">${x[1]}</span>`:''}</b><span class="sm mu">${x[2]}</span></div>`).join('')}</div>
   ${pick?`<div class="note" id="pkN"><span>Move the map, then tap where ${pick.n?'<b>'+E(pick.n)+'</b>':'the place'} is. Zoom in first to get it closer.</span><button class="btn q s" data-a="unpick">Cancel</button></div>`:''}
@@ -490,6 +490,8 @@ const oops=(h,t)=>{err=`<main><div class="card empty"><h2>${h}</h2><p class="mu"
 async function go(u){
   const a=await FG.access(u,db.get);if(!a.a&&!a.d&&!a.s){await db.signOut();FG.ls('fg-acc',null);return login('You can’t open this yet. Ask the admin.')}
   U=u;AC=a;who=a.a?'':u.uid;
+  if(!FG.seesP(a)){if(SUM)return FG.sum('coming',()=>({n:a.n,at:Date.now(),l:[]}));db.onUser&&db.onUser(z=>{if((z?z.uid:'')!==u.uid)location.reload()});
+    err=`<main><div class="card empty"><h2>Places is switched off for you</h2><p class="mu" style="margin-bottom:20px">Ask the admin if you would like to see it.</p><a class="btn" href="index.html">Go to the home page</a></div></main>`;DOC=null;return draw()}
   {const [p,s,v]=await Promise.all(['pot/public','sl/public',a.a?'sl/private':''].map(x=>x?db.get(x).catch(()=>null):null)),on=(i,n)=>{if(i&&!WHO[i])WHO[i]=n};((p||{}).people||[]).forEach(x=>on(x.uid,x.n));Object.entries((p||{}).uids||{}).forEach(([n,i])=>on(i,n));((s||{}).list||[]).forEach(x=>on(((v||{}).uids||{})[x.id],x.n))}
   const take=o=>{DOC={};Object.keys(o).forEach(k=>DOC[k]={name:o[k].name||WHO[k]||'Someone',x:new Set((o[k].v||[]).filter(v=>v&&v.x).map(v=>v.x)),v:(o[k].v||[]).filter(v=>v&&KD[v.k]&&v.i&&v.p),p:o[k].p||{}})};
   if(SUM){take(await db.list('places'));return FG.sum('coming',coming)}
